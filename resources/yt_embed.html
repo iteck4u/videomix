@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>YouTube Embed</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;}
+  #player{position:absolute;inset:0;width:100%;height:100%;}
+  #player iframe{width:100%;height:100%;}
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script src="/qwebchannel.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  // Dùng YouTube IFrame Player API (chính thức) thay vì điều hướng thẳng tới
+  // youtube.com/embed/ID — điều hướng trực tiếp bị YouTube trả "Error 153:
+  // Video player configuration error" vì họ yêu cầu player phải được nhúng qua
+  // <iframe> đúng cách (có postMessage) chứ không phải load như 1 trang độc lập.
+  // Trang này lại được phục vụ qua http://127.0.0.1 (YtServer) để có origin http
+  // thật — YouTube từ chối nhúng nếu trang cha có origin file:// (null origin).
+  var params = new URLSearchParams(location.search);
+  var videoId = params.get('v');
+  var startSeconds = Math.max(0, parseInt(params.get('start') || '0', 10) || 0);
+  var player = null, bridge = null, lastState = -99;
+
+  // Cầu nối JS -> C++ (thay ipcRenderer.sendToHost bên Electron).
+  new QWebChannel(qt.webChannelTransport, function (ch) { bridge = ch.objects.bridge; report(); });
+
+  function report() {
+    if (!bridge || !player) return;
+    try {
+      var st = player.getPlayerState();
+      if (st !== lastState) { lastState = st; bridge.onState(st); }
+      bridge.onTime(player.getCurrentTime() || 0, player.getDuration() || 0);
+    } catch (e) {}
+  }
+  // Che đen: <div> đen trong DOM trang bọc (phủ luôn cả <iframe> player bên dưới).
+  // C++ đặt window.__hteBlackout qua applyBlackoutJs(); giữ đồng bộ ở đây phòng
+  // khi div bị mất.
+  function syncBlackout() {
+    var want = !!window.__hteBlackout;
+    if (!document.body) return;
+    var ov = document.getElementById('__hte_blackout_overlay');
+    if (!ov) {
+      if (!want) return;
+      ov = document.createElement('div');
+      ov.id = '__hte_blackout_overlay';
+      ov.style.cssText = 'position:fixed;inset:0;top:0;left:0;width:100vw;height:100vh;'
+                       + 'background:#000;pointer-events:none;';
+    }
+    if (want) {
+      document.body.appendChild(ov);
+      ov.style.setProperty('z-index', '2147483647', 'important');
+      ov.style.setProperty('display', 'block', 'important');
+    } else {
+      ov.style.setProperty('display', 'none', 'important');
+    }
+  }
+  setInterval(function () { report(); syncBlackout(); }, 250);
+
+  function disableCaptions(p) {
+    // cc_load_policy:0 chỉ nghĩa "không ép bật" — nếu tài khoản/trình duyệt Google
+    // đã từng bật phụ đề (lưu trong cookie), YouTube vẫn tự bật lại bất chấp policy.
+    // Phải chủ động tắt bằng API MỖI khi có thay đổi trạng thái (kể cả UNSTARTED/
+    // PLAYING sau khi video mới nạp) vì mỗi video có track phụ đề khác nhau và có
+    // lúc module phụ đề chỉ tải xong sau khi video đã bắt đầu phát.
+    try { p.unloadModule('captions'); p.setOption('captions', 'track', {}); } catch (e) {}
+  }
+
+  function initPlayer() {
+    if (player) return; // đã dựng rồi, tránh dựng trùng
+    player = new YT.Player('player', {
+      videoId: videoId,
+      playerVars: {
+        autoplay: 1, rel: 0, playsinline: 1, controls: 0, modestbranding: 1,
+        cc_load_policy: 0, iv_load_policy: 3, start: startSeconds
+      },
+      events: {
+        'onReady': function (e) { e.target.playVideo(); disableCaptions(e.target); },
+        'onStateChange': function (e) {
+          disableCaptions(e.target);
+          report();
+          if (e.data === 0 && bridge) bridge.onEnded(); // 0 = ENDED
+        },
+        // Video bị chủ kênh tắt nhúng / lỗi cấu hình -> báo C++ để chuyển sang
+        // trang xem thật NGAY, khỏi phải chờ watchdog 7 giây.
+        'onError': function (e) { if (bridge) bridge.onError(e.data | 0); }
+      }
+    });
+    window.__ytPlayer = player;
+  }
+
+  function onYouTubeIframeAPIReady() { initPlayer(); }
+
+  // Dự phòng: khi chuyển sang video khác, trang này được nạp lại (cùng origin).
+  // Có lúc script iframe_api tải xong (window.YT sẵn sàng) nhưng KHÔNG gọi lại
+  // onYouTubeIframeAPIReady (hành vi nội bộ của YouTube khi tái dùng cùng origin),
+  // khiến player không bao giờ được dựng -> màn hình đen. Chủ động kiểm tra định
+  // kỳ và tự dựng player ngay khi window.YT sẵn sàng.
+  var tries = 0;
+  var t = setInterval(function () {
+    tries++;
+    if (player) { clearInterval(t); return; }
+    if (window.YT && window.YT.Player) initPlayer();
+    if (tries > 40) clearInterval(t); // ~10s, tránh chạy mãi nếu thật sự lỗi khác
+  }, 250);
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+#include "help_dialog.h"
+
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPushButton>
+#include <QTextBrowser>
+#include <QVBoxLayout>
+
+void showHelp(QWidget *parent, const QString &title, const QString &bodyHtml)
+{
+    QDialog dlg(parent);
+    dlg.setWindowTitle(title);
+    dlg.setModal(true);
+    dlg.resize(560, 560);
+
+    auto *v = new QVBoxLayout(&dlg);
+    auto *tb = new QTextBrowser(&dlg);
+    tb->setOpenExternalLinks(true);
+    tb->setStyleSheet("QTextBrowser{background:#0B0D10; border:1px solid #262B33;"
+                      " border-radius:8px; padding:14px; font-size:13px; color:#E7EAEE;}");
+    tb->setHtml("<style>h3{color:#FF6A2B;margin:14px 0 6px;} "
+                "b{color:#fff;} li{margin:5px 0;} kbd{background:#1B1F26;border:1px solid #3A414D;"
+                "border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;}</style>"
+                + bodyHtml);
+    v->addWidget(tb, 1);
+
+    auto *bb = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
+    bb->button(QDialogButtonBox::Close)->setText("Đóng");
+    QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    v->addWidget(bb);
+
+    dlg.exec();
+}
+
+QString helpHtmlVideo()
+{
+    return QStringLiteral(
+        "<h2 style='color:#46D6FF;margin:0'>Hướng dẫn — giao diện Video</h2>"
+
+        "<h3>Thêm &amp; lọc nội dung</h3><ul>"
+        "<li>Bấm <b>＋ Thêm media</b> ở cột trái, hoặc <b>kéo–thả</b> file vào danh sách cue.</li>"
+        "<li>Hàng nút <b>Tất cả / Video / Ảnh / Nhạc</b> để lọc nhanh.</li>"
+        "<li>Mỗi hàng cue có: <kbd>⌨</kbd> gán phím tắt · <kbd>⚙</kbd> chỉnh · <kbd>✕</kbd> xóa. "
+        "Chuột phải để đổi vị trí / xóa.</li></ul>"
+
+        "<h3>Phát &amp; chuyển cảnh</h3><ul>"
+        "<li><b>Nháy đúp</b> một cue để nạp &amp; phát.</li>"
+        "<li><b>◄ CUE</b> / <b>CUE ►</b>: cue trước / sau.</li>"
+        "<li>Nút tròn cam <b>GO</b>: chuyển cảnh có crossfade (thời lượng đặt ở thanh CROSSFADE).</li>"
+        "<li><b>▶ PHÁT · ⏸ DỪNG · ⏹ STOP</b>: điều khiển bài đang chiếu.</li>"
+        "<li><b>⬛</b>: tắt hình tạm thời (blackout nhanh).</li></ul>"
+
+        "<h3>Màn chiếu</h3><ul>"
+        "<li><b>● SHOW / ○ BLACKOUT</b> (góc trên trái): hiện/che toàn bộ nội dung ra màn chiếu.</li>"
+        "<li><b>Màn 2</b>: chọn màn hình ở ô bên phải rồi bấm <b>MÀN 2 : TẮT/BẬT</b> để mở/đóng cửa sổ chiếu toàn màn hình.</li>"
+        "<li><b>Chế độ</b>: <i>Vừa khung hình</i> (không cắt) hoặc <i>Lấp đầy &amp; crop</i>.</li></ul>"
+
+        "<h3>YouTube</h3><ul>"
+        "<li>Tab <b>📺 YouTube</b> ở cột trái: dán link, phát trực tiếp ra màn 2.</li>"
+        "<li>Phím <kbd>Space</kbd> = phát/tạm dừng, <kbd>S</kbd> = dừng (khi đang ở tab YouTube).</li></ul>"
+
+        "<p style='color:#8A8F98'>Thanh log phía dưới ghi lại mọi thao tác &amp; lỗi.</p>");
+}
+
+QString helpHtmlAudio()
+{
+    return QStringLiteral(
+        "<h2 style='color:#46D6FF;margin:0'>Hướng dẫn — giao diện Âm thanh</h2>"
+
+        "<h3>Thêm nhạc &amp; playlist</h3><ul>"
+        "<li>Bấm <b>＋ Thêm nhạc</b> (góc phải lưới), hoặc <b>kéo–thả</b> file nhạc vào.</li>"
+        "<li>Cột trái là <b>playlist</b>: nút <b>＋ Playlist mới</b>; chuột phải để đổi tên / xóa.</li></ul>"
+
+        "<h3>Phát</h3><ul>"
+        "<li><b>Nháy đúp</b> một ô nhạc = phát ngay. <b>Bấm 1 lần</b> = chọn sẵn (viền xanh).</li>"
+        "<li>Phím tắt: <b>chỉ <kbd>Space</kbd></b> = phát / tạm dừng. (Đã bỏ các phím khác để tránh lỗi map phím.)</li>"
+        "<li>Nút <b>⏮ ▶ ⏹ ⏭</b> ở cột trái; <b>Khi hết bài</b>: Kế tiếp / Lặp / Dừng (thanh dưới).</li>"
+        "<li><b>Card âm thanh</b>: chọn thiết bị ra ở thanh dưới.</li></ul>"
+
+        "<h3>Tua &amp; xem</h3><ul>"
+        "<li><b>Thanh tiến trình</b> ngay dưới waveform — kéo để tua. Bấm thẳng lên <b>waveform</b> cũng tua được.</li>"
+        "<li><b>Phổ tần</b> hiển thị realtime khi đang phát.</li></ul>"
+
+        "<h3>Cắt nhạc / âm lượng / fade</h3><ul>"
+        "<li><b>Chuột phải</b> ô nhạc → <b>⚙ Âm lượng / cắt đoạn / fade</b>.</li>"
+        "<li>Trong hộp thoại: kéo <span style='color:#46d6ff'><b>tay nắm xanh = điểm VÀO</b></span>, "
+        "<span style='color:#ff8a3d'><b>tay nắm cam = điểm RA</b></span> ngay trên sóng; bấm chỗ khác để nghe thử.</li>"
+        "<li>Ô nhạc đã chỉnh sẽ hiện badge: <b>✂</b> đã cắt · <b>◗</b> có fade · <b>NN%</b> âm lượng riêng.</li></ul>");
+}

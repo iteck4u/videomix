@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>style.qss</file>
+        <file>icon.ico</file>
+        <file>background.jpg</file>
+        <file>yt_embed.html</file>
+        <file>youtube_hook.js</file>
+    </qresource>
+</RCC>

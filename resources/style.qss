@@ -1,0 +1,235 @@
+/* Hải Tú Event — giao diện tối, chuyển từ CSS bản Electron.
+   bg #0B0D10 · panel #14171C · panel-2 #1B1F26 · border #262B33
+   go(cam) #FF6A2B · armed(xanh) #46D6FF · live(đỏ) #E8432E · ok #3ED598 */
+
+* { outline: 0; }
+
+QWidget {
+    background: #0B0D10;
+    color: #EDEEF0;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 12px;
+}
+
+QToolTip {
+    background: #1B1F26; color: #EDEEF0;
+    border: 1px solid #262B33; padding: 4px 7px;
+}
+
+/* ---------- Panels ---------- */
+QWidget#cuePanel, QWidget#playlistCol, QWidget#audioInfoCol {
+    background: #14171C;
+}
+QWidget#cuePanel { border-right: 1px solid #262B33; }
+QFrame#transportBar, QWidget#transportBar {
+    background: #14171C; border-top: 1px solid #262B33;
+}
+QWidget#stageHost { background: #000000; }
+
+/* ---------- Buttons ---------- */
+QPushButton {
+    background: #1B1F26;
+    border: 1px solid #262B33;
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: #EDEEF0;
+    font-weight: 600;
+}
+QPushButton:hover { border-color: #3A414D; background: #20252D; }
+QPushButton:pressed { background: #262B33; }
+QPushButton:disabled { background: #2A2E35; color: #565C66; border-color: #262B33; }
+QPushButton:checked {
+    border-color: #46D6FF; color: #46D6FF;
+    background: rgba(70,214,255,0.10);
+}
+
+QPushButton#primaryBtn {
+    background: #FF6A2B; color: #160800; border: none;
+}
+QPushButton#primaryBtn:hover { background: #ff7d45; }
+QPushButton#dangerBtn:hover { border-color: #E8432E; color: #ff8a72; }
+
+/* nút nhỏ trên header panel / hàng cue */
+QPushButton#ghostBtn {
+    background: transparent; border: 1px solid #262B33;
+    color: #8A8F98; padding: 4px 8px; font-size: 11px; font-weight: 600;
+}
+QPushButton#ghostBtn:hover { color: #EDEEF0; border-color: #3A414D; }
+
+QPushButton#rowBtn {
+    background: transparent; border: none; color: #8A8F98;
+    padding: 2px 4px; font-size: 12px; min-width: 22px;
+}
+QPushButton#rowBtn:hover { background: #262B33; color: #EDEEF0; }
+
+/* Nút Lặp trên hàng cue video — 2 trạng thái rõ ràng */
+QPushButton#loopBtn {
+    background: #1B1F26; border: 1px solid #262B33; color: #6B7280;
+    border-radius: 6px; padding: 2px 4px; font-size: 13px;
+}
+QPushButton#loopBtn:hover { border-color: #3A414D; color: #C9CCD1; }
+QPushButton#loopBtn:checked {
+    background: #FF6A2B; border: 1px solid #FF6A2B; color: #160800; font-weight: 700;
+}
+QPushButton#loopBtn:checked:hover { background: #ff7d45; border-color: #ff7d45; }
+
+/* Nút ✕ đóng khung Xem trước (trên thanh tiêu đề cam) */
+QPushButton#prevCloseBtn {
+    background: rgba(0,0,0,0.18); border: none; border-radius: 4px;
+    color: #160800; font-weight: 900; font-size: 13px; padding: 0;
+}
+QPushButton#prevCloseBtn:hover { background: #E8432E; color: #ffffff; }
+QPushButton#prevCloseBtn:pressed { background: #c22e1d; }
+
+/* transport tròn nhỏ */
+QPushButton#tbtn {
+    background: #1B1F26; border: 1px solid #262B33; border-radius: 8px;
+    min-width: 38px; min-height: 38px; max-width: 38px; max-height: 38px;
+    font-size: 15px; padding: 0;
+}
+QPushButton#tbtn:hover { border-color: #3A414D; }
+QPushButton#tbtn:checked { background: #E8432E; color: #fff; border-color: #E8432E; }
+
+/* transport nhỏ — lưới 6 nút ở cột brand hướng Âm thanh (cột hẹp, 3 hàng) */
+QPushButton#tbtnSm {
+    background: #1B1F26; border: 1px solid #262B33; border-radius: 8px;
+    min-width: 32px; min-height: 32px; max-width: 48px;
+    font-size: 14px; padding: 0;
+}
+QPushButton#tbtnSm:hover { border-color: #3A414D; }
+QPushButton#tbtnSm:checked { background: #E8432E; color: #fff; border-color: #E8432E; }
+
+/* ---------- Source tabs (Cue / YouTube) ---------- */
+QPushButton#srcTab {
+    background: #1B1F26; border: 1px solid #262B33;
+    border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px;
+    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+    color: #8A8F98; padding: 8px 10px; font-size: 11px; font-weight: 700;
+}
+QPushButton#srcTab:hover { color: #EDEEF0; }
+QPushButton#srcTab:checked {
+    background: #14171C; color: #46D6FF; border-color: #262B33;
+}
+
+/* ---------- Inputs ---------- */
+QLineEdit, QComboBox, QAbstractSpinBox {
+    background: #1B1F26; border: 1px solid #1F232B; border-radius: 6px;
+    padding: 6px 9px; color: #EDEEF0; selection-background-color: #46D6FF;
+}
+QLineEdit:focus, QComboBox:focus { border-color: #3A414D; }
+QComboBox::drop-down { border: none; width: 18px; }
+QComboBox QAbstractItemView {
+    background: #14171C; border: 1px solid #262B33;
+    selection-background-color: #1B1F26; selection-color: #46D6FF;
+}
+
+/* ---------- Sliders ---------- */
+QSlider::groove:horizontal {
+    height: 4px; background: #1B1F26; border: 1px solid #1F232B; border-radius: 2px;
+}
+QSlider::sub-page:horizontal { background: #46D6FF; border-radius: 2px; }
+QSlider::handle:horizontal {
+    width: 13px; height: 13px; margin: -6px 0; border-radius: 7px; background: #46D6FF;
+}
+QSlider::handle:horizontal:hover { background: #7fe4ff; }
+
+/* ---------- Lists / scrollbars ---------- */
+QListWidget, QScrollArea, QAbstractScrollArea {
+    background: #14171C; border: none;
+}
+QListWidget::item { border: none; padding: 0; margin: 0 0 4px 0; }
+QListWidget::item:selected { background: transparent; }
+
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar::handle:vertical { background: #262B33; border-radius: 5px; min-height: 30px; }
+QScrollBar::handle:vertical:hover { background: #3A414D; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar::handle:horizontal { background: #262B33; border-radius: 5px; min-width: 30px; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+
+/* ---------- Labels ---------- */
+QLabel#brandMark { font-family: "Oswald", "Inter", sans-serif; font-weight: 700; font-size: 16px; }
+QLabel#sectionLabel {
+    color: #565C66; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+QLabel#dimLabel { color: #8A8F98; }
+QLabel#mono { font-family: "IBM Plex Mono", "Consolas", monospace; color: #8A8F98; }
+QLabel#statusLabel { color: #8A8F98; }
+QLabel#hotkeyHint { color: #565C66; font-size: 11px; }
+
+/* ---------- Menu bar ---------- */
+QMenuBar { background: #14171C; border-bottom: 1px solid #262B33; }
+QMenuBar::item { padding: 5px 10px; background: transparent; }
+QMenuBar::item:selected { background: #1B1F26; }
+QMenu { background: #14171C; border: 1px solid #262B33; }
+QMenu::item { padding: 7px 22px; }
+QMenu::item:selected { background: #1B1F26; color: #46D6FF; }
+
+/* ---------- Dialogs / group boxes ---------- */
+QDialog { background: #14171C; }
+QGroupBox {
+    border: 1px solid #1F232B; border-radius: 8px; margin-top: 10px;
+    padding: 12px 10px 10px; color: #8A8F98;
+}
+QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
+QCheckBox { color: #8A8F98; spacing: 5px; }
+
+/* ---------- Video dashboard (kiểu ElementPik) ---------- */
+QWidget#topBar { background: #101318; border-bottom: 1px solid #262B33; }
+
+QPushButton#showBtn { background: #1B1F26; color: #8A8F98; padding: 8px 16px; font-weight: 700; }
+QPushButton#showBtn:checked { background: #2563EB; color: #fff; border-color: #2563EB; }
+
+QPushButton#out2Btn { background: #1B1F26; color: #c9ccd1; padding: 8px 14px; font-weight: 700; }
+QPushButton#out2Btn:checked { background: #1F9D55; color: #fff; border-color: #1F9D55; }
+
+QPushButton#playBtn  { background: #1F9D55; color: #fff; border: none; padding: 9px 18px; font-weight: 700; }
+QPushButton#playBtn:hover { background: #25b463; }
+QPushButton#pauseBtn { background: #E0A500; color: #201800; border: none; padding: 9px 18px; font-weight: 700; }
+QPushButton#pauseBtn:hover { background: #f4b400; }
+QPushButton#stopBtn  { background: #D6341F; color: #fff; border: none; padding: 9px 18px; font-weight: 700; }
+QPushButton#stopBtn:hover { background: #e5432e; }
+
+QPushButton#catBtn {
+    background: transparent; border: 1px solid #262B33; color: #8A8F98;
+    padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 5px;
+}
+QPushButton#catBtn:checked { background: #182430; color: #46D6FF; border-color: #46D6FF; }
+
+QLabel#fileLbl {
+    color: #EDEEF0; font-weight: 600; font-size: 13px; padding: 6px 0 4px;
+    background: #101318; border-bottom: 1px solid #1F232B;
+}
+QLabel#cornerBadge {
+    background: rgba(11,13,16,0.72); color: #46D6FF; font-weight: 700;
+    font-size: 10px; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px;
+    margin: 8px;
+}
+QLabel#infoLbl, QLabel#mono { }
+
+QPlainTextEdit#logConsole {
+    background: #0B0D10; color: #c9ccd1; border: 1px solid #1F232B; border-radius: 6px;
+    font-family: "IBM Plex Mono", "Consolas", monospace; font-size: 11px; padding: 4px 8px;
+}
+
+/* ---------- Audio dashboard (kiểu Electron) ---------- */
+QWidget#audioTop { background: #101318; border-bottom: 1px solid #262B33; }
+QWidget#audioInfoCol { background: #14171C; border-left: 1px solid #262B33; }
+QLabel#countdown {
+    font-family: "IBM Plex Mono", "Consolas", monospace; font-size: 30px; font-weight: 700;
+    color: #FF3B30; letter-spacing: 1px; padding: 6px 0;
+    border-top: 1px solid #1F232B; border-bottom: 1px solid #1F232B;
+}
+
+/* Lưới bài nhạc — ô tile xanh như bản Electron */
+QWidget#trackTile {
+    background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 #1C4E78, stop:1 #123252);
+    border: 1px solid #262B33; border-radius: 8px;
+}
+QWidget#trackTile:hover { border-color: #46D6FF; }
+QWidget#trackTile[state="armed"]    { border: 2px solid #46D6FF; }
+QWidget#trackTile[state="live"]     { border: 2px solid #E8432E; background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 #7a2b3a, stop:1 #45202c); }
+QWidget#trackTile[state="listening"]{ border: 2px dashed #FF6A2B; }
+QWidget#trackTile QLabel { background: transparent; }

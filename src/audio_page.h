@@ -1,0 +1,92 @@
+// Trang hướng Âm thanh: playlist + lưới bài + transport + waveform + phổ tần +
+// chọn Card âm thanh. Nhận phím tắt từ ControlWindow qua handleKey().
+#pragma once
+
+#include "track.h"
+
+#include <QWidget>
+
+class AppState;
+class AudioEngine;
+class PlaylistPanel;
+class SeekBar;
+class SpectrumWidget;
+class TrackGridWidget;
+class WaveformWidget;
+class QComboBox;
+class QKeyEvent;
+class QLabel;
+class QPushButton;
+class QSlider;
+
+class AudioPage : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit AudioPage(AppState *state, QWidget *parent = nullptr);
+
+    void addFiles(const QStringList &paths);
+    void reloadFromState();         // sau khi mở dự án
+    bool handleKey(QKeyEvent *e);   // trả true nếu đã xử lý
+    void onPageShown();             // bật/tắt vẽ phổ tần theo trang đang hiện
+    void onPageHidden();
+    void testPlayFirst();           // TẠM: phát bài đầu (dùng cho --audioplay)
+    QString testSyncReport();       // TẠM: kiểm tra waveform & thanh tiến trình không lệch
+    QString testFadeReport();       // TẠM: kiểm tra ưu tiên fade riêng > fade mặc định
+
+signals:
+    void status(const QString &text, bool isError);
+    void backRequested();
+
+private:
+    Playlist *activePlaylist();
+    void refreshAll();
+    void armTrack(int i);
+    void playTrack(int i);
+    void togglePlay();
+    void stopPlayback();
+    void nextTrack();
+    void prevTrack();
+    void handleTrackEnd();
+    void editTrack(int i);
+    void renameTrack(int i);
+    void deleteTrack(int i);
+    void moveTrack(int i, int d);
+    void setGlobalEnd(const QString &v);
+    bool handleAssignKey(QKeyEvent *e);
+    // MỘT hàm seek dùng chung cho waveform + thanh tiến trình (không bao giờ lệch).
+    void seekAudio(qint64 ms);
+
+    AppState *m_state = nullptr;
+    AudioEngine *m_engine = nullptr;
+    PlaylistPanel *m_playlists = nullptr;
+    TrackGridWidget *m_grid = nullptr;
+    WaveformWidget *m_wave = nullptr;
+    SpectrumWidget *m_spectrum = nullptr;
+    QComboBox *m_deviceBox = nullptr;
+    QPushButton *m_playBtn = nullptr;
+    QPushButton *m_endNext = nullptr;
+    QPushButton *m_endLoop = nullptr;
+    QPushButton *m_endStop = nullptr;
+    QSlider *m_vol = nullptr;
+    QSlider *m_defFadeIn = nullptr;   // Fade mặc định cho playlist (bài chưa chỉnh riêng)
+    QSlider *m_defFadeOut = nullptr;
+    QLabel *m_defFadeInLbl = nullptr;
+    QLabel *m_defFadeOutLbl = nullptr;
+    QLabel *m_timeLbl = nullptr;
+    SeekBar *m_seekBar = nullptr;
+    qint64 m_lenMs = 0; // độ dài bài đang phát — NGUỒN DỮ LIỆU DUY NHẤT cho cả 2 nơi
+    bool m_seeking = false;
+    QLabel *m_fileName = nullptr;
+    QLabel *m_countdown = nullptr;
+    QLabel *m_totalDur = nullptr;
+    QLabel *m_sampleRate = nullptr;
+    QLabel *m_endModeLbl = nullptr;
+
+    QString m_activePlaylistId;
+    QString m_livePlaylistId;
+    QString m_globalEnd = QStringLiteral("next");
+    int m_armed = -1;
+    int m_live = -1;
+    int m_listeningKey = -1;
+};

@@ -1,0 +1,235 @@
+{
+    "app": "hai-tu-event",
+    "audio": {
+        "playlists": [
+            {
+                "id": "970e31099b7640ba8d733a32618c35ac",
+                "name": "Danh sách 1",
+                "tracks": [
+                    {
+                        "durationMs": 1962919,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (5).mp3",
+                        "hotkey": "",
+                        "id": "2f53e83b6a84490189a673db65793a29",
+                        "inPointMs": 0,
+                        "name": "1 (5).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 1572205,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (5).wav",
+                        "hotkey": "",
+                        "id": "1075681f20314cf685eb7c6d09d8ff1f",
+                        "inPointMs": 0,
+                        "name": "1 (5).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 4137509,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (6).mp3",
+                        "hotkey": "",
+                        "id": "958053fcb5f74629abbf1f5cf06de185",
+                        "inPointMs": 0,
+                        "name": "1 (6).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 3652220,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (6).WAV",
+                        "hotkey": "",
+                        "id": "bd125df1e61e47c6a2ed42e7f294fb25",
+                        "inPointMs": 0,
+                        "name": "1 (6).WAV",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 3313584,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (7).mp3",
+                        "hotkey": "",
+                        "id": "e191fe24c0ee4ef4990338ebde49e7ed",
+                        "inPointMs": 0,
+                        "name": "1 (7).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 331800,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (7).wav",
+                        "hotkey": "",
+                        "id": "b7b4ba6f3a0f464a86eb2f6beb08c82f",
+                        "inPointMs": 0,
+                        "name": "1 (7).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 76774,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (8).mp3",
+                        "hotkey": "",
+                        "id": "16f97dc02ce747d9997592f19cfcc980",
+                        "inPointMs": 0,
+                        "name": "1 (8).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 2046276,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (1).mp3",
+                        "hotkey": "",
+                        "id": "0cfa1252b58c4ef6ad138ee7b2871a57",
+                        "inPointMs": 0,
+                        "name": "1 (1).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 3611849,
+                        "endBehavior": "",
+                        "fadeInMs": 10000,
+                        "fadeOutMs": 10000,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (1).wav",
+                        "hotkey": "",
+                        "id": "8caad36f4d2446e090a65979b4f5d343",
+                        "inPointMs": 0,
+                        "name": "1 (1).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 1814909,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (2).mp3",
+                        "hotkey": "",
+                        "id": "faa1dff2cd464998b5a3b506b15842b0",
+                        "inPointMs": 0,
+                        "name": "1 (2).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 241873,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (2).wav",
+                        "hotkey": "",
+                        "id": "aed7ccdd956b496b82625e9681111add",
+                        "inPointMs": 0,
+                        "name": "1 (2).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 1943850,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (3).mp3",
+                        "hotkey": "",
+                        "id": "0a79771a6e2e4c198ca2b5412d927d80",
+                        "inPointMs": 0,
+                        "name": "1 (3).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 252442,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (3).wav",
+                        "hotkey": "",
+                        "id": "9f3567968aa947fb93c63d4f2f179004",
+                        "inPointMs": 0,
+                        "name": "1 (3).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 1847745,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (4).mp3",
+                        "hotkey": "",
+                        "id": "219581979cd24a2d92ec5255d74e3901",
+                        "inPointMs": 0,
+                        "name": "1 (4).mp3",
+                        "outPointMs": -1,
+                        "volume": 100
+                    },
+                    {
+                        "durationMs": 2074375,
+                        "endBehavior": "",
+                        "fadeInMs": 0,
+                        "fadeOutMs": 0,
+                        "filePath": "E:/file visual/Nhac Timecode/1 (4).wav",
+                        "hotkey": "",
+                        "id": "a015d26cfa874676b37c04a9768a0705",
+                        "inPointMs": 0,
+                        "name": "1 (4).wav",
+                        "outPointMs": -1,
+                        "volume": 100
+                    }
+                ]
+            }
+        ]
+    },
+    "cues": [
+        {
+            "captureAudioDev": "",
+            "captureVideoDev": "",
+            "durationMs": 309058,
+            "endBehavior": "",
+            "filePath": "C:/Users/congt/Desktop/app viết bằng c/5 Minute Timer.mp4",
+            "fitMode": "contain",
+            "hotkey": "",
+            "id": "f42b5ed64b284c2686bedd189956f068",
+            "inPointMs": 0,
+            "loop": false,
+            "name": "5 Minute Timer.mp4",
+            "outPointMs": -1,
+            "panX": 0,
+            "panY": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "type": "video",
+            "zoom": 1
+        }
+    ],
+    "version": 1,
+    "youtube": {
+        "queue": [
+        ]
+    }
+}
