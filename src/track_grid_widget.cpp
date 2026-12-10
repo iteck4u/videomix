@@ -1,10 +1,12 @@
 #include "track_grid_widget.h"
 #include "theme.h"
 #include "app_icons.h"
+#include "elide_label.h"
 
 #include <QContextMenuEvent>
 #include <QEvent>
 #include <QFileInfo>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -93,7 +95,8 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
     m_live = live;
     m_listeningKey = listeningKey;
     m_globalEnd = globalEnd;
-    const int tileHeight = (m_tileWidth * 92 + 70) / 140;
+    // Cao thêm cho đủ 4 hàng (phím/loại · tên · thời lượng · nhãn fade/cắt) ở mọi cỡ ô.
+    const int tileHeight = qMax(88, (m_tileWidth * 92 + 70) / 140 + 12);
     const QString gEnd = globalEnd.isEmpty() ? QStringLiteral("next") : globalEnd;
     m_list->clear();
     for (int i = 0; i < tracks.size(); ++i) {
@@ -110,74 +113,96 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         v->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
         v->setSpacing(2);
 
+        // Nhãn nhỏ dùng chung: kind = key | listen | end | vol | fade | trim (màu ở style.qss).
+        auto chip = [](const QString &text, const char *kind) {
+            auto *l = new QLabel(text);
+            l->setObjectName("tileChip");
+            l->setProperty("kind", kind);
+            l->setAttribute(Qt::WA_TransparentForMouseEvents);
+            return l;
+        };
+        QStringList tip{t.name};
+
+        // ---- Hàng 1: phím tắt (hoặc "Nhấn phím…") · loại file · khi hết bài ----
+        auto *top = new QHBoxLayout;
+        top->setSpacing(theme::kSp4);
+        if (i == listeningKey) {
+            tile->setProperty("state", "listening");
+            top->addWidget(chip("Nhấn phím…", "listen"));
+        } else if (!t.hotkey.isEmpty()) {
+            top->addWidget(chip(t.hotkey, "key"));
+            tip << "Phím tắt: " + t.hotkey;
+        }
         const QString ext = QFileInfo(t.filePath).suffix().toUpper();
-        auto *type = new QLabel("⚙  " + (ext.isEmpty() ? "AUDIO" : ext));
+        auto *type = new QLabel(ext.isEmpty() ? QStringLiteral("AUDIO") : ext);
         type->setObjectName("tileType");
         type->setAttribute(Qt::WA_TransparentForMouseEvents);
-        v->addWidget(type);
-
-        auto *name = new QLabel(t.name);
-        name->setWordWrap(true);
-        name->setObjectName("tileName");
-        name->setToolTip(t.name);
-        name->setAttribute(Qt::WA_TransparentForMouseEvents);
-        v->addWidget(name, 1);
-
-        const bool trimmed = t.inPointMs > 0 || t.outPointMs >= 0;
-        QString durLine = fmt(t.durationMs);
-
-        // Icon "khi hết bài": ẩn trường hợp phổ biến nhất (theo mặc định = kế tiếp);
-        // nếu theo mặc định mà mặc định KHÁC 'next' -> ↩ + icon mặc định.
+        top->addWidget(type);
+        top->addStretch(1);
+        // "Khi hết bài": ẩn trường hợp phổ biến nhất (theo mặc định = kế tiếp).
         const bool endIsDefault = t.endBehavior.isEmpty();
         const QString beh = endIsDefault ? gEnd : t.endBehavior;
         if (!(endIsDefault && beh == "next")) {
-            durLine += QString("  %1%2").arg(endIsDefault ? QStringLiteral("↩") : QString(),
-                                             beh == "loop" ? QStringLiteral("🔁")
-                                                           : (beh == "stop" ? QStringLiteral("⏹")
-                                                                            : QStringLiteral("⏭")));
+            const QString word = beh == "loop" ? QStringLiteral("Lặp")
+                                 : (beh == "stop" ? QStringLiteral("Dừng") : QStringLiteral("Kế tiếp"));
+            // Icon giống hộp thoại cài đặt: Lặp = refresh-cw, Dừng = square, Kế tiếp = skip-forward.
+            auto *endChip = chip(QString(), "end");
+            endChip->setPixmap(uiIcon(beh == "loop" ? "refresh-cw" : (beh == "stop" ? "square" : "skip-forward"))
+                                   .pixmap(QSize(14, 14)));
+            endChip->setProperty("inherited", endIsDefault); // theo mặc định -> viền nét đứt
+            endChip->setAccessibleName("Khi hết bài: " + word);
+            top->addWidget(endChip);
+            tip << "Khi hết bài: " + word + (endIsDefault ? " (theo mặc định)" : "");
         }
-        if (t.fadeInMs > 0 || t.fadeOutMs > 0)
-            durLine += "  ◗";
-        if (trimmed)
-            durLine += "  ✂";
-        auto *dur = new QLabel(durLine);
+        v->addLayout(top);
+
+        // ---- Hàng 2: tên bài (1 dòng, rút gọn "…", đủ tên ở tooltip) ----
+        auto *name = new ElideLabel(t.name);
+        name->setObjectName("tileName");
+        name->setAttribute(Qt::WA_TransparentForMouseEvents);
+        v->addWidget(name);
+        v->addStretch(1);
+
+        // ---- Hàng 3: thời lượng · âm lượng riêng ----
+        auto *mid = new QHBoxLayout;
+        mid->setSpacing(theme::kSp4);
+        auto *dur = new QLabel(fmt(t.durationMs));
         dur->setObjectName("tileDur");
         dur->setAttribute(Qt::WA_TransparentForMouseEvents);
-        v->addWidget(dur);
-
-        // dải icon trực quan góc trên phải: đã cắt / có fade / âm lượng khác 100
-        QStringList marks;
-        if (trimmed)
-            marks << "✂";
-        if (t.fadeInMs > 0 || t.fadeOutMs > 0)
-            marks << "◗";
-        if (t.volume != 100)
-            marks << (QString::number(t.volume) + "%");
-        if (!marks.isEmpty()) {
-            auto *badge = new QLabel(marks.join("  "), tile);
-            badge->setObjectName("tileMarks");
-            badge->setAttribute(Qt::WA_TransparentForMouseEvents);
-            badge->adjustSize();
-            badge->move(m_tileWidth - badge->width() - 5, 5);
-            badge->raise();
+        mid->addWidget(dur);
+        mid->addStretch(1);
+        if (t.volume != 100) {
+            mid->addWidget(chip(QString::number(t.volume) + "%", "vol"));
+            tip << QString("Âm lượng riêng: %1%").arg(t.volume);
         }
+        v->addLayout(mid);
 
-        if (i == listeningKey) {
-            tile->setProperty("state", "listening");
-            auto *hint = new QLabel("Nhấn phím…", tile);
-            hint->setObjectName("listenHint");
-            hint->setAttribute(Qt::WA_TransparentForMouseEvents);
-            hint->adjustSize();
-            hint->move(6, 6);
-            hint->raise();
-        } else if (!t.hotkey.isEmpty()) {
-            auto *hk = new QLabel(t.hotkey, tile);
-            hk->setObjectName("hotkeyBadge");
-            hk->setAttribute(Qt::WA_TransparentForMouseEvents);
-            hk->adjustSize();
-            hk->move(6, 6);
-            hk->raise();
+        // ---- Hàng 4: fade vào / ra · đã cắt (chỉ hiện khi có) ----
+        const auto secs = [](qint64 ms) {
+            return QString::number(ms / 1000.0, 'f', ms % 1000 ? 1 : 0) + "s";
+        };
+        auto *marks = new QHBoxLayout;
+        marks->setSpacing(theme::kSp4);
+        if (t.fadeInMs > 0) {
+            marks->addWidget(chip("↗ " + secs(t.fadeInMs), "fade"));
+            tip << "Fade vào: " + secs(t.fadeInMs);
         }
+        if (t.fadeOutMs > 0) {
+            marks->addWidget(chip("↘ " + secs(t.fadeOutMs), "fade"));
+            tip << "Fade ra: " + secs(t.fadeOutMs);
+        }
+        if (t.inPointMs > 0 || t.outPointMs >= 0) {
+            marks->addWidget(chip("✂", "trim"));
+            tip << "Đã cắt đoạn: " + fmt(t.inPointMs) + " → "
+                       + (t.outPointMs >= 0 ? fmt(t.outPointMs) : QStringLiteral("hết bài"));
+        }
+        if (marks->count() > 0) {
+            marks->addStretch(1);
+            v->addLayout(marks);
+        } else {
+            delete marks;
+        }
+        tile->setToolTip(tip.join("\n"));
 
         auto *item = new QListWidgetItem(m_list);
         item->setSizeHint(QSize(m_tileWidth, tileHeight));

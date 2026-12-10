@@ -394,13 +394,19 @@ QWidget#trackTile QLabel { background: transparent; }
 QLabel#tileType { color: @tileTextDim; font-size: @fsSmall; }
 QLabel#tileName { color: @onLive; font-size: @fsBody; font-weight: 600; }
 QLabel#tileDur  { color: @tileTextDim; font-size: @fsSmall; font-family: @fontMono; }
-/* dai dau hieu goc tren phai o bai: da cat / co fade / am luong khac 100 */
-QWidget#trackTile QLabel#tileMarks {
-    background: @overlay; color: @armed; font-size: @fsBody; font-weight: 700;
-    font-family: @fontMono; padding: 2px @sp4; border-radius: @sp4;
+/* Nhan nho tren o bai: phim tat / khi het bai / am luong rieng / fade / da cat */
+QWidget#trackTile QLabel#tileChip {
+    background: @overlay; color: @text; font-size: @fsSmall; font-weight: 700;
+    font-family: @fontMono; padding: 1px @sp4; border-radius: @sp4;
 }
-QWidget#trackTile QLabel#hotkeyBadge { background: @overlay; }
-QWidget#trackTile QLabel#listenHint { background: @go; }
+QWidget#trackTile QLabel#tileChip[kind="key"]    { color: @go; border: 1px solid @go; }
+QWidget#trackTile QLabel#tileChip[kind="listen"] { background: @go; color: @onGo; }
+QWidget#trackTile QLabel#tileChip[kind="fade"]   { color: @warn; }
+QWidget#trackTile QLabel#tileChip[kind="trim"]   { color: @armed; }
+QWidget#trackTile QLabel#tileChip[kind="end"]    { padding: 2px @sp4; border: 1px solid @borderStrong; }
+QWidget#trackTile QLabel#tileChip[kind="end"][inherited="true"] { border-style: dashed; }
+/* % am luong tong (trang Am thanh) */
+QLabel#volPct { font-family: @fontMono; font-size: @fsMono; color: @text; }
 
 /* =====================================================================
    Man chon huong (Video / Am thanh)

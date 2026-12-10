@@ -73,6 +73,7 @@ private:
     QPushButton *m_endLoop = nullptr;
     QPushButton *m_endStop = nullptr;
     QSlider *m_vol = nullptr;
+    QLabel *m_volPct = nullptr; // "90%" cạnh thanh âm lượng tổng
     QSlider *m_defFadeIn = nullptr;   // Fade mặc định cho playlist (bài chưa chỉnh riêng)
     QSlider *m_defFadeOut = nullptr;
     QLabel *m_defFadeInLbl = nullptr;

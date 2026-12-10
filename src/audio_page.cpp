@@ -321,6 +321,13 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_vol->setMinimumWidth(70);
     m_vol->setMaximumWidth(180);
     deviceRow->addWidget(m_vol, 1);
+    m_volPct = new QLabel; // % âm lượng tổng, cập nhật khi kéo
+    m_volPct->setObjectName("volPct");
+    m_volPct->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_volPct->setMinimumWidth(m_volPct->fontMetrics().horizontalAdvance("150%") + theme::kSp8);
+    m_volPct->setText(QString::number(m_vol->value()) + "%");
+    deviceRow->addWidget(m_volPct);
+    deviceRow->addSpacing(theme::kSp8);
     deviceRow->addWidget(new QLabel("Card âm thanh"));
     m_deviceBox = new QComboBox;
     m_deviceBox->setMinimumWidth(100);
@@ -462,6 +469,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         if (v > 0)
             m_lastNonZeroVolume = v;
         const bool muted = v == 0;
+        m_volPct->setText(muted ? QStringLiteral("Tắt") : QString::number(v) + "%");
         m_muteBtn->setChecked(muted);
         setUiIcon(m_muteBtn, muted ? "volume-2" : "volume-x", 16);
         m_muteBtn->setToolTip(muted ? "Bật tiếng" : "Tắt tiếng");
