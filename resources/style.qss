@@ -1,308 +1,392 @@
-/* Hải Tú Event — giao diện tối, chuyển từ CSS bản Electron.
-   bg #0B0D10 · panel #14171C · panel-2 #1B1F26 · border #262B33
-   go(cam) #FF6A2B · armed(xanh) #46D6FF · live(đỏ) #E8432E · ok #3ED598 */
+/* HTE ProPlayer - stylesheet DUY NHAT cua giao dien.
+   CHI dung token (dang a-cong + ten, khai bao trong src/theme.h + theme.cpp), KHONG ghi
+   ma mau hay so px truc tiep. theme::styleSheet() thay token luc nap.
+
+   Nhan dien (giu nguyen):  nen toi bg0..bg3
+     @go     #FF6A2B  cam   - nut thao tac chinh (GO, Them media, Lap dang bat)
+     @armed  #46D6FF  cyan  - san sang / focus / dang chon / thanh truot
+     @live   #E8432E  do    - dang phat, STOP, xoa (@liveFill khi co chu trang)
+     @fontMono              - so / timecode
+   Thang khoang cach: sp4 / sp8 / sp12 / sp16 / sp24. Bo goc: rCtrl / rPanel.
+   Chieu cao bam: hCtrl (32) cho moi control, hPrimary (40) cho nut chinh.
+   Box-model QSS: min-height = chieu cao NOI DUNG (khong gom padding + vien),
+   nen control dat padding doc 0 va min-height = hCtrlIn (= hCtrl - 2 vien). */
 
 * { outline: 0; }
 
 QWidget {
-    background: #0B0D10;
-    color: #EDEEF0;
-    font-family: "Inter", "Segoe UI", sans-serif;
-    font-size: 12px;
+    background: @bg0;
+    color: @text;
+    font-family: @fontUi;
+    font-size: @fsBody;
 }
 
 QToolTip {
-    background: #242B35; color: #F4F6F8;
-    border: 1px solid #4A5665; border-radius: 5px; padding: 5px 8px;
+    background: @bg3; color: @text;
+    border: 1px solid @borderStrong; border-radius: @rCtrl; padding: @sp4 @sp8;
 }
 
-/* ---------- Panels ---------- */
-QWidget#cuePanel, QWidget#playlistCol, QWidget#audioInfoCol {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                 stop:0 #1C222B, stop:1 #14181F);
-    border-right: 1px solid #303946;
+/* =====================================================================
+   Panels / vung lon
+   ===================================================================== */
+QWidget#cuePanel, QWidget#playlistCol {
+    background: @bg1;
+    border-right: 1px solid @border;
 }
+QWidget#audioInfoCol { background: @bg1; border-left: 1px solid @border; }
 QFrame#transportBar, QWidget#transportBar {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #202630, stop:0.12 #191E26, stop:1 #12161C);
-    border-top: 1px solid #394351;
+    background: @bg1; border-top: 1px solid @border;
 }
-QWidget#stageHost { background: #05070A; border: 1px solid #303844; }
+QWidget#stageHost { background: @bg0; border: 1px solid @border; }
 QWidget#topBar, QWidget#audioTop {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #1B2028, stop:1 #11151B);
-    border-bottom: 1px solid #303844;
+    background: @bg1; border-bottom: 1px solid @border;
 }
-QFrame#sectionDivider {
-    border: none;
-    max-height: 1px;
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                                 stop:0 #151A21, stop:0.15 #34404E,
-                                 stop:0.5 #4A596A, stop:0.85 #34404E, stop:1 #151A21);
-}
+QFrame#sectionDivider { border: none; max-height: 1px; background: @border; }
 
-QSplitter::handle:horizontal {
-    background: #414B58;
-    width: 12px;
-    border-left: 3px solid #0B0D10;
-    border-right: 3px solid #0B0D10;
-}
-QSplitter::handle:horizontal:hover { background: #FF8A4C; }
+/* Tay keo chia cot: van thay ro de nguoi dung biet keo duoc */
+QSplitter::handle { background: @bg3; }
+QSplitter::handle:horizontal { width: @sp8; border-left: 3px solid @bg0; border-right: 3px solid @bg0; }
+QSplitter::handle:vertical { height: @sp8; border-top: 3px solid @bg0; border-bottom: 3px solid @bg0; }
+QSplitter::handle:hover { background: @armed; }
 
-/* ---------- Buttons ---------- */
-QPushButton {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #2A313B, stop:1 #1A1F27);
-    border: 1px solid #394351;
-    border-bottom-color: #11151A;
-    border-radius: 7px;
-    padding: 7px 12px;
-    color: #F1F3F5;
+/* =====================================================================
+   Nut - trang thai day du:
+   mac dinh / hover / pressed / focus / disabled / checked
+   ===================================================================== */
+QPushButton, QToolButton {
+    background: @bg2;
+    border: 1px solid @border;
+    border-radius: @rCtrl;
+    padding: 0 @sp12;
+    min-height: @hCtrlIn;
+    color: @text;
     font-weight: 600;
 }
-QPushButton:hover {
-    border-color: #566273;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #343D49, stop:1 #222933);
+QPushButton:hover, QToolButton:hover { background: @bg3; border-color: @borderStrong; }
+QPushButton:pressed, QToolButton:pressed { background: @bg1; border-color: @borderStrong; }
+QPushButton:focus, QToolButton:focus { border-color: @armed; }
+QPushButton:checked, QToolButton:checked {
+    background: @armedSoft; border-color: @armed; color: @armed;
 }
-QPushButton:pressed {
-    background: #171B21; border-top-color: #11151A; border-bottom-color: #343D49;
+QPushButton:disabled, QToolButton:disabled {
+    background: @bg1; border-color: @bg2; color: @textDisabled;
 }
-QPushButton:disabled {
-    background: #20242A; color: #626A75; border-color: #2A3039;
-}
-QPushButton:checked {
-    border-color: #46D6FF; color: #46D6FF;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 rgba(70,214,255,0.20), stop:1 rgba(70,214,255,0.07));
-}
+QPushButton::menu-indicator { subcontrol-position: right center; right: @sp8; }
 
+/* Nut chinh - cam GO */
 QPushButton#primaryBtn {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #FF965E, stop:1 #F05A20);
-    color: #1C0B04; border: 1px solid #FFAB7C; border-bottom-color: #A93812;
+    background: @go; color: @onGo; border: 1px solid @go;
 }
-QPushButton#primaryBtn:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #FFAA79, stop:1 #FF6A2B);
-    border-color: #FFC09A;
-}
-QPushButton#dangerBtn:hover { border-color: #E8432E; color: #ff8a72; }
+QPushButton#primaryBtn:hover { background: @goHover; border-color: @goHover; }
+QPushButton#primaryBtn:pressed { background: @go; border-color: @onGo; }
+QPushButton#primaryBtn:focus { border-color: @text; }
+QPushButton#primaryBtn:disabled { background: @bg1; border-color: @bg2; color: @textDisabled; }
 
-/* nút nhỏ trên header panel / hàng cue */
+/* Nut nguy hiem (xoa / clear) */
+QPushButton#dangerBtn { color: @liveText; }
+QPushButton#dangerBtn:hover { background: @liveFill; border-color: @live; color: @onLive; }
+QPushButton#dangerBtn:pressed { background: @liveFill; border-color: @onLive; color: @onLive; }
+QPushButton#dangerBtn:focus { border-color: @live; }
+QPushButton#dangerBtn:disabled { background: @bg1; border-color: @bg2; color: @textDisabled; }
+
+/* Nut phu tren header panel */
 QPushButton#ghostBtn {
-    background: transparent; border: 1px solid #262B33;
-    color: #8A8F98; padding: 4px 8px; font-size: 11px; font-weight: 600;
+    background: transparent; border: 1px solid @border;
+    color: @textDim; padding: 0 @sp8; font-size: @fsSmall; font-weight: 600;
 }
-QPushButton#ghostBtn:hover { color: #EDEEF0; border-color: #3A414D; }
+QPushButton#ghostBtn:hover { color: @text; border-color: @borderStrong; background: @bg3; }
+QPushButton#ghostBtn:focus { border-color: @armed; }
+QPushButton#ghostBtn:checked { color: @armed; border-color: @armed; background: @armedSoft; }
+QPushButton#ghostBtn:disabled { color: @textDisabled; border-color: @bg2; background: transparent; }
 
+/* Nut icon tren hang cue */
 QPushButton#rowBtn {
-    background: transparent; border: none; color: #8A8F98;
-    padding: 2px 4px; font-size: 12px; min-width: 22px;
+    background: transparent; border: 1px solid transparent; color: @textDim;
+    padding: 0; min-width: @hCtrlIn;
 }
-QPushButton#rowBtn:hover { background: #262B33; color: #EDEEF0; }
+QPushButton#rowBtn:hover { background: @bg3; border-color: @borderStrong; color: @text; }
+QPushButton#rowBtn:focus { border-color: @armed; }
+QPushButton#rowBtn:disabled { color: @textDisabled; background: transparent; }
 
-/* Nút Lặp trên hàng cue video — 2 trạng thái rõ ràng */
+/* Nut Lap tren hang cue video - 2 trang thai ro rang (bat = cam) */
 QPushButton#loopBtn {
-    background: #1B1F26; border: 1px solid #262B33; color: #6B7280;
-    border-radius: 6px; padding: 2px 4px; font-size: 13px;
+    background: @bg2; border: 1px solid @border; color: @textDim; padding: 0;
 }
-QPushButton#loopBtn:hover { border-color: #3A414D; color: #C9CCD1; }
-QPushButton#loopBtn:checked {
-    background: #FF6A2B; border: 1px solid #FF6A2B; color: #160800; font-weight: 700;
-}
-QPushButton#loopBtn:checked:hover { background: #ff7d45; border-color: #ff7d45; }
+QPushButton#loopBtn:hover { border-color: @borderStrong; color: @text; }
+QPushButton#loopBtn:focus { border-color: @armed; }
+QPushButton#loopBtn:checked { background: @go; border-color: @go; color: @onGo; font-weight: 700; }
+QPushButton#loopBtn:checked:hover { background: @goHover; border-color: @goHover; }
 
-/* Nút ✕ đóng khung Xem trước (trên thanh tiêu đề cam) */
+/* Nut X dong khung Xem truoc (tren thanh tieu de cam) */
 QPushButton#prevCloseBtn {
-    background: rgba(0,0,0,0.18); border: none; border-radius: 4px;
-    color: #160800; font-weight: 900; font-size: 13px; padding: 0;
+    background: transparent; border: 1px solid transparent; border-radius: @rCtrl;
+    color: @onGo; font-weight: 900; padding: 0; min-width: @hCtrlIn;
 }
-QPushButton#prevCloseBtn:hover { background: #E8432E; color: #ffffff; }
-QPushButton#prevCloseBtn:pressed { background: #c22e1d; }
+QPushButton#prevCloseBtn:hover { background: @liveFill; color: @onLive; }
+QPushButton#prevCloseBtn:pressed { background: @liveFill; border-color: @onLive; color: @onLive; }
+QPushButton#prevCloseBtn:focus { border-color: @onGo; }
 
-/* transport tròn nhỏ */
+/* Transport vuong (thao tac chinh -> hPrimary) */
 QPushButton#tbtn {
-    background: #1B1F26; border: 1px solid #262B33; border-radius: 8px;
-    min-width: 38px; min-height: 38px; max-width: 38px; max-height: 38px;
-    font-size: 15px; padding: 0;
+    background: @bg2; border: 1px solid @border; border-radius: @rCtrl;
+    min-width: @hPrimaryIn; min-height: @hPrimaryIn; max-width: @hPrimaryIn; max-height: @hPrimaryIn;
+    font-size: @fsTitle; padding: 0;
 }
-QPushButton#tbtn:hover { border-color: #3A414D; }
-QPushButton#tbtn:checked { background: #E8432E; color: #fff; border-color: #E8432E; }
+QPushButton#tbtn:hover { border-color: @borderStrong; background: @bg3; }
+QPushButton#tbtn:focus { border-color: @armed; }
+QPushButton#tbtn:checked { background: @liveFill; color: @onLive; border-color: @live; }
+QPushButton#tbtn:disabled { background: @bg1; border-color: @bg2; color: @textDisabled; }
 
-/* transport nhỏ — lưới 6 nút ở cột brand hướng Âm thanh (cột hẹp, 3 hàng) */
+/* Transport nho - luoi nut o cot brand huong Am thanh */
 QPushButton#tbtnSm {
-    background: #1B1F26; border: 1px solid #262B33; border-radius: 8px;
-    min-width: 32px; min-height: 32px; max-width: 48px;
-    font-size: 14px; padding: 0;
+    background: @bg2; border: 1px solid @border; border-radius: @rCtrl;
+    min-width: @hCtrlIn; min-height: @hCtrlIn;
+    font-size: @fsTitle; padding: 0;
 }
-QPushButton#tbtnSm:hover { border-color: #3A414D; }
-QPushButton#tbtnSm:checked {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                 stop:0 #214451, stop:1 #172C35);
-    color: #46D6FF; border-color: #46D6FF;
-}
+QPushButton#tbtnSm:hover { border-color: @borderStrong; background: @bg3; }
+QPushButton#tbtnSm:focus { border-color: @armed; }
+QPushButton#tbtnSm:checked { background: @armedSoft; color: @armed; border-color: @armed; }
 
-/* ---------- Source tabs (Cue / YouTube) ---------- */
+/* =====================================================================
+   Tab nguon (Cue / YouTube) + QTabBar chung
+   Tab dang chon: nen noi + gach duoi cyan.
+   ===================================================================== */
 QPushButton#srcTab {
-    background: #1B1F26; border: 1px solid #262B33;
-    border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px;
-    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-    color: #8A8F98; padding: 8px 10px; font-size: 11px; font-weight: 700;
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    border-radius: 0; color: @textDim; padding: 0 @sp12; font-weight: 700;
 }
-QPushButton#srcTab:hover { color: #EDEEF0; }
-QPushButton#srcTab:checked {
-    background: #14171C; color: #46D6FF; border-color: #262B33;
-}
+QPushButton#srcTab:hover { color: @text; background: @bg2; }
+QPushButton#srcTab:focus { color: @text; border-bottom-color: @borderStrong; }
+QPushButton#srcTab:checked { background: @bg2; color: @armed; border-bottom-color: @armed; }
 
-/* ---------- Inputs ---------- */
+QTabWidget::pane { border: 1px solid @border; border-radius: @rPanel; top: -1px; background: @bg1; }
+QTabBar { background: transparent; }
+QTabBar::tab {
+    background: transparent; color: @textDim;
+    border: none; border-bottom: 2px solid transparent;
+    min-height: @hCtrlIn; padding: 0 @sp12; margin-right: @sp4; font-weight: 600;
+}
+QTabBar::tab:hover { color: @text; background: @bg2; }
+QTabBar::tab:selected { color: @armed; background: @bg2; border-bottom-color: @armed; }
+QTabBar::tab:disabled { color: @textDisabled; }
+
+/* =====================================================================
+   O nhap
+   ===================================================================== */
 QLineEdit, QComboBox, QAbstractSpinBox {
-    background: #1B1F26; border: 1px solid #1F232B; border-radius: 6px;
-    padding: 6px 9px; color: #EDEEF0; selection-background-color: #46D6FF;
+    background: @bg2; border: 1px solid @border; border-radius: @rCtrl;
+    padding: 0 @sp8; min-height: @hCtrlIn; color: @text;
+    selection-background-color: @armed; selection-color: @onFill;
 }
-QLineEdit:focus, QComboBox:focus { border-color: #3A414D; }
-QComboBox::drop-down { border: none; width: 18px; }
+QLineEdit:hover, QComboBox:hover, QAbstractSpinBox:hover { border-color: @borderStrong; }
+QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus { border-color: @armed; }
+QLineEdit:disabled, QComboBox:disabled, QAbstractSpinBox:disabled {
+    background: @bg1; border-color: @bg2; color: @textDisabled;
+}
+QLineEdit[readOnly="true"] { background: @bg1; color: @textDim; }
+QComboBox::drop-down { border: none; width: @sp24; }
 QComboBox QAbstractItemView {
-    background: #14171C; border: 1px solid #262B33;
-    selection-background-color: #1B1F26; selection-color: #46D6FF;
+    background: @bg1; border: 1px solid @borderStrong; outline: 0;
+    selection-background-color: @armedSoft; selection-color: @armed;
 }
+QComboBox QAbstractItemView::item { min-height: @hCtrlIn; padding: 0 @sp8; }
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { width: @sp16; border: none; background: transparent; }
 
-/* ---------- Sliders ---------- */
+QPlainTextEdit, QTextEdit {
+    background: @bg1; border: 1px solid @border; border-radius: @rCtrl; color: @text;
+    selection-background-color: @armed; selection-color: @onFill;
+}
+QPlainTextEdit:focus, QTextEdit:focus { border-color: @armed; }
+
+/* Checkbox / radio: o tick rieng de khac ro trang thai */
+QCheckBox, QRadioButton { color: @text; spacing: @sp8; min-height: @hCtrlIn; background: transparent; }
+QCheckBox:disabled, QRadioButton:disabled { color: @textDisabled; }
+QCheckBox::indicator, QRadioButton::indicator {
+    width: @sp16; height: @sp16; border: 1px solid @borderStrong; background: @bg2;
+}
+QCheckBox::indicator { border-radius: @sp4; }
+QRadioButton::indicator { border-radius: @sp8; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: @armed; }
+QCheckBox:focus, QRadioButton:focus { color: @armed; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: @armed; border-color: @armed; }
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { background: @bg1; border-color: @bg2; }
+
+/* =====================================================================
+   Thanh truot - ranh day, tay nam tron de keo
+   ===================================================================== */
+QSlider { min-height: @sp24; background: transparent; }
 QSlider::groove:horizontal {
-    height: 6px; background: #20252B; border: none; border-radius: 3px;
+    height: @sliderGroove; background: @bg3; border: none; border-radius: @sliderGrooveR;
 }
-QSlider::sub-page:horizontal { background: #46D6FF; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: @armed; border-radius: @sliderGrooveR; }
 QSlider::handle:horizontal {
-    width: 16px; height: 16px; margin: -5px 0;
-    border: 2px solid #46D6FF; border-radius: 8px; background: #EAF7FF;
+    width: @sp16; height: @sp16; margin: @sliderHandleMargin 0; border-radius: @sp8;
+    background: @text; border: 2px solid @armed;
 }
-QSlider::handle:horizontal:hover {
-    border-color: #7FE4FF; background: #FFFFFF;
-}
-QSlider::handle:horizontal:pressed {
-    border-color: #EAF7FF; background: #46D6FF;
-}
+QSlider::handle:horizontal:hover { background: @armedHover; }
+QSlider::handle:horizontal:pressed { background: @armed; border-color: @text; }
+QSlider:focus::handle:horizontal { border-color: @text; }
+QSlider::sub-page:horizontal:disabled { background: @borderStrong; }
+QSlider::handle:horizontal:disabled { background: @textDisabled; border-color: @bg3; }
 
-/* ---------- Lists / scrollbars ---------- */
+/* =====================================================================
+   Danh sach + thanh cuon
+   ===================================================================== */
 QListWidget, QScrollArea, QAbstractScrollArea {
-    background: #14171C; border: none;
+    background: @bg1; border: none;
 }
-QListWidget::item { border: none; padding: 0; margin: 0 0 4px 0; }
+QListWidget::item { border: none; padding: 0; margin: 0 0 @sp4 0; }
 QListWidget::item:selected { background: transparent; }
-QListWidget#playlistList::item { padding: 6px 8px; border-radius: 4px; }
-QListWidget#playlistList::item:hover { background: #202832; }
+QListWidget#playlistList::item {
+    min-height: @hCtrlIn; padding: 0 @sp8; border-radius: @rCtrl; border-left: 3px solid transparent;
+}
+QListWidget#playlistList::item:hover { background: @bg2; }
 QListWidget#playlistList::item:selected {
-    background: #26333E; color: #46D6FF; border-left: 3px solid #46D6FF;
+    background: @armedSoft; color: @armed; border-left: 3px solid @armed;
 }
 
-QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
-QScrollBar::handle:vertical { background: #262B33; border-radius: 5px; min-height: 30px; }
-QScrollBar::handle:vertical:hover { background: #3A414D; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
-QScrollBar::handle:horizontal { background: #262B33; border-radius: 5px; min-width: 30px; }
-QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QTreeView, QListView, QTableView {
+    background: @bg1; border: none; outline: 0;
+    selection-background-color: @armedSoft; selection-color: @text;
+}
+QHeaderView::section {
+    background: @bg1; color: @textDim; border: none; border-bottom: 1px solid @border;
+    padding: @sp4 @sp8; font-size: @fsSmall; font-weight: 600;
+}
 
-/* ---------- Labels ---------- */
-QLabel#brandMark { font-family: "Oswald", "Inter", sans-serif; font-weight: 700; font-size: 16px; }
+QScrollBar:vertical { background: transparent; width: @sp12; margin: 0; }
+QScrollBar::handle:vertical { background: @bg3; border-radius: @rCtrl; min-height: @hCtrl; margin: 2px; }
+QScrollBar::handle:vertical:hover { background: @borderStrong; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QScrollBar:horizontal { background: transparent; height: @sp12; margin: 0; }
+QScrollBar::handle:horizontal { background: @bg3; border-radius: @rCtrl; min-width: @hCtrl; margin: 2px; }
+QScrollBar::handle:horizontal:hover { background: @borderStrong; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
+
+/* =====================================================================
+   Nhan
+   ===================================================================== */
+QLabel { background: transparent; }
+QLabel#brandMark { font-family: @fontBrand; font-weight: 700; font-size: @fsTitle; }
+QLabel#titleLabel { font-size: @fsTitle; font-weight: 700; color: @text; }
 QLabel#sectionLabel {
-    color: #565C66; font-size: 10px; font-weight: 700;
+    color: @textDim; font-size: @fsSmall; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1px;
 }
-QLabel#dimLabel { color: #8A8F98; }
-QLabel#mono { font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; color: #8A8F98; }
-QLabel#statusLabel { color: #8A8F98; }
-QLabel#hotkeyHint { color: #565C66; font-size: 11px; }
+QLabel#dimLabel { color: @textDim; }
+QLabel#mono, QLabel#timecode { font-family: @fontMono; font-size: @fsMono; color: @textDim; }
+QLabel#statusLabel { color: @textDim; }
+QLabel#hotkeyHint { color: @textDim; font-size: @fsSmall; }
 
-/* ---------- Menu bar ---------- */
-QMenuBar { background: #14171C; border-bottom: 1px solid #262B33; }
-QMenuBar::item { padding: 5px 10px; background: transparent; }
-QMenuBar::item:selected { background: #1B1F26; }
-QMenu { background: #14171C; border: 1px solid #262B33; }
-QMenu::item { padding: 7px 22px; }
-QMenu::item:selected { background: #1B1F26; color: #46D6FF; }
+/* =====================================================================
+   Menu
+   ===================================================================== */
+QMenuBar { background: @bg1; border-bottom: 1px solid @border; }
+QMenuBar::item { padding: @sp4 @sp12; background: transparent; }
+QMenuBar::item:selected { background: @bg2; }
+QMenu { background: @bg1; border: 1px solid @borderStrong; padding: @sp4 0; }
+QMenu::item { padding: @sp8 @sp24 @sp8 @sp16; }
+QMenu::item:selected { background: @armedSoft; color: @armed; }
+QMenu::item:disabled { color: @textDisabled; }
+QMenu::separator { height: 1px; background: @border; margin: @sp4 @sp8; }
 
-/* ---------- Dialogs / group boxes ---------- */
-QDialog { background: #14171C; }
+/* =====================================================================
+   Hop thoai / group box (section co tieu de ro)
+   ===================================================================== */
+QDialog { background: @bg1; }
 QGroupBox {
-    border: 1px solid #1F232B; border-radius: 8px; margin-top: 10px;
-    padding: 12px 10px 10px; color: #8A8F98;
+    background: @bg1; border: 1px solid @border; border-radius: @rPanel;
+    margin-top: @sp16; padding: @sp16 @sp12 @sp12; color: @textDim;
 }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
-QCheckBox { color: #8A8F98; spacing: 5px; }
-
-/* ---------- Video dashboard (kiểu ElementPik) ---------- */
-QPushButton#showBtn { color: #B5BBC4; padding: 8px 16px; font-weight: 700; }
-QPushButton#showBtn:checked {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #4382FF, stop:1 #2056CC);
-    color: #fff; border-color: #75A1FF;
+QGroupBox::title {
+    subcontrol-origin: margin; subcontrol-position: top left; left: @sp12; padding: 0 @sp4;
+    color: @text; font-weight: 700;
 }
 
-QPushButton#out2Btn { color: #D7DBE1; padding: 8px 14px; font-weight: 700; }
-QPushButton#out2Btn:checked {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #34C477, stop:1 #16834A);
-    color: #fff; border-color: #68E0A1;
-}
+/* =====================================================================
+   Huong Video (dashboard)
+   ===================================================================== */
+QPushButton#showBtn { color: @textDim; padding: 0 @sp16; font-weight: 700; }
+QPushButton#showBtn:checked { background: @armed; color: @onFill; border-color: @armed; }
+QPushButton#showBtn:checked:hover { background: @armedHover; border-color: @armedHover; }
 
-QPushButton#playBtn  {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #34C477, stop:1 #16834A);
-    color: #fff; border: 1px solid #68E0A1; border-bottom-color: #0E5F36;
-    padding: 9px 18px; font-weight: 700;
+QPushButton#out2Btn { color: @text; padding: 0 @sp12; font-weight: 700; }
+QPushButton#out2Btn:checked { background: @successFill; color: @onLive; border-color: @success; }
+
+QPushButton#playBtn, QPushButton#pauseBtn, QPushButton#stopBtn {
+    border: 1px solid transparent; padding: 0 @sp16; font-weight: 700;
+    min-height: @hPrimaryIn;
 }
-QPushButton#playBtn:hover { background: #35C97C; }
-QPushButton#pauseBtn {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FFD34F, stop:1 #D99A00);
-    color: #201800; border: 1px solid #FFE38A; padding: 9px 18px; font-weight: 700;
+QPushButton#playBtn  { background: @successFill; color: @onLive; border-color: @success; }
+QPushButton#pauseBtn { background: @warn; color: @onFill; border-color: @warn; }
+QPushButton#stopBtn  { background: @liveFill; color: @onLive; border-color: @live; }
+QPushButton#playBtn:hover, QPushButton#pauseBtn:hover, QPushButton#stopBtn:hover { border-color: @text; }
+QPushButton#playBtn:pressed, QPushButton#pauseBtn:pressed, QPushButton#stopBtn:pressed { border-color: @bg0; }
+QPushButton#playBtn:focus, QPushButton#pauseBtn:focus, QPushButton#stopBtn:focus { border-color: @text; }
+QPushButton#playBtn:disabled, QPushButton#pauseBtn:disabled, QPushButton#stopBtn:disabled {
+    background: @bg1; border-color: @bg2; color: @textDisabled;
 }
-QPushButton#pauseBtn:hover { background: #f4b400; }
-QPushButton#stopBtn  {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F25743, stop:1 #C72C1C);
-    color: #fff; border: 1px solid #FF8A7B; border-bottom-color: #8E1A10;
-    padding: 9px 18px; font-weight: 700;
-}
-QPushButton#stopBtn:hover { background: #e5432e; }
 
 QPushButton#catBtn {
-    background: transparent; border: 1px solid #262B33; color: #8A8F98;
-    padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 5px;
+    background: transparent; border: 1px solid @border; color: @textDim;
+    padding: 0 @sp4; font-size: @fsSmall; font-weight: 600;
 }
-QPushButton#catBtn:checked { background: #182430; color: #46D6FF; border-color: #46D6FF; }
+QPushButton#catBtn:hover { color: @text; border-color: @borderStrong; }
+QPushButton#catBtn:focus { border-color: @armed; }
+QPushButton#catBtn:checked { background: @armedSoft; color: @armed; border-color: @armed; }
 
 QLabel#fileLbl {
-    color: #EDEEF0; font-weight: 600; font-size: 13px; padding: 6px 0 4px;
-    background: #101318; border-bottom: 1px solid #1F232B;
+    color: @text; font-weight: 600; font-size: @fsBody; padding: @sp8 0 @sp4;
+    background: @bg1; border-bottom: 1px solid @border;
 }
 QLabel#cornerBadge {
-    background: rgba(11,13,16,0.72); color: #46D6FF; font-weight: 700;
-    font-size: 10px; letter-spacing: 1px; padding: 3px 8px; border-radius: 4px;
-    margin: 8px;
+    background: @bg1; color: @armed; font-weight: 700;
+    font-size: @fsSmall; letter-spacing: 1px; padding: @sp4 @sp8; border-radius: @sp4;
+    margin: @sp8;
 }
-QLabel#infoLbl, QLabel#mono { }
 
 QPlainTextEdit#logConsole {
-    background: #0B0D10; color: #c9ccd1; border: 1px solid #1F232B; border-radius: 6px;
-    font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; font-size: 11px; padding: 4px 8px;
+    background: @bg0; color: @textDim; border: 1px solid @border; border-radius: @rCtrl;
+    font-family: @fontMono; font-size: @fsSmall; padding: @sp4 @sp8;
 }
 
-/* ---------- Audio dashboard (kiểu Electron) ---------- */
-QWidget#audioInfoCol { border-left: 1px solid #303946; }
+/* =====================================================================
+   Huong Am thanh
+   ===================================================================== */
 QLabel#countdown {
-    font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; font-size: 30px; font-weight: 700;
-    color: #FF3B30; letter-spacing: 1px; padding: 6px 0;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1E232B, stop:1 #12161C);
-    border: 1px solid #343C47; border-radius: 7px;
+    font-family: @fontMono; font-size: @fsDisplay; font-weight: 700;
+    color: @liveText; letter-spacing: 1px; padding: @sp8 0;
+    background: @bg2; border: 1px solid @border; border-radius: @rCtrl;
 }
 
-/* Lưới bài nhạc — ô tile xanh như bản Electron */
+/* Luoi bai nhac - o tile xanh nhan dien */
 QWidget#trackTile {
-    background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 #286493, stop:1 #153956);
-    border: 1px solid #3C6E96; border-bottom-color: #0B2238; border-radius: 9px;
+    background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 @tileTop, stop:1 @tileBottom);
+    border: 1px solid @tileBorder; border-radius: @rPanel;
 }
-QWidget#trackTile:hover { border-color: #86E8FF; }
-QWidget#trackTile[state="armed"]    { border: 2px solid #75E7FF; }
+QWidget#trackTile:hover { border-color: @armedHover; }
+QWidget#trackTile[state="armed"]    { border: 2px solid @armed; }
 QWidget#trackTile[state="live"]     {
-    border: 2px solid #FF7668;
-    background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 #913B49, stop:1 #4B202C);
+    border: 2px solid @live;
+    background: qlineargradient(x1:0, y1:0, x2:0.6, y2:1, stop:0 @tileLiveTop, stop:1 @tileLiveBottom);
 }
-QWidget#trackTile[state="listening"]{ border: 2px dashed #FF965E; }
+QWidget#trackTile[state="listening"]{ border: 2px dashed @go; }
 QWidget#trackTile QLabel { background: transparent; }
+
+/* =====================================================================
+   Man chon huong (Video / Am thanh)
+   ===================================================================== */
+QLabel#modeTitle { font-family: @fontBrand; font-size: @fsDisplay; font-weight: 700; letter-spacing: 1px; }
+QLabel#modeSub { color: @textDim; font-size: @fsBody; letter-spacing: 2px; }
+QPushButton#cardVideo, QPushButton#cardAudio {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 @bg3, stop:1 @bg1);
+    border: 1px solid @borderStrong; border-radius: @rPanel; padding: 0;
+    min-width: @modeCardWIn; max-width: @modeCardWIn; min-height: @modeCardHIn; max-height: @modeCardHIn;
+}
+QPushButton#cardVideo:hover, QPushButton#cardAudio:hover { border-color: @armed; }
+QPushButton#cardVideo:pressed, QPushButton#cardAudio:pressed { background: @bg1; border-color: @armed; }
+QPushButton#cardVideo:focus, QPushButton#cardAudio:focus { border: 2px solid @armed; }
+QLabel#modeCardName { font-family: @fontBrand; font-size: @fsHeading; font-weight: 700; letter-spacing: 1px; }
+QLabel#modeCardDesc { color: @textDim; font-size: @fsSmall; }

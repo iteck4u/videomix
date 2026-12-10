@@ -1,5 +1,6 @@
 #include "mode_select.h"
 #include "app_icons.h"
+#include "theme.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -15,16 +16,11 @@ QPushButton *makeCard(const char *icon, const QString &name, const QString &desc
     auto *card = new QPushButton;
     card->setObjectName(objName);
     card->setCursor(Qt::PointingHandCursor);
-    card->setFixedSize(250, 190);
-    card->setStyleSheet(
-        "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #202731,stop:1 #14181F);"
-        "border:1px solid #3A4654;border-bottom-color:#080A0D;border-radius:14px;}"
-        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #293541,stop:1 #18212B);"
-        "border-color:#46D6FF;}");
+    card->setFixedSize(theme::kModeCardW, theme::kModeCardH); // style: QSS #cardVideo/#cardAudio
 
     auto *v = new QVBoxLayout(card);
-    v->setContentsMargins(22, 26, 22, 24);
-    v->setSpacing(8);
+    v->setContentsMargins(theme::kSp16, theme::kSp24, theme::kSp16, theme::kSp16);
+    v->setSpacing(theme::kSp8);
     v->setAlignment(Qt::AlignCenter);
 
     auto *ic = new QLabel;
@@ -32,12 +28,11 @@ QPushButton *makeCard(const char *icon, const QString &name, const QString &desc
     ic->setPixmap(uiIcon(icon).pixmap(42, 42));
     auto *nm = new QLabel(name);
     nm->setAlignment(Qt::AlignCenter);
-    nm->setStyleSheet("font-family:'Oswald','Inter'; font-size:17px; font-weight:700;"
-                      " letter-spacing:1px; background:transparent;");
+    nm->setObjectName("modeCardName");
     auto *ds = new QLabel(desc);
     ds->setAlignment(Qt::AlignCenter);
     ds->setWordWrap(true);
-    ds->setStyleSheet("color:#565C66; font-size:11px; background:transparent;");
+    ds->setObjectName("modeCardDesc");
 
     v->addWidget(ic);
     v->addWidget(nm);
@@ -53,14 +48,14 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
     root->setSpacing(30);
 
     auto *title = new QLabel;
-    title->setText("<span style='color:#EDEEF0'>HTE </span><span style='color:#FF6A2B'>ProPlayer</span>");
+    title->setText(QString("<span style='color:%1'>HTE </span><span style='color:%2'>ProPlayer</span>")
+                       .arg(theme::hex(theme::C::text), theme::hex(theme::C::go)));
+    title->setObjectName("modeTitle");
     title->setAlignment(Qt::AlignCenter);
-    title->setStyleSheet("font-family:'Oswald','Inter'; font-size:30px; font-weight:700;"
-                         " letter-spacing:1px; background:transparent;");
 
     auto *sub = new QLabel("CHỌN HƯỚNG VẬN HÀNH");
     sub->setAlignment(Qt::AlignCenter);
-    sub->setStyleSheet("color:#565C66; font-size:12px; letter-spacing:2px; background:transparent;");
+    sub->setObjectName("modeSub");
 
     auto *cards = new QHBoxLayout;
     cards->setSpacing(22);
@@ -94,7 +89,7 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
 void ModeSelect::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
-    p.fillRect(rect(), QColor("#0B0D10"));
+    p.fillRect(rect(), theme::color(theme::C::bg0));
 
     // Ảnh nền (assets/background.jpg) phủ toàn khung, cắt giữ tỉ lệ.
     static const QPixmap bg(":/background.jpg");

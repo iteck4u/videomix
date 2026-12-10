@@ -125,6 +125,8 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/track_settings_dialog.h
     src/dialog_fit.h
     src/platform.h
+    src/theme.cpp
+    src/theme.h
     src/audio_page.cpp
     src/audio_page.h
     src/yt_server.cpp
