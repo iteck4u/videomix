@@ -7,6 +7,8 @@
 #include <QKeyEvent>
 #include <QScreen>
 #include <QStackedWidget>
+#include "platform.h"
+
 #include <QVBoxLayout>
 #include <QWindow>
 
@@ -50,9 +52,19 @@ void OutputWindow::showOnScreen(QScreen *screen)
     if (windowHandle())
         windowHandle()->setScreen(screen);
     setGeometry(g);
-    showFullScreen();
+    if (platform::useBorderlessOutput()) {
+        // macOS: KHÔNG dùng showFullScreen() (native fullscreen = Space riêng,
+        // hiệu ứng trượt, Cmd-Tab/Mission Control kéo mất màn chiếu, thanh
+        // menu/Dock vẫn có thể hiện đè). Cửa sổ frameless phủ trọn màn hình +
+        // window level trên thanh menu.
+        show();
+        platform::configureOutputWindow(this);
+    } else {
+        showFullScreen();
+    }
     raise();
     activateWindow();
+    platform::setPresentationActive(true); // giữ màn hình/máy không ngủ khi chiếu
 }
 
 void OutputWindow::setLiveSource(LiveSource next)
@@ -186,6 +198,7 @@ void OutputWindow::closeOutput()
     m_yt->blank();
     setLiveSource(LiveSource::None);
     hide();
+    platform::setPresentationActive(false);
     emit closed();
 }
 

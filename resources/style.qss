@@ -210,7 +210,7 @@ QLabel#sectionLabel {
     text-transform: uppercase; letter-spacing: 1px;
 }
 QLabel#dimLabel { color: #8A8F98; }
-QLabel#mono { font-family: "IBM Plex Mono", "Consolas", monospace; color: #8A8F98; }
+QLabel#mono { font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; color: #8A8F98; }
 QLabel#statusLabel { color: #8A8F98; }
 QLabel#hotkeyHint { color: #565C66; font-size: 11px; }
 
@@ -281,13 +281,13 @@ QLabel#infoLbl, QLabel#mono { }
 
 QPlainTextEdit#logConsole {
     background: #0B0D10; color: #c9ccd1; border: 1px solid #1F232B; border-radius: 6px;
-    font-family: "IBM Plex Mono", "Consolas", monospace; font-size: 11px; padding: 4px 8px;
+    font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; font-size: 11px; padding: 4px 8px;
 }
 
 /* ---------- Audio dashboard (kiểu Electron) ---------- */
 QWidget#audioInfoCol { border-left: 1px solid #303946; }
 QLabel#countdown {
-    font-family: "IBM Plex Mono", "Consolas", monospace; font-size: 30px; font-weight: 700;
+    font-family: "IBM Plex Mono", "Consolas", "Menlo", monospace; font-size: 30px; font-weight: 700;
     color: #FF3B30; letter-spacing: 1px; padding: 6px 0;
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1E232B, stop:1 #12161C);
     border: 1px solid #343C47; border-radius: 7px;

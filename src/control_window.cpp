@@ -1041,12 +1041,16 @@ void ControlWindow::pollLiveMonitorFrame()
     // grab() vẫn tiếp tục đúng qua regression test — giữ nguyên làm đường
     // chính; grabWindow() chỉ giữ làm fallback phòng khi grab() thất bại.
     QPixmap grab = m_output->grab();
+#ifndef Q_OS_MACOS
+    // macOS: grabWindow() cần quyền "Screen Recording" — gọi nó sẽ bật hộp
+    // thoại xin quyền giữa buổi diễn và (chưa cấp) chỉ ra ảnh nền desktop.
     if (grab.isNull()) {
         QScreen *scr = m_output->windowHandle() ? m_output->windowHandle()->screen() : nullptr;
         if (!scr)
             scr = QGuiApplication::primaryScreen();
         grab = scr ? scr->grabWindow(m_output->winId()) : QPixmap();
     }
+#endif
     if (!grab.isNull())
         m_ytQueuePanel->setLiveFrame(grab);
 }

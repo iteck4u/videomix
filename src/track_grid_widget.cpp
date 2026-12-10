@@ -140,7 +140,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         if (trimmed)
             durLine += "  ✂";
         auto *dur = new QLabel(durLine);
-        dur->setStyleSheet("color:rgba(255,255,255,0.72); font-size:11px; font-family:'Consolas',monospace;");
+        dur->setStyleSheet("color:rgba(255,255,255,0.72); font-size:11px; font-family:'Consolas','Menlo',monospace;");
         dur->setAttribute(Qt::WA_TransparentForMouseEvents);
         v->addWidget(dur);
 
@@ -155,7 +155,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         if (!marks.isEmpty()) {
             auto *badge = new QLabel(marks.join("  "), tile);
             badge->setStyleSheet("background:rgba(11,13,16,0.85); color:#46D6FF; font-size:14px;"
-                                 " font-weight:700; font-family:'Consolas',monospace;"
+                                 " font-weight:700; font-family:'Consolas','Menlo',monospace;"
                                  " padding:2px 7px; border-radius:4px;");
             badge->setAttribute(Qt::WA_TransparentForMouseEvents);
             badge->adjustSize();

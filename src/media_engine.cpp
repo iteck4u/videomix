@@ -43,7 +43,7 @@ libvlc_instance_t *MediaEngine::sharedInstance(QString *errorOut)
             const char *args[] = {"--no-video-title-show", "--no-osd", "--quiet", "--no-snapshot-preview"};
             s_vlc = libvlc_new(int(sizeof(args) / sizeof(args[0])), args);
             if (!s_vlc)
-                s_error = QStringLiteral("libvlc_new() thất bại — thiếu libvlc.dll/libvlccore.dll hoặc plugins hỏng.");
+                s_error = QStringLiteral("libvlc_new() thất bại — thiếu thư viện libVLC (libvlc/libvlccore) hoặc plugins hỏng.");
         }
     }
     if (errorOut)

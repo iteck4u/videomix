@@ -20,7 +20,7 @@ void showHelp(QWidget *parent, const QString &title, const QString &bodyHtml)
                       " border-radius:8px; padding:14px; font-size:13px; color:#E7EAEE;}");
     tb->setHtml("<style>h3{color:#FF6A2B;margin:14px 0 6px;} "
                 "b{color:#fff;} li{margin:5px 0;} kbd{background:#1B1F26;border:1px solid #3A414D;"
-                "border-radius:4px;padding:1px 6px;font-family:Consolas,monospace;}</style>"
+                "border-radius:4px;padding:1px 6px;font-family:Consolas,Menlo,monospace;}</style>"
                 + bodyHtml);
     v->addWidget(tb, 1);
 

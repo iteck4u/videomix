@@ -124,6 +124,7 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/track_settings_dialog.cpp
     src/track_settings_dialog.h
     src/dialog_fit.h
+    src/platform.h
     src/audio_page.cpp
     src/audio_page.h
     src/yt_server.cpp
@@ -142,6 +143,15 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
 # Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
 if(WIN32)
     target_sources(hai_tu_event PRIVATE resources/app.rc)
+endif()
+
+# Khác biệt hệ điều hành (App Nap, giữ màn hình sáng, cửa sổ màn chiếu): xem src/platform.h
+if(APPLE)
+    enable_language(OBJCXX)
+    target_sources(hai_tu_event PRIVATE src/platform_mac.mm)
+    target_link_libraries(hai_tu_event PRIVATE "-framework AppKit" "-framework Foundation")
+else()
+    target_sources(hai_tu_event PRIVATE src/platform_win.cpp)
 endif()
 
 if(APPLE)

@@ -3,11 +3,13 @@
 // lệnh phát bằng Qt signal/slot (cùng tiến trình).
 
 #include "control_window.h"
+#include "platform.h"
 
 #include <QApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFontDatabase>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QTextStream>
@@ -41,6 +43,16 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QApplication::setApplicationName("Hải Tú Event");
     QApplication::setOrganizationName("Hai Tu Event");
+
+    platform::disableAppNap();
+
+    // Nhúng font giao diện (OFL) để Windows và macOS hiển thị GIỐNG nhau —
+    // trước đây style.qss gọi "Inter"/"Oswald" nhưng không máy nào có sẵn.
+    for (const char *f : {":/fonts/Inter-Regular.ttf", ":/fonts/Inter-SemiBold.ttf", ":/fonts/Inter-Bold.ttf",
+                          ":/fonts/Inter-ExtraBold.ttf", ":/fonts/Inter-Black.ttf", ":/fonts/Oswald-Bold.ttf"}) {
+        if (QFontDatabase::addApplicationFont(QString::fromLatin1(f)) < 0)
+            logLine(QString("Khong nap duoc font %1").arg(f));
+    }
 
     QFile qss(":/style.qss");
     if (qss.open(QIODevice::ReadOnly))

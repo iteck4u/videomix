@@ -35,6 +35,12 @@ fi
 echo "libvlc: $(otool -D "$VLCDIR/lib/libvlc.dylib" | tail -1)"
 
 # ---------- 2. ffmpeg tĩnh (vẽ waveform) ----------
+ffmpeg_has_arch() { case " $(lipo -archs "$FFDIR/ffmpeg" 2>/dev/null) " in *" $ARCH "*) return 0;; esac; return 1; }
+# Cache CI cũ có thể chứa bản sai kiến trúc -> bỏ để tải lại.
+if [ -x "$FFDIR/ffmpeg" ] && ! ffmpeg_has_arch; then
+    echo "ffmpeg trong cache sai kiến trúc ($(lipo -archs "$FFDIR/ffmpeg" 2>/dev/null)) -> tải lại"
+    rm -f "$FFDIR/ffmpeg"
+fi
 if [ ! -x "$FFDIR/ffmpeg" ]; then
     echo "== Tải ffmpeg ($ARCH) =="
     mkdir -p "$FFDIR"
@@ -43,12 +49,27 @@ if [ ! -x "$FFDIR/ffmpeg" ]; then
     else
         FF_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/ffmpeg.zip"
     fi
+    FF_FALLBACK=""
+    # evermeet.cx chỉ có bản Intel -> chỉ dùng làm dự phòng cho bản x86_64.
+    if [ "$ARCH" = "x86_64" ]; then FF_FALLBACK="https://evermeet.cx/ffmpeg/getrelease/zip"; fi
     if curl -fL --retry 3 -o "$TMP/ff.zip" "$FF_URL" \
-       || curl -fL --retry 3 -o "$TMP/ff.zip" "https://evermeet.cx/ffmpeg/getrelease/zip"; then
+       || { [ -n "$FF_FALLBACK" ] && curl -fL --retry 3 -o "$TMP/ff.zip" "$FF_FALLBACK"; }; then
         unzip -o -q "$TMP/ff.zip" -d "$FFDIR"
         chmod +x "$FFDIR/ffmpeg"
     else
         echo "CẢNH BÁO: không tải được ffmpeg — waveform sẽ dùng ffmpeg của Homebrew nếu máy có."
+    fi
+fi
+
+# Kiểm tra kiến trúc ffmpeg (cả khi lấy từ cache CI): nguồn dự phòng evermeet.cx
+# CHỈ có x86_64 -> trên bản arm64 sẽ phải chạy qua Rosetta (máy chưa cài Rosetta
+# = waveform không vẽ được). Sai kiến trúc thì xoá và dừng, KHÔNG đóng gói im lặng.
+if [ -x "$FFDIR/ffmpeg" ]; then
+    echo "ffmpeg archs: $(lipo -archs "$FFDIR/ffmpeg" 2>/dev/null)"
+    if ! ffmpeg_has_arch; then
+        rm -f "$FFDIR/ffmpeg"
+        echo "LỖI: ffmpeg tải về không có kiến trúc $ARCH — dừng, không đóng gói bản phải chạy qua Rosetta."
+        exit 1
     fi
 fi
 

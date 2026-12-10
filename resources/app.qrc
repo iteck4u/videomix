@@ -34,5 +34,11 @@
         <file>icons/arrow-up.svg</file>
         <file>icons/arrow-down.svg</file>
         <file>icons/info.svg</file>
+        <file>fonts/Inter-Regular.ttf</file>
+        <file>fonts/Inter-SemiBold.ttf</file>
+        <file>fonts/Inter-Bold.ttf</file>
+        <file>fonts/Inter-ExtraBold.ttf</file>
+        <file>fonts/Inter-Black.ttf</file>
+        <file>fonts/Oswald-Bold.ttf</file>
     </qresource>
 </RCC>
