@@ -280,6 +280,11 @@ QLabel#mono, QLabel#timecode { font-family: @fontMono; font-size: @fsMono; color
 QLabel#statusLabel { color: @textDim; }
 QLabel#statusLabel[error="true"] { color: @liveText; font-weight: 700; }
 QLabel#hotkeyHint { color: @textDim; font-size: @fsSmall; }
+/* ghi chu trong hop thoai (vd nguon truc tiep o hop Crop/Scale) */
+QLabel#dialogNote {
+    color: @textDim; background: @armedTint; border: 1px solid @border;
+    border-radius: @rCtrl; padding: @sp8 @sp12;
+}
 
 /* =====================================================================
    Menu

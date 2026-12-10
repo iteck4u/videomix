@@ -9,7 +9,7 @@
 struct libvlc_instance_t;
 class MediaEngine;
 class SeekBar;
-class StageCompositor;
+class CropCanvas;
 class QLabel;
 class QPushButton;
 class QSlider;
@@ -24,6 +24,8 @@ public:
 
     Cue result() const { return m_cue; }
     bool dbgPlaying() const; // TẠM: kiểm tra modal không tự phát
+    // Kích thước màn chiếu (Màn 2) để canvas vẽ đúng tỉ lệ; mặc định 1920x1080.
+    void setOutputSize(const QSize &s);
 
 private:
     void applyGeometryToPreview();
@@ -34,7 +36,9 @@ private:
     Cue m_cue;
     QString m_globalEnd;
     MediaEngine *m_prev = nullptr;
-    StageCompositor *m_comp = nullptr;
+    CropCanvas *m_comp = nullptr;      // canvas: khung màn chiếu + phần bị cắt
+    double m_dragPanX = 0.0;           // cộng dồn phần lẻ khi kéo trên canvas
+    double m_dragPanY = 0.0;
 
     SeekBar *m_scrub = nullptr;         // thanh tua dùng CHUNG (gradient + chấm tròn)
     QPushButton *m_playBtn = nullptr;   // ▶ Nghe / ⏸ Tạm dừng — mặc định KHÔNG tự phát

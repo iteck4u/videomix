@@ -2,7 +2,8 @@
 
 #include "media_engine.h"
 #include "seek_bar.h"
-#include "stage_compositor.h"
+#include "crop_canvas.h"
+#include "theme.h"
 #include "app_icons.h"
 
 #include <QButtonGroup>
@@ -42,15 +43,15 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
     auto *root = dialogfit::makeScrollable(this, &outer);
 
     // --- Xem trước ---
-    m_comp = new StageCompositor(this);
-    m_comp->setMinimumHeight(260);
+    m_comp = new CropCanvas(this);
+    m_comp->setMinimumHeight(360);
     root->addWidget(m_comp, 1);
 
     if (cap) {
         auto *note = new QLabel(
             "📷  Nguồn TRỰC TIẾP (card thu hình) — không có thời lượng, không cắt đoạn.\n"
             "Crop / Scale / fit vẫn dùng được và áp dụng khi phát ra sân khấu.", this);
-        note->setStyleSheet("color:#9fb4c4; padding:6px 2px;");
+        note->setObjectName("dialogNote");
         note->setWordWrap(true);
         root->addWidget(note);
     }
@@ -99,7 +100,7 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
     auto *fitBox = new QGroupBox("Khung hình", this);
     auto *fitRow = new QHBoxLayout(fitBox);
     m_fitContain = new QPushButton("Vừa khung hình", this);
-    m_fitCover = new QPushButton("Lấp đầy & crop", this);
+    m_fitCover = new QPushButton("Lấp đầy && crop", this);
     m_fitStretch = new QPushButton("Widescreen (giãn hình)", this);
     m_fitStretch->setToolTip("Kéo giãn lấp đầy toàn bộ khung, không crop mất mép,\n"
                             "nhưng có thể làm hình bị méo.");
@@ -179,7 +180,7 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
     bb->button(QDialogButtonBox::Ok)->setText("Xong");
     bb->button(QDialogButtonBox::Cancel)->setText("Hủy");
     outer->addWidget(bb); // ngoài vùng cuộn -> nút luôn bấm được
-    dialogfit::fitToScreen(this, 720, 640);
+    dialogfit::fitToScreen(this, 760, 760);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
@@ -209,7 +210,7 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
             m_playBtn->setText(p ? "Tạm dừng" : "Nghe");
             setUiIcon(m_playBtn, p ? "pause" : "play");
         });
-        m_comp->setSources(m_prev, nullptr);
+        m_comp->setSource(m_prev);
         m_prev->setVolume(0);
         m_prev->open(m_cue.filePath, m_cue.inPointMs > 0 ? m_cue.inPointMs : -1);
         // KHÔNG tự phát: mở xong -> nhảy đúng điểm VÀO -> tạm dừng ngay, chỉ hiện 1
@@ -224,7 +225,29 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
         });
         connect(m_playBtn, &QPushButton::clicked, this, [this]() { m_prev->togglePause(); });
     }
+    if (cap)
+        m_comp->setPlaceholderText("Nguồn trực tiếp — chưa có hình xem trước.\n"
+                                   "Khung xám là vị trí hình 16:9 trên màn chiếu.");
     applyGeometryToPreview();
+
+    // --- Canvas: kéo / lăn / nhấp đúp chỉ chỉnh các thanh trượt bên dưới ---
+    connect(m_comp, &CropCanvas::panDragged, this, [this](double dx, double dy) {
+        if (qRound(m_dragPanX) != m_panX->value())
+            m_dragPanX = m_panX->value();
+        if (qRound(m_dragPanY) != m_panY->value())
+            m_dragPanY = m_panY->value();
+        m_dragPanX = qBound(double(m_panX->minimum()), m_dragPanX + dx, double(m_panX->maximum()));
+        m_dragPanY = qBound(double(m_panY->minimum()), m_dragPanY + dy, double(m_panY->maximum()));
+        m_panX->setValue(qRound(m_dragPanX));
+        m_panY->setValue(qRound(m_dragPanY));
+    });
+    connect(m_comp, &CropCanvas::zoomStepped, this, [this](int steps) {
+        m_zoom->setValue(m_zoom->value() + steps * 5);
+    });
+    connect(m_comp, &CropCanvas::resetRequested, this, [this]() {
+        m_panX->setValue(0);
+        m_panY->setValue(0);
+    });
 
     // --- Kết nối thanh tua (kéo/bấm = tua tới đó ngay để thấy đúng khung hình) ---
     connect(m_scrub, &SeekBar::seekPressed, this, [this]() { m_scrubbing = true; });
@@ -307,7 +330,13 @@ bool CueSettingsDialog::dbgPlaying() const { return m_prev && m_prev->isPlaying(
 void CueSettingsDialog::applyGeometryToPreview()
 {
     if (m_comp)
-        m_comp->setGeometryOut(m_cue);
+        m_comp->setGeometryCue(m_cue);
+}
+
+void CueSettingsDialog::setOutputSize(const QSize &s)
+{
+    if (m_comp)
+        m_comp->setOutputSize(s);
 }
 
 void CueSettingsDialog::setEnd(const QString &v)

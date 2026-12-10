@@ -1215,6 +1215,13 @@ void ControlWindow::editCue(int index)
     if (index < 0 || index >= m_state->cues.size())
         return;
     CueSettingsDialog dlg(MediaEngine::sharedInstance(), m_state->cues[index], m_videoGlobalEnd, this);
+    // Canvas crop vẽ đúng tỉ lệ màn đang chọn ở ô "Màn 2" (chỉ để xem trước).
+    if (m_screenBox) {
+        const QString scrName = m_screenBox->currentData().toString();
+        for (QScreen *s : QGuiApplication::screens())
+            if (s->name() == scrName)
+                dlg.setOutputSize(s->geometry().size() * s->devicePixelRatio());
+    }
     if (dlg.exec() == QDialog::Accepted) {
         const QString keepThumbId = m_state->cues[index].id;
         Cue updated = dlg.result();
