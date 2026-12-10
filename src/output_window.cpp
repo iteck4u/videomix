@@ -213,6 +213,11 @@ void OutputWindow::keyPressEvent(QKeyEvent *e)
 
 void OutputWindow::closeEvent(QCloseEvent *e)
 {
-    e->ignore();
+    // Mọi đường đóng màn 2 đều đi qua closeOutput() (dừng player + ẩn + closed).
+    // Sau đó CHẤP NHẬN close: trước đây e->ignore() làm Qt 6 HỦY QCoreApplication::
+    // quit() mỗi khi nó thử đóng màn 2 trước cửa sổ điều khiển (thứ tự không cố
+    // định) -> app treo sống, không thoát (đo: --testytseekguard 2/4 lần). Không có
+    // WA_DeleteOnClose nên accept chỉ = ẩn (đã ẩn sẵn), cửa sổ vẫn dùng lại được.
     closeOutput();
+    e->accept();
 }

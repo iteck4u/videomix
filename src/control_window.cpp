@@ -126,6 +126,26 @@ static bool isAssignable(const QString &name)
     return name.startsWith('F') && name.mid(1).toInt() >= 1 && name.mid(1).toInt() <= 12;
 }
 
+// Chạy chẩn đoán/test (--test*, *diag, *test, *poc, --ytexcl): KHÔNG được đụng
+// bản tự lưu của người dùng — trước đây mỗi lần test đóng app lại ghi đè
+// project-autosave.phatnhac bằng dữ liệu test, lần mở app thật sau đó hỏi
+// "khôi phục" dữ liệu test thay cho dự án thật.
+static bool isDiagnosticRun()
+{
+    static const bool diag = []() {
+        const QStringList args = QCoreApplication::arguments();
+        for (int i = 1; i < args.size(); ++i) {
+            const QString &a = args[i];
+            if (a.startsWith(QLatin1String("--test")) || a.endsWith(QLatin1String("diag"))
+                || a.endsWith(QLatin1String("test")) || a.endsWith(QLatin1String("poc"))
+                || a == QLatin1String("--ytexcl"))
+                return true;
+        }
+        return false;
+    }();
+    return diag;
+}
+
 static QString autoSaveCachePath()
 {
     const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -654,6 +674,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 
     // =========================== Điều hướng ==============================
     m_switchPage = [this](int idx) {
+        if (idx != 1)
+            cancelAssignKey(); // rời trang Video -> hủy chờ gán phím (như đổi tab nguồn)
         m_stack->setCurrentIndex(idx);
         if (idx == 2)
             m_audioPage->onPageShown();
@@ -667,6 +689,11 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         tabCue->setChecked(s == 0);
         tabYt->setChecked(s == 1);
         m_srcSub->setCurrentIndex(s);
+        // Đang chờ gán phím cho cue mà rời danh sách cue -> hủy chờ. Trước đây
+        // chế độ chờ treo ngầm: phím bấm ở tab YouTube đi vào hàng chờ YouTube
+        // (không gán, không hủy được), viền đứt nét vẫn còn khi quay lại.
+        if (s != 0)
+            cancelAssignKey();
         if (s == 1) {
             m_ytPreview->setVolume(m_volume->value()); // áp âm lượng hiện tại cho YouTube
             if (m_outputOpen)
@@ -3654,6 +3681,15 @@ bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
     return QMainWindow::eventFilter(obj, ev);
 }
 
+void ControlWindow::cancelAssignKey()
+{
+    if (m_listeningKey < 0)
+        return;
+    m_listeningKey = -1;
+    rebuildCueList();
+    setStatus("Đã hủy gán phím.");
+}
+
 bool ControlWindow::handleAssignKey(QKeyEvent *e)
 {
     const QString name = keyName(e);
@@ -3808,6 +3844,8 @@ bool ControlWindow::doSave(const QString &path)
 
 void ControlWindow::autoSaveProject()
 {
+    if (isDiagnosticRun())
+        return; // xem isDiagnosticRun()
     const bool toCache = m_projectPath.isEmpty() || isAutoSaveCachePath(m_projectPath);
     if (toCache && !hasProjectContent(*m_state))
         return;
@@ -3987,6 +4025,12 @@ void ControlWindow::closeEvent(QCloseEvent *e)
             if (!m_readyToClose) {
                 m_readyToClose = true;
                 close(); // gọi lại close() thật -> closeEvent() chạy lại, đi qua nhánh accept ở trên
+                // Qt 6: QCoreApplication::quit() đóng mọi cửa sổ TRƯỚC khi thoát và
+                // HỦY lệnh quit nếu 1 cửa sổ từ chối (e->ignore() ở dưới). Lần đóng
+                // trễ này không tự phát lại quit -> tiến trình có lúc treo sống
+                // (đo: 3/4 lần --testlivemonitor không thoát). Cửa sổ điều khiển là
+                // cửa sổ chính: đóng nó = thoát app -> phát lại quit cho chắc.
+                QTimer::singleShot(0, qApp, &QCoreApplication::quit);
             }
         }
     });

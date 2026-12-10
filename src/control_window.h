@@ -121,6 +121,7 @@ private:
     void setVideoGlobalEnd(const QString &v);        // "Khi hết video" mặc định chung
     QString resolveCueEnd(int index) const;          // endBehavior riêng > mặc định chung
     bool handleGlobalKey(class QKeyEvent *e);
+    void cancelAssignKey();
     bool handleAssignKey(class QKeyEvent *e);
     void setStatus(const QString &text, bool isError = false);
     void autoSaveProject();
