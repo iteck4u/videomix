@@ -15,7 +15,7 @@ set(CMAKE_AUTOUIC ON)
 # UTF-8 cho source có tiếng Việt (tên cửa sổ, chuỗi UI...)
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia WebEngineWidgets WebEngineCore WebChannel Network)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia WebEngineWidgets WebEngineCore WebChannel Network Svg)
 qt_standard_project_setup()
 
 # --- KissFFT: nhúng thẳng, không qua trình quản lý gói ---
@@ -136,6 +136,7 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/yt_queue_panel.cpp
     src/yt_queue_panel.h
     src/clickable_slider.h
+    src/app_icons.h
 )
 
 # Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
@@ -164,7 +165,7 @@ if(APPLE)
 endif()
 
 target_link_libraries(hai_tu_event PRIVATE
-    Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network
+    Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network Qt6::Svg
     libvlc kissfft)
 
 # DirectShow: liệt kê thiết bị capture (CLSID_* nằm trong strmiids)

@@ -64,7 +64,11 @@ private:
     WaveformWidget *m_wave = nullptr;
     SpectrumWidget *m_spectrum = nullptr;
     QComboBox *m_deviceBox = nullptr;
+    QPushButton *m_prevBtn = nullptr;
     QPushButton *m_playBtn = nullptr;
+    QPushButton *m_stopBtn = nullptr;
+    QPushButton *m_nextBtn = nullptr;
+    QPushButton *m_muteBtn = nullptr;
     QPushButton *m_endNext = nullptr;
     QPushButton *m_endLoop = nullptr;
     QPushButton *m_endStop = nullptr;
@@ -86,6 +90,7 @@ private:
     QString m_activePlaylistId;
     QString m_livePlaylistId;
     QString m_globalEnd = QStringLiteral("next");
+    int m_lastNonZeroVolume = 90;
     int m_armed = -1;
     int m_live = -1;
     int m_listeningKey = -1;

@@ -15,6 +15,7 @@ public:
     explicit TrackGridWidget(QWidget *parent = nullptr);
     void refresh(const QVector<Track> &tracks, int armed, int live, int listeningKey = -1,
                 const QString &globalEnd = QStringLiteral("next"));
+    void setTileWidth(int width);
 
 signals:
     void armRequested(int index);
@@ -31,4 +32,10 @@ protected:
 private:
     void showTileMenu(int idx, const QPoint &globalPos);
     QListWidget *m_list = nullptr;
+    QVector<Track> m_tracks;
+    int m_tileWidth = 140;
+    int m_armed = -1;
+    int m_live = -1;
+    int m_listeningKey = -1;
+    QString m_globalEnd = QStringLiteral("next");
 };

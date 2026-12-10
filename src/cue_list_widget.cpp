@@ -1,4 +1,5 @@
 #include "cue_list_widget.h"
+#include "app_icons.h"
 
 #include <QApplication>
 #include <QContextMenuEvent>
@@ -54,13 +55,13 @@ CueListWidget::CueListWidget(QWidget *parent) : QWidget(parent)
 void CueListWidget::showRowMenu(int idx, const QPoint &globalPos)
 {
     QMenu menu(this);
-    menu.addAction("▶  Phát ngay", this, [this, idx]() { emit goRequested(idx); });
-    menu.addAction("✏️  Đổi tên hiển thị", this, [this, idx]() { emit renameRequested(idx); });
-    menu.addAction("⚙  Cắt đoạn / Crop / Scale", this, [this, idx]() { emit editRequested(idx); });
+    menu.addAction(uiIcon("play"), "Phát ngay", this, [this, idx]() { emit goRequested(idx); });
+    menu.addAction(uiIcon("pencil"), "Đổi tên hiển thị", this, [this, idx]() { emit renameRequested(idx); });
+    menu.addAction(uiIcon("settings"), "Cắt đoạn / Crop / Scale", this, [this, idx]() { emit editRequested(idx); });
     menu.addSeparator();
-    menu.addAction("▲  Lên trên", this, [this, idx]() { emit moveRequested(idx, -1); });
-    menu.addAction("▼  Xuống dưới", this, [this, idx]() { emit moveRequested(idx, 1); });
-    menu.addAction("✕  Xóa cue", this, [this, idx]() { emit deleteRequested(idx); });
+    menu.addAction(uiIcon("arrow-up"), "Lên trên", this, [this, idx]() { emit moveRequested(idx, -1); });
+    menu.addAction(uiIcon("arrow-down"), "Xuống dưới", this, [this, idx]() { emit moveRequested(idx, 1); });
+    menu.addAction(uiIcon("trash"), "Xóa cue", this, [this, idx]() { emit deleteRequested(idx); });
     menu.exec(globalPos);
 }
 
@@ -239,7 +240,8 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
         // Nút Lặp: cùng cỡ/khu vực với ⌨ ⚙ ✕; bật -> nền cam accent, tắt -> mờ viền xám.
         // Nguồn capture chạy liên tục -> không có khái niệm "lặp", ẩn nút.
         if (!c.isCapture()) {
-            auto *loop = new QPushButton(QStringLiteral("🔁"));
+            auto *loop = new QPushButton;
+            setUiIcon(loop, "refresh-cw", 14);
             loop->setObjectName("loopBtn");
             loop->setCheckable(true);
             loop->setFixedWidth(26);
@@ -253,17 +255,18 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
             h->addSpacing(26 + 7); // giữ canh lề thẳng với các dòng file
         }
 
-        auto addBtn = [&](const QString &txt, const QString &tip, auto slot) {
-            auto *b = new QPushButton(txt);
+        auto addBtn = [&](const char *icon, const QString &tip, auto slot) {
+            auto *b = new QPushButton;
+            setUiIcon(b, icon, 14);
             b->setObjectName("rowBtn");
             b->setToolTip(tip);
             b->setFixedWidth(24);
             connect(b, &QPushButton::clicked, this, slot);
             h->addWidget(b);
         };
-        addBtn("⌨", "Gán phím tắt", [this, i]() { emit assignKeyRequested(i); });
-        addBtn("⚙", "Cắt đoạn / Crop / Scale", [this, i]() { emit editRequested(i); });
-        addBtn("✕", "Xóa (chuột phải để di chuyển)", [this, i]() { emit deleteRequested(i); });
+        addBtn("keyboard", "Gán phím tắt", [this, i]() { emit assignKeyRequested(i); });
+        addBtn("settings", "Cắt đoạn / Crop / Scale", [this, i]() { emit editRequested(i); });
+        addBtn("trash", "Xóa (chuột phải để di chuyển)", [this, i]() { emit deleteRequested(i); });
 
         // Viền / nền trạng thái (viền trái dày như bản Electron)
         applyRowStyle(row, i, liveIndex, armedIndex, listeningIndex);

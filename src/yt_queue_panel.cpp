@@ -1,4 +1,5 @@
 #include "yt_queue_panel.h"
+#include "app_icons.h"
 
 #include "app_state.h"
 #include "yt_util.h"
@@ -54,9 +55,11 @@ YtQueuePanel::YtQueuePanel(AppState *state, YoutubePanel *preview, QWidget *pare
     m_url->setPlaceholderText(QStringLiteral("Dán link YouTube hoặc ID…"));
     v->addWidget(m_url);
     auto *addRow = new QHBoxLayout;
-    auto *addBtn = new QPushButton(QStringLiteral("➕  Thêm vào hàng chờ"));
+    auto *addBtn = new QPushButton(QStringLiteral("Thêm vào hàng chờ"));
     addBtn->setObjectName("primaryBtn");
-    auto *browseBtn = new QPushButton(QStringLiteral("🔎  Duyệt YouTube"));
+    setUiIcon(addBtn, "plus");
+    auto *browseBtn = new QPushButton(QStringLiteral("Duyệt YouTube"));
+    setUiIcon(browseBtn, "tv");
     addRow->addWidget(addBtn, 1);
     addRow->addWidget(browseBtn);
     v->addLayout(addRow);
@@ -70,9 +73,12 @@ YtQueuePanel::YtQueuePanel(AppState *state, YoutubePanel *preview, QWidget *pare
     // bộ nút trùng chức năng. Panel này chỉ giữ danh sách + "Khi hết video".
     auto *ebRow = new QHBoxLayout;
     ebRow->addWidget(new QLabel(QStringLiteral("Khi hết video:")));
-    m_endNext = new QPushButton(QStringLiteral("⏭ Kế tiếp"));
-    m_endLoop = new QPushButton(QStringLiteral("🔁 Lặp"));
-    m_endStop = new QPushButton(QStringLiteral("⏹ Dừng"));
+    m_endNext = new QPushButton(QStringLiteral("Kế tiếp"));
+    m_endLoop = new QPushButton(QStringLiteral("Lặp"));
+    m_endStop = new QPushButton(QStringLiteral("Dừng"));
+    setUiIcon(m_endNext, "skip-forward", 16);
+    setUiIcon(m_endLoop, "refresh-cw", 16);
+    setUiIcon(m_endStop, "square", 16);
     for (auto *b : {m_endNext, m_endLoop, m_endStop}) {
         b->setCheckable(true);
         ebRow->addWidget(b);
@@ -277,9 +283,10 @@ void YtQueuePanel::renderQueue()
             h->addWidget(onair);
         }
 
-        auto *del = new QPushButton(QStringLiteral("✕"));
+        auto *del = new QPushButton;
         del->setObjectName("rowBtn");
         del->setFixedWidth(24);
+        setUiIcon(del, "trash", 14);
         del->setToolTip(QStringLiteral("Xóa video này khỏi hàng chờ"));
         const QString delId = y.id;
         connect(del, &QPushButton::clicked, this, [this, delId]() { deleteItem(delId); });
@@ -392,11 +399,11 @@ bool YtQueuePanel::eventFilter(QObject *obj, QEvent *ev)
 void YtQueuePanel::showRowMenu(const QString &itemId, const QPoint &globalPos)
 {
     QMenu menu(this);
-    menu.addAction(QStringLiteral("▶  Phát ngay"), this, [this, itemId]() { playItem(itemId); });
-    menu.addAction(QStringLiteral("⏭  Ưu tiên phát tiếp"), this, [this, itemId]() { bumpPriority(itemId); });
-    menu.addAction(QStringLiteral("✏️  Đổi tên"), this, [this, itemId]() { renameItem(itemId); });
+    menu.addAction(uiIcon("play"), "Phát ngay", this, [this, itemId]() { playItem(itemId); });
+    menu.addAction(uiIcon("skip-forward"), "Ưu tiên phát tiếp", this, [this, itemId]() { bumpPriority(itemId); });
+    menu.addAction(uiIcon("pencil"), "Đổi tên", this, [this, itemId]() { renameItem(itemId); });
     menu.addSeparator();
-    menu.addAction(QStringLiteral("🗑  Xóa"), this, [this, itemId]() { deleteItem(itemId); });
+    menu.addAction(uiIcon("trash"), "Xóa", this, [this, itemId]() { deleteItem(itemId); });
     menu.exec(globalPos);
 }
 

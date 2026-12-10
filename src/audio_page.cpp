@@ -10,6 +10,7 @@
 #include "spectrum_widget.h"
 #include "track_grid_widget.h"
 #include "track_settings_dialog.h"
+#include "app_icons.h"
 #include "waveform_widget.h"
 
 #include <QComboBox>
@@ -17,6 +18,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -91,6 +93,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     // ---------- Hàng trên: brand+điều khiển | waveform | phổ tần | thông tin ----------
     auto *topRow = new QSplitter(Qt::Horizontal);
     topRow->setChildrenCollapsible(false);
+    topRow->setHandleWidth(12);
     auto *topWrap = new QWidget;
     topWrap->setObjectName("audioTop");
     auto *topLayout = new QVBoxLayout(topWrap);
@@ -108,12 +111,14 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *bcv = new QVBoxLayout(brandCol);
     bcv->setContentsMargins(8, 6, 8, 6);
     bcv->setSpacing(4);
-    auto *backBtn = new QPushButton("← Đổi hướng");
+    auto *backBtn = new QPushButton("Đổi hướng");
     backBtn->setObjectName("ghostBtn");
+    setUiIcon(backBtn, "arrow-left");
     connect(backBtn, &QPushButton::clicked, this, &AudioPage::backRequested);
     bcv->addWidget(backBtn);
-    auto *helpBtn = new QPushButton("?  Hướng dẫn");
+    auto *helpBtn = new QPushButton("Hướng dẫn");
     helpBtn->setObjectName("ghostBtn");
+    setUiIcon(helpBtn, "circle-question-mark");
     connect(helpBtn, &QPushButton::clicked, this,
             [this]() { showHelp(this, "Hướng dẫn — Âm thanh", helpHtmlAudio()); });
     bcv->addWidget(helpBtn);
@@ -124,19 +129,35 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     bcv->addWidget(aBrand);
     auto *tbGrid = new QGridLayout;
     tbGrid->setSpacing(6); // tách rời rõ ràng, không để nút chạm/đè nhau
-    auto *prevBtn = new QPushButton("⏮");
-    m_playBtn = new QPushButton("▶");
-    auto *stopBtn = new QPushButton("⏹");
-    auto *nextBtn = new QPushButton("⏭");
-    auto *addBtn = new QPushButton("➕");
-    auto *muteBtn = new QPushButton("🔇");
-    for (auto *b : {prevBtn, m_playBtn, stopBtn, nextBtn, addBtn, muteBtn})
+    m_prevBtn = new QPushButton;
+    m_playBtn = new QPushButton;
+    m_stopBtn = new QPushButton;
+    m_nextBtn = new QPushButton;
+    auto *addBtn = new QPushButton;
+    m_muteBtn = new QPushButton;
+    for (auto *b : {m_prevBtn, m_playBtn, m_stopBtn, m_nextBtn, addBtn, m_muteBtn})
         b->setObjectName("tbtnSm");
-    tbGrid->addWidget(prevBtn, 0, 0);
+    setUiIcon(m_prevBtn, "skip-back", 16);
+    setUiIcon(m_playBtn, "play", 16);
+    m_playBtn->setCheckable(true);
+    setUiIcon(m_stopBtn, "square", 16);
+    m_stopBtn->setCheckable(true);
+    m_stopBtn->setChecked(true);
+    setUiIcon(m_nextBtn, "skip-forward", 16);
+    setUiIcon(addBtn, "plus", 16);
+    setUiIcon(m_muteBtn, "volume-x", 16);
+    m_muteBtn->setCheckable(true);
+    m_prevBtn->setToolTip("Bài trước");
+    m_playBtn->setToolTip("Phát / tạm dừng");
+    m_stopBtn->setToolTip("Dừng phát");
+    m_nextBtn->setToolTip("Bài tiếp theo");
+    addBtn->setToolTip("Thêm nhạc");
+    m_muteBtn->setToolTip("Tắt tiếng");
+    tbGrid->addWidget(m_prevBtn, 0, 0);
     tbGrid->addWidget(m_playBtn, 0, 1);
-    tbGrid->addWidget(stopBtn, 1, 0);
-    tbGrid->addWidget(nextBtn, 1, 1);
-    tbGrid->addWidget(muteBtn, 2, 0);
+    tbGrid->addWidget(m_stopBtn, 1, 0);
+    tbGrid->addWidget(m_nextBtn, 1, 1);
+    tbGrid->addWidget(m_muteBtn, 2, 0);
     tbGrid->addWidget(addBtn, 2, 1);
     bcv->addLayout(tbGrid);
     bcv->addStretch();
@@ -210,7 +231,13 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     topRow->addWidget(infoCol);
 
     topRow->setSizes({132, 500, 200, 220});
+    for (int i = 1; i < topRow->count(); ++i)
+        topRow->handle(i)->setToolTip("Kéo để thay đổi độ rộng cột");
     root->addWidget(topWrap);
+    auto *topDivider = new QFrame;
+    topDivider->setObjectName("sectionDivider");
+    topDivider->setFrameShape(QFrame::HLine);
+    root->addWidget(topDivider);
 
     // Tua: waveform (Phần A) và thanh tiến trình (Phần B) dùng CHUNG seekAudio().
     // Bấm/kéo ở bên nào cũng cập nhật NGAY cả 2 (Phần C).
@@ -223,9 +250,10 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     // ---------- Hàng giữa: playlist | lưới bài ----------
     auto *midRow = new QSplitter(Qt::Horizontal);
     midRow->setChildrenCollapsible(false);
+    midRow->setHandleWidth(12);
     auto *plCol = new QWidget;
     plCol->setObjectName("playlistCol");
-    plCol->setMinimumWidth(140);
+    plCol->setMinimumWidth(80);
     auto *plv = new QVBoxLayout(plCol);
     plv->setContentsMargins(0, 0, 0, 0);
     m_playlists = new PlaylistPanel(this);
@@ -239,18 +267,41 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *gridHdr = new QHBoxLayout;
     auto *gridTitle = new QLabel("DANH SÁCH NHẠC");
     gridTitle->setObjectName("sectionLabel");
-    auto *gridAdd = new QPushButton("+ Thêm nhạc");
+    auto *tileSizeTitle = new QLabel("Cỡ ô");
+    tileSizeTitle->setObjectName("dimLabel");
+    auto *tileSizeSlider = new QSlider(Qt::Horizontal);
+    tileSizeSlider->setRange(110, 220);
+    tileSizeSlider->setValue(140);
+    tileSizeSlider->setFixedWidth(120);
+    tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to ô bài hát");
+    auto *tileSizeValue = new QLabel("140 px");
+    tileSizeValue->setObjectName("mono");
+    auto *gridAdd = new QPushButton("Thêm nhạc");
     gridAdd->setObjectName("primaryBtn");
+    setUiIcon(gridAdd, "list-music");
     gridHdr->addWidget(gridTitle);
     gridHdr->addStretch();
+    gridHdr->addWidget(tileSizeTitle);
+    gridHdr->addWidget(tileSizeSlider);
+    gridHdr->addWidget(tileSizeValue);
     gridHdr->addWidget(gridAdd);
     gcv->addLayout(gridHdr);
     m_grid = new TrackGridWidget(this);
+    connect(tileSizeSlider, &QSlider::valueChanged, this, [this, tileSizeValue](int width) {
+        m_grid->setTileWidth(width);
+        tileSizeValue->setText(QString::number(width) + " px");
+    });
     gcv->addWidget(m_grid, 1);
     midRow->addWidget(gridCol);
     midRow->setStretchFactor(1, 1);
     midRow->setSizes({200, 900});
+    for (int i = 1; i < midRow->count(); ++i)
+        midRow->handle(i)->setToolTip("Kéo để thay đổi độ rộng cột");
     root->addWidget(midRow, 1);
+    auto *bottomDivider = new QFrame;
+    bottomDivider->setObjectName("sectionDivider");
+    bottomDivider->setFrameShape(QFrame::HLine);
+    root->addWidget(bottomDivider);
 
     // ---------- Hàng dưới: điều khiển và fade ----------
     auto *botRow = new QVBoxLayout;
@@ -263,15 +314,21 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_vol->setRange(0, 150);
     m_vol->setValue(90);
     m_vol->setMinimumWidth(70);
+    m_vol->setMaximumWidth(180);
     deviceRow->addWidget(m_vol, 1);
     deviceRow->addWidget(new QLabel("Card âm thanh"));
     m_deviceBox = new QComboBox;
     m_deviceBox->setMinimumWidth(100);
+    m_deviceBox->setMaximumWidth(300);
     deviceRow->addWidget(m_deviceBox, 1);
+    deviceRow->addStretch(1);
     deviceRow->addWidget(new QLabel("Khi hết bài"));
     m_endNext = new QPushButton("Kế tiếp");
     m_endLoop = new QPushButton("Lặp");
     m_endStop = new QPushButton("Dừng");
+    setUiIcon(m_endNext, "skip-forward", 16);
+    setUiIcon(m_endLoop, "refresh-cw", 16);
+    setUiIcon(m_endStop, "square", 16);
     for (auto *b : {m_endNext, m_endLoop, m_endStop}) {
         b->setCheckable(true);
         deviceRow->addWidget(b);
@@ -292,6 +349,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         sl->setSingleStep(500);       // bước 0.5s
         sl->setPageStep(500);
         sl->setMinimumWidth(65);
+        sl->setMaximumWidth(150);
         lbl = new QLabel("0.0s");
         lbl->setObjectName("mono");
         lbl->setFixedWidth(36);
@@ -302,7 +360,8 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     mkFade("ra", m_defFadeOut, m_defFadeOutLbl);
 
     fadeRow->addStretch();
-    auto *delBtn = new QPushButton("🗑 Xóa bài");
+    auto *delBtn = new QPushButton("Xóa bài");
+    setUiIcon(delBtn, "trash");
     fadeRow->addWidget(delBtn);
     botRow->addLayout(fadeRow);
     connect(delBtn, &QPushButton::clicked, this, [this]() {
@@ -328,10 +387,8 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         if (!f.isEmpty())
             addFiles(f);
     });
-    connect(muteBtn, &QPushButton::clicked, this, [this]() {
-        static int prev = 90;
-        if (m_vol->value() > 0) { prev = m_vol->value(); m_vol->setValue(0); }
-        else m_vol->setValue(prev);
+    connect(m_muteBtn, &QPushButton::clicked, this, [this]() {
+        m_vol->setValue(m_vol->value() > 0 ? 0 : m_lastNonZeroVolume);
     });
     connect(m_wave, &WaveformWidget::sampleRateKnown, this,
             [this](int hz) { if (m_sampleRate) m_sampleRate->setText(QString::number(hz / 1000.0, 'f', 1) + " kHz"); });
@@ -374,8 +431,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
             }
         }
     });
-    connect(m_engine, &AudioEngine::playingChanged, this,
-            [this](bool p) { m_playBtn->setText(p ? "⏸" : "▶"); });
+    connect(m_engine, &AudioEngine::playingChanged, this, [this](bool p) {
+        m_playBtn->setChecked(p);
+        setUiIcon(m_playBtn, p ? "pause" : "play", 16);
+        m_stopBtn->setChecked(!p);
+    });
     connect(m_engine, &AudioEngine::endReached, this, &AudioPage::handleTrackEnd);
 
     // wiring
@@ -386,14 +446,22 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         if (!f.isEmpty())
             addFiles(f);
     });
-    connect(prevBtn, &QPushButton::clicked, this, &AudioPage::prevTrack);
+    connect(m_prevBtn, &QPushButton::clicked, this, &AudioPage::prevTrack);
     connect(m_playBtn, &QPushButton::clicked, this, &AudioPage::togglePlay);
-    connect(stopBtn, &QPushButton::clicked, this, &AudioPage::stopPlayback);
-    connect(nextBtn, &QPushButton::clicked, this, &AudioPage::nextTrack);
+    connect(m_stopBtn, &QPushButton::clicked, this, &AudioPage::stopPlayback);
+    connect(m_nextBtn, &QPushButton::clicked, this, &AudioPage::nextTrack);
     connect(m_endNext, &QPushButton::clicked, this, [this]() { setGlobalEnd("next"); });
     connect(m_endLoop, &QPushButton::clicked, this, [this]() { setGlobalEnd("loop"); });
     connect(m_endStop, &QPushButton::clicked, this, [this]() { setGlobalEnd("stop"); });
-    connect(m_vol, &QSlider::valueChanged, this, [this](int v) { m_engine->setMasterVolume(v); });
+    connect(m_vol, &QSlider::valueChanged, this, [this](int v) {
+        if (v > 0)
+            m_lastNonZeroVolume = v;
+        const bool muted = v == 0;
+        m_muteBtn->setChecked(muted);
+        setUiIcon(m_muteBtn, muted ? "volume-2" : "volume-x", 16);
+        m_muteBtn->setToolTip(muted ? "Bật tiếng" : "Tắt tiếng");
+        m_engine->setMasterVolume(v);
+    });
     connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
         m_engine->setOutputDevice(m_deviceBox->currentData().toByteArray());
     });
@@ -471,6 +539,11 @@ void AudioPage::refreshAll()
 {
     m_playlists->refresh(m_state->playlists, m_activePlaylistId);
     Playlist *pl = activePlaylist();
+    if (m_engine) {
+        const bool playing = m_engine->isPlaying();
+        m_playBtn->setChecked(playing);
+        setUiIcon(m_playBtn, playing ? "pause" : "play", 16);
+    }
     const int live = (pl && pl->id == m_livePlaylistId) ? m_live : -1;
     m_grid->refresh(pl ? pl->tracks : QVector<Track>(), m_armed, live, m_listeningKey, m_globalEnd);
 }
@@ -586,6 +659,11 @@ void AudioPage::togglePlay()
     if (m_live < 0) {
         if (m_armed >= 0)
             playTrack(m_armed);
+        else {
+            m_playBtn->setChecked(false);
+            setUiIcon(m_playBtn, "play", 16);
+            emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
+        }
         return;
     }
     m_engine->togglePause();
@@ -594,6 +672,7 @@ void AudioPage::togglePlay()
 void AudioPage::stopPlayback()
 {
     m_engine->stop();
+    m_stopBtn->setChecked(true);
     m_live = -1;
     m_spectrum->setActive(false);
     m_wave->clearWave();
@@ -606,8 +685,10 @@ void AudioPage::stopPlayback()
 void AudioPage::nextTrack()
 {
     Playlist *pl = activePlaylist();
-    if (!pl || pl->tracks.isEmpty())
+    if (!pl || pl->tracks.isEmpty()) {
+        emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
+    }
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMin(base + 1, int(pl->tracks.size()) - 1);
     if (n >= 0 && n != m_live) {
@@ -619,8 +700,10 @@ void AudioPage::nextTrack()
 void AudioPage::prevTrack()
 {
     Playlist *pl = activePlaylist();
-    if (!pl || pl->tracks.isEmpty())
+    if (!pl || pl->tracks.isEmpty()) {
+        emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
+    }
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMax(0, base - 1);
     armTrack(n);

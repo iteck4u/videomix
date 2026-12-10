@@ -4,6 +4,7 @@
 #include "seek_bar.h"
 #include "media_engine.h"
 #include "stage_compositor.h"
+#include "app_icons.h"
 
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -51,9 +52,10 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     m_title->setStyleSheet("color:#3a1c00; font-weight:600;");
     // Ignored -> tên file dài không đẩy nút ✕ ra ngoài mép
     m_title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    auto *closeBtn = new QPushButton(QStringLiteral("✕"));
+    auto *closeBtn = new QPushButton;
     closeBtn->setObjectName("prevCloseBtn");
     closeBtn->setFixedSize(30, 22);
+    setUiIcon(closeBtn, "x", 14);
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setToolTip(QStringLiteral("Đóng khung xem trước (Esc)"));
     bh->addWidget(tag, 0);
@@ -101,10 +103,13 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     tpv->addWidget(m_seek);
 
     auto *btnRow = new QHBoxLayout;
-    auto *restartBtn = new QPushButton(QStringLiteral("⏮ Restart"));
-    m_playBtn = new QPushButton(QStringLiteral("⏸"));
-    // Icon = HÀNH ĐỘNG khi bấm: 🔊 = "bấm để bật tiếng", 🔇 = "bấm để tắt tiếng".
-    m_muteBtn = new QPushButton(QStringLiteral("🔊"));
+    auto *restartBtn = new QPushButton(QStringLiteral("Restart"));
+    setUiIcon(restartBtn, "skip-back", 16);
+    m_playBtn = new QPushButton;
+    setUiIcon(m_playBtn, "pause", 16);
+    // The mute icon describes the action the button will perform.
+    m_muteBtn = new QPushButton;
+    setUiIcon(m_muteBtn, "volume-2", 16);
     m_muteBtn->setCheckable(true);
     m_muteBtn->setToolTip(QStringLiteral("Bật tiếng nghe thử"));
     for (QPushButton *b : {restartBtn, m_playBtn, m_muteBtn})
@@ -132,7 +137,7 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     });
     connect(m_eng, &MediaEngine::playingChanged, this, [this](bool p) {
         m_playing = p;
-        m_playBtn->setText(p ? QStringLiteral("⏸") : QStringLiteral("▶"));
+        setUiIcon(m_playBtn, p ? "pause" : "play", 16);
     });
     connect(m_eng, &MediaEngine::audioLevel, this, [this](float v) { m_meter->setLevel(v); });
     connect(m_eng, &MediaEngine::endReached, this, [this]() {
@@ -150,11 +155,11 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     connect(m_muteBtn, &QPushButton::toggled, this, [this](bool muted) {
         // checked = đang câm. Chỉ chỉnh volume trên player đang chạy — không mở lại.
         m_eng->setPreviewAudible(!muted);
-        m_muteBtn->setText(muted ? QStringLiteral("🔊") : QStringLiteral("🔇"));
+        setUiIcon(m_muteBtn, muted ? "volume-2" : "volume-x", 16);
         m_muteBtn->setToolTip(muted ? QStringLiteral("Bật tiếng nghe thử")
                                     : QStringLiteral("Tắt tiếng"));
     });
-    m_muteBtn->setChecked(true); // mặc định câm -> hiện 🔊 (bấm để bật tiếng)
+    m_muteBtn->setChecked(true); // Start muted; the icon offers to unmute.
 
     // Giữ hành vi cũ: kéo -> chỉ đổi nhãn giờ; tua thật khi THẢ tay (hoặc click).
     connect(m_seek, &SeekBar::seekPressed, this, [this]() { m_scrubbing = true; });

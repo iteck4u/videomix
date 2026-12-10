@@ -19,6 +19,7 @@
 #include "project_io.h"
 #include "seek_bar.h"
 #include "stage_compositor.h"
+#include "app_icons.h"
 #include "yt_profile.h"
 #include "yt_queue_panel.h"
 #include "yt_server.h"
@@ -60,6 +61,7 @@
 #include <QPointer>
 #include <QScrollBar>
 #include <QStackedWidget>
+#include <QStandardPaths>
 #include <QStyle>
 #include <QSplitter>
 #include <QDir>
@@ -123,6 +125,36 @@ static bool isAssignable(const QString &name)
     return name.startsWith('F') && name.mid(1).toInt() >= 1 && name.mid(1).toInt() <= 12;
 }
 
+static QString autoSaveCachePath()
+{
+    const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return appData.isEmpty() ? QString() : QDir(appData).filePath("project-autosave.phatnhac");
+}
+
+static bool isAutoSaveCachePath(const QString &path)
+{
+    return !path.isEmpty() && QFileInfo(path).absoluteFilePath() == autoSaveCachePath();
+}
+
+static bool hasProjectContent(const AppState &state)
+{
+    if (!state.cues.isEmpty() || !state.ytQueue.isEmpty() || state.playlists.size() > 1)
+        return true;
+    for (const Playlist &playlist : state.playlists) {
+        if (!playlist.tracks.isEmpty() || playlist.name != QStringLiteral("Danh sách 1"))
+            return true;
+    }
+    return false;
+}
+
+static QString clearAutoSaveCache()
+{
+    const QString path = autoSaveCachePath();
+    if (path.isEmpty() || !QFile::exists(path) || QFile::remove(path))
+        return QString();
+    return QString("Không xóa được bản tự lưu tạm: %1").arg(path);
+}
+
 ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 {
     setWindowTitle("HTE ProPlayer  v" HTE_APP_VERSION);
@@ -163,8 +195,9 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     brandRow->setContentsMargins(14, 12, 10, 10);
     auto *brand = new QLabel("HTE ProPlayer");
     brand->setObjectName("brandMark");
-    auto *backBtn = new QPushButton("← Đổi hướng");
+    auto *backBtn = new QPushButton("Đổi hướng");
     backBtn->setObjectName("ghostBtn");
+    setUiIcon(backBtn, "arrow-left");
     brandRow->addWidget(brand);
     brandRow->addStretch();
     brandRow->addWidget(backBtn);
@@ -173,8 +206,10 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     auto *srcTabRow = new QHBoxLayout;
     srcTabRow->setContentsMargins(10, 0, 10, 0);
     srcTabRow->setSpacing(6);
-    auto *tabCue = new QPushButton("🎬  Cue video");
-    auto *tabYt = new QPushButton("📺  YouTube");
+    auto *tabCue = new QPushButton("Cue video");
+    auto *tabYt = new QPushButton("YouTube");
+    setUiIcon(tabCue, "clapperboard");
+    setUiIcon(tabYt, "tv");
     for (auto *b : {tabCue, tabYt}) {
         b->setObjectName("srcTab");
         b->setCheckable(true);
@@ -223,16 +258,19 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     csv->addWidget(m_cueList, 1);
     auto *addRow = new QHBoxLayout;
     addRow->setContentsMargins(10, 10, 10, 6);
-    auto *addBtn = new QPushButton("+ Thêm media");
+    auto *addBtn = new QPushButton("Thêm media");
     addBtn->setObjectName("primaryBtn");
+    setUiIcon(addBtn, "file-plus");
     auto *clearBtn = new QPushButton("Xóa");
     clearBtn->setObjectName("dangerBtn");
+    setUiIcon(clearBtn, "trash");
     addRow->addWidget(addBtn, 1);
     addRow->addWidget(clearBtn);
     csv->addLayout(addRow);
 
-    auto *addCapBtn = new QPushButton("＋ Nguồn Capture (card thu hình)");
+    auto *addCapBtn = new QPushButton("Nguồn Capture (card thu hình)");
     addCapBtn->setObjectName("ghostBtn");
+    setUiIcon(addCapBtn, "video");
     addCapBtn->setToolTip("Thêm nguồn sống từ card thu hình USB/UVC");
     auto *capRow = new QHBoxLayout;
     capRow->setContentsMargins(10, 0, 10, 12);
@@ -258,15 +296,17 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     auto *tbh = new QHBoxLayout(topBar);
     tbh->setContentsMargins(14, 8, 14, 8);
     tbh->setSpacing(8);
-    m_showBtn = new QPushButton("●  SHOW");
+    m_showBtn = new QPushButton("SHOW");
     m_showBtn->setObjectName("showBtn");
+    setUiIcon(m_showBtn, "eye");
     m_showBtn->setCheckable(true);
     m_showBtn->setChecked(true);
     m_showBtn->setToolTip("Hiện / che nội dung ra màn chiếu (Blackout)");
     tbh->addWidget(m_showBtn);
     tbh->addSpacing(6);
-    m_previewOpenBtn = new QPushButton("👁  Xem trước");
+    m_previewOpenBtn = new QPushButton("Xem trước");
     m_previewOpenBtn->setObjectName("showBtn");
+    setUiIcon(m_previewOpenBtn, "eye");
     m_previewOpenBtn->setToolTip("Mở khung XEM TRƯỚC nổi cho cue đang chọn (không tự mở khi chọn cue)");
     connect(m_previewOpenBtn, &QPushButton::clicked, this, &ControlWindow::openPreviewForArmed);
     tbh->addWidget(m_previewOpenBtn);
@@ -279,8 +319,9 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_modeBox->setMinimumWidth(120);
     tbh->addWidget(m_modeBox);
     tbh->addStretch();
-    auto *helpBtn = new QPushButton("?  Hướng dẫn");
+    auto *helpBtn = new QPushButton("Hướng dẫn");
     helpBtn->setObjectName("ghostBtn");
+    setUiIcon(helpBtn, "circle-question-mark");
     helpBtn->setToolTip("Xem hướng dẫn sử dụng giao diện Video");
     connect(helpBtn, &QPushButton::clicked, this,
             [this]() { showHelp(this, "Hướng dẫn — Video", helpHtmlVideo()); });
@@ -296,6 +337,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     tbh->addWidget(m_screenBox);
     m_outBtn = new QPushButton("MÀN 2 : TẮT");
     m_outBtn->setObjectName("out2Btn");
+    setUiIcon(m_outBtn, "monitor-up");
     m_outBtn->setCheckable(true);
     tbh->addWidget(m_outBtn);
     mcv->addWidget(topBar);
@@ -378,17 +420,23 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 
     auto *cr = new QHBoxLayout;
     cr->setSpacing(8);
-    auto *slidePrev = new QPushButton("◄  CUE");
+    auto *slidePrev = new QPushButton("CUE");
+    setUiIcon(slidePrev, "skip-back");
     // 1 nút phát/tạm dừng dạng toggle (thay 2 nút PHÁT + DỪNG cũ) — icon tự đổi
     // theo TRẠNG THÁI THẬT của player.
-    m_ppBtn = new QPushButton("▶  PHÁT");
+    m_ppBtn = new QPushButton("PHÁT");
     m_ppBtn->setObjectName("playBtn");
-    auto *stopBtn = new QPushButton("⏹  STOP");
+    setUiIcon(m_ppBtn, "play");
+    auto *stopBtn = new QPushButton("STOP");
     stopBtn->setObjectName("stopBtn");
-    auto *slideNext = new QPushButton("CUE  ►");
-    m_blackoutBtn = new QPushButton("⬛");
+    setUiIcon(stopBtn, "square");
+    auto *slideNext = new QPushButton("CUE");
+    setUiIcon(slideNext, "skip-forward");
+    m_blackoutBtn = new QPushButton;
     m_blackoutBtn->setObjectName("tbtn");
     m_blackoutBtn->setCheckable(true);
+    setUiIcon(m_blackoutBtn, "eye-off", 18);
+    m_blackoutBtn->setToolTip("Che / hiện nội dung");
     cr->addWidget(slidePrev);
     cr->addWidget(m_ppBtn);
     cr->addWidget(stopBtn);
@@ -440,11 +488,13 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         v->addWidget(cap);
         auto *h = new QHBoxLayout;
         h->setSpacing(3);
-        // Y HỆT nhóm "Khi hết bài" bên Âm thanh: chữ thuần, KHÔNG icon/emoji,
-        // KHÔNG fixedWidth/fixedHeight — để nút tự co theo sizeHint, không cắt chữ.
+        // Match the audio end-of-track controls and let each button size to its content.
         m_vEndNext = new QPushButton("Kế tiếp");
         m_vEndLoop = new QPushButton("Lặp");
         m_vEndStop = new QPushButton("Dừng");
+        setUiIcon(m_vEndNext, "skip-forward", 16);
+        setUiIcon(m_vEndLoop, "refresh-cw", 16);
+        setUiIcon(m_vEndStop, "square", 16);
         for (auto *b : {m_vEndNext, m_vEndLoop, m_vEndStop}) {
             b->setCheckable(true);
             h->addWidget(b);
@@ -470,9 +520,10 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         m_audioDevBox = new QComboBox;
         m_audioDevBox->setMinimumWidth(100);
         m_audioDevBox->setToolTip("Thiết bị phát tiếng cho Program / màn 2");
-        auto *refBtn = new QPushButton("🔄");
+        auto *refBtn = new QPushButton;
         refBtn->setObjectName("ghostBtn");
         refBtn->setFixedWidth(30);
+        setUiIcon(refBtn, "refresh-cw", 16);
         refBtn->setToolTip("Làm mới danh sách thiết bị âm thanh");
         connect(refBtn, &QPushButton::clicked, this, [this]() { refreshAudioDevices(); });
         h->addWidget(m_audioDevBox, 1);
@@ -506,10 +557,12 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     mcv->addWidget(transport);
     auto *videoColumns = new QSplitter(Qt::Horizontal, videoDash);
     videoColumns->setChildrenCollapsible(false);
+    videoColumns->setHandleWidth(12);
     videoColumns->addWidget(cuePanel);
     videoColumns->addWidget(mainCol);
     videoColumns->setStretchFactor(1, 1);
     videoColumns->setSizes({360, 880});
+    videoColumns->handle(1)->setToolTip("Kéo để thay đổi độ rộng cột");
     dashLay->addWidget(videoColumns);
     m_stack->addWidget(videoDash);
 
@@ -525,7 +578,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
             if (m_outputOpen)
                 m_output->setBlackout(m_blackout);
         }
-        m_showBtn->setText(on ? "●  SHOW" : "○  BLACKOUT");
+        m_showBtn->setText(on ? "SHOW" : "BLACKOUT");
+        setUiIcon(m_showBtn, on ? "eye" : "eye-off");
     });
     connect(m_modeBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
         m_globalFit = i == 1 ? QStringLiteral("cover") : i == 2 ? QStringLiteral("stretch")
@@ -859,6 +913,13 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_setSource(0);
     m_switchPage(0); // bắt đầu ở màn chọn hướng
     rebuildCueList();
+
+    m_autoSaveTimer = new QTimer(this);
+    m_autoSaveTimer->setInterval(3 * 60 * 1000);
+    connect(m_autoSaveTimer, &QTimer::timeout, this, &ControlWindow::autoSaveProject);
+    m_autoSaveTimer->start();
+    if (QCoreApplication::arguments().size() == 1)
+        QTimer::singleShot(0, this, &ControlWindow::recoverAutoSave);
 }
 
 ControlWindow::~ControlWindow()
@@ -997,7 +1058,8 @@ void ControlWindow::updatePlayPauseIcon()
     const bool onYt = m_srcSub && m_srcSub->currentIndex() == 1;
     const bool playing = onYt ? m_ytQueuePanel->isPlaying()
                               : (m_live >= 0 && m_preview->isLivePlaying());
-    m_ppBtn->setText(playing ? "⏸  DỪNG" : "▶  PHÁT");
+    m_ppBtn->setText(playing ? "TẠM DỪNG" : "PHÁT");
+    setUiIcon(m_ppBtn, playing ? "pause" : "play");
     const QString want = playing ? "pauseBtn" : "playBtn"; // vàng khi đang phát / xanh khi dừng
     if (m_ppBtn->objectName() != want) {
         m_ppBtn->setObjectName(want);
@@ -3428,11 +3490,18 @@ void ControlWindow::testOpenProject(const QString &path)
         setStatus(err, true);
         return;
     }
-    m_projectPath = path;
+    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
+    QString cacheError;
+    if (!isAutoSaveCachePath(path)) {
+        cacheError = clearAutoSaveCache();
+    }
     reloadVideoFromState();
     m_audioPage->reloadFromState();
-    setStatus(QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                  .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size()));
+    setStatus(cacheError.isEmpty()
+                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
+                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
+                  : cacheError,
+              !cacheError.isEmpty());
 }
 
 void ControlWindow::runMuteSelfTest()
@@ -3694,7 +3763,8 @@ void ControlWindow::newProject()
     m_projectPath.clear();
     reloadVideoFromState();
     m_audioPage->reloadFromState();
-    setStatus("Dự án mới.");
+    const QString cacheError = clearAutoSaveCache();
+    setStatus(cacheError.isEmpty() ? "Dự án mới." : cacheError, !cacheError.isEmpty());
 }
 
 bool ControlWindow::doSave(const QString &path)
@@ -3704,9 +3774,75 @@ bool ControlWindow::doSave(const QString &path)
         setStatus(err, true);
         return false;
     }
-    m_projectPath = path;
-    setStatus("Đã lưu: " + path);
+    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
+    const QString cacheError = isAutoSaveCachePath(path)
+                                   ? QString()
+                                   : clearAutoSaveCache();
+    setStatus(cacheError.isEmpty() ? "Đã lưu: " + path : cacheError, !cacheError.isEmpty());
     return true;
+}
+
+void ControlWindow::autoSaveProject()
+{
+    const bool toCache = m_projectPath.isEmpty() || isAutoSaveCachePath(m_projectPath);
+    if (toCache && !hasProjectContent(*m_state))
+        return;
+
+    const QString path = toCache ? autoSaveCachePath() : m_projectPath;
+    if (path.isEmpty()) {
+        setStatus("Tự động lưu thất bại: không xác định được thư mục dữ liệu ứng dụng.", true);
+        return;
+    }
+    if (!QDir().mkpath(QFileInfo(path).absolutePath())) {
+        setStatus("Tự động lưu thất bại: không tạo được thư mục lưu dự án.", true);
+        return;
+    }
+    const QString err = ProjectIO::save(*m_state, path);
+    if (!err.isEmpty()) {
+        setStatus("Tự động lưu thất bại: " + err, true);
+        return;
+    }
+
+    if (!toCache) {
+        const QString cacheError = clearAutoSaveCache();
+        if (!cacheError.isEmpty()) {
+            setStatus(cacheError, true);
+            return;
+        }
+    }
+    setStatus(toCache ? "Đã tự lưu bản nháp vào cache." : "Đã tự động lưu dự án.", false);
+}
+
+void ControlWindow::recoverAutoSave()
+{
+    const QString path = autoSaveCachePath();
+    if (path.isEmpty() || !QFile::exists(path))
+        return;
+
+    const QFileInfo info(path);
+    const QString savedAt = info.lastModified().toString("dd/MM/yyyy HH:mm");
+    const auto answer = QMessageBox::question(
+        this, "Khôi phục bản tự lưu",
+        QString("Tìm thấy bản cache dự án được lưu lúc %1. Bạn muốn khôi phục không?")
+            .arg(savedAt),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (answer != QMessageBox::Yes) {
+        const QString cacheError = clearAutoSaveCache();
+        setStatus(cacheError.isEmpty() ? "Đã bỏ qua bản cache dự án." : cacheError,
+                  !cacheError.isEmpty());
+        return;
+    }
+
+    const QString err = ProjectIO::load(*m_state, path);
+    if (!err.isEmpty()) {
+        setStatus("Không khôi phục được bản cache: " + err, true);
+        return;
+    }
+    m_projectPath.clear();
+    reloadVideoFromState();
+    m_audioPage->reloadFromState();
+    setStatus(QString("Đã khôi phục bản cache lúc %1 (%2 cue, %3 playlist).")
+                  .arg(savedAt).arg(m_state->cues.size()).arg(m_state->playlists.size()));
 }
 
 void ControlWindow::saveProject()
@@ -3740,17 +3876,26 @@ void ControlWindow::openProject()
         setStatus(err, true);
         return;
     }
-    m_projectPath = path;
+    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
+    QString cacheError;
+    if (!isAutoSaveCachePath(path)) {
+        cacheError = clearAutoSaveCache();
+    }
     reloadVideoFromState();
     m_audioPage->reloadFromState();
-    setStatus(QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                  .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size()));
+    setStatus(cacheError.isEmpty()
+                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
+                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
+                  : cacheError,
+              !cacheError.isEmpty());
 }
 
 // ---------------------------------------------------------------- drag/drop -
 
 void ControlWindow::closeEvent(QCloseEvent *e)
 {
+    if (!m_readyToClose)
+        autoSaveProject();
     // BUG 1 (đóng app mồ côi màn 2): đóng cửa sổ điều khiển KHÔNG tự đóng
     // theo màn 2 (OutputWindow) — đó là 1 cửa sổ top-level RIÊNG (frameless,
     // luôn nổi trên cùng). Qt mặc định (quitOnLastWindowClosed) chỉ tự

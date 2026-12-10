@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 
 namespace {
 
@@ -150,12 +151,14 @@ QString ProjectIO::save(const AppState &state, const QString &path)
     yt["queue"] = ytq;
     root["youtube"] = yt;
 
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly))
         return QStringLiteral("Không mở được file để ghi: %1").arg(f.errorString());
-    const qint64 n = f.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
-    if (n < 0)
+    const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    if (f.write(json) != json.size())
         return QStringLiteral("Ghi file thất bại: %1").arg(f.errorString());
+    if (!f.commit())
+        return QStringLiteral("Không hoàn tất lưu file: %1").arg(f.errorString());
     return QString();
 }
 

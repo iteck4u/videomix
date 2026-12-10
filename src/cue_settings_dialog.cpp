@@ -3,6 +3,7 @@
 #include "media_engine.h"
 #include "seek_bar.h"
 #include "stage_compositor.h"
+#include "app_icons.h"
 
 #include <QButtonGroup>
 #include "dialog_fit.h"
@@ -22,10 +23,9 @@ static QString endPlain(const QString &v)
     return v == "loop" ? QStringLiteral("Lặp") : (v == "stop" ? QStringLiteral("Dừng")
                                                              : QStringLiteral("Kế tiếp"));
 }
-static QString endIcon(const QString &v)
+static const char *endIconName(const QString &v)
 {
-    return v == "loop" ? QStringLiteral("🔁") : (v == "stop" ? QStringLiteral("⏹")
-                                                            : QStringLiteral("⏭"));
+    return v == "loop" ? "refresh-cw" : (v == "stop" ? "square" : "skip-forward");
 }
 
 CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cue,
@@ -55,8 +55,9 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
         root->addWidget(note);
     }
 
-    m_playBtn = new QPushButton("▶  Nghe", this); // mở modal KHÔNG tự phát (như bên Âm thanh)
+    m_playBtn = new QPushButton("Nghe", this); // mở modal KHÔNG tự phát (như bên Âm thanh)
     m_playBtn->setObjectName("primaryBtn");
+    setUiIcon(m_playBtn, "play");
     m_scrub = new SeekBar; // CÙNG thanh tiến trình với Program Monitor / Xem trước
     if (cue.durationMs > 0)
         m_scrub->setPlayhead(0, cue.durationMs);
@@ -115,10 +116,14 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
     auto *endBox = new QGroupBox("Khi cue này hết", this);
     auto *endRow = new QHBoxLayout(endBox);
     m_endDef = new QPushButton(
-        QString("↩  Theo mặc định  (%1 %2)").arg(endIcon(m_globalEnd), endPlain(m_globalEnd)), this);
-    m_endNext = new QPushButton("⏭  Kế tiếp", this);
-    m_endLoop = new QPushButton("🔁  Lặp", this);
-    m_endStop = new QPushButton("⏹  Dừng", this);
+        QString("Theo mặc định  (%1)").arg(endPlain(m_globalEnd)), this);
+    setUiIcon(m_endDef, endIconName(m_globalEnd), 16);
+    m_endNext = new QPushButton("Kế tiếp", this);
+    m_endLoop = new QPushButton("Lặp", this);
+    m_endStop = new QPushButton("Dừng", this);
+    setUiIcon(m_endNext, "skip-forward", 16);
+    setUiIcon(m_endLoop, "refresh-cw", 16);
+    setUiIcon(m_endStop, "square", 16);
     auto *endGrp = new QButtonGroup(this);
     endGrp->setExclusive(true);
     for (QPushButton *b : {m_endDef, m_endNext, m_endLoop, m_endStop}) {
@@ -201,7 +206,8 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
             m_timeLbl->setText(fmt(t) + " / " + fmt(len));
         });
         connect(m_prev, &MediaEngine::playingChanged, this, [this](bool p) {
-            m_playBtn->setText(p ? "⏸  Tạm dừng" : "▶  Nghe");
+            m_playBtn->setText(p ? "Tạm dừng" : "Nghe");
+            setUiIcon(m_playBtn, p ? "pause" : "play");
         });
         m_comp->setSources(m_prev, nullptr);
         m_prev->setVolume(0);

@@ -2,6 +2,7 @@
 
 #include "media_engine.h"
 #include "waveform_widget.h"
+#include "app_icons.h"
 
 #include "dialog_fit.h"
 
@@ -56,13 +57,13 @@ static QString endPlain(const QString &v)
         return QStringLiteral("Dừng");
     return QStringLiteral("Bài kế tiếp");
 }
-static QString endIcon(const QString &v)
+static const char *endIconName(const QString &v)
 {
     if (v == "loop")
-        return QStringLiteral("🔁");
+        return "refresh-cw";
     if (v == "stop")
-        return QStringLiteral("⏹");
-    return QStringLiteral("⏭");
+        return "square";
+    return "skip-forward";
 }
 
 TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &globalEnd,
@@ -107,8 +108,9 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     root->addWidget(m_summary);
 
     // ---- transport nghe thử: play/pause + scrub ----
-    m_playBtn = new QPushButton("▶  Nghe", this);
+    m_playBtn = new QPushButton("Nghe", this);
     m_playBtn->setObjectName("primaryBtn");
+    setUiIcon(m_playBtn, "play");
     m_scrub = new QSlider(Qt::Horizontal, this);
     m_scrub->setRange(0, track.durationMs > 0 ? int(track.durationMs) : 0);
     m_timeLbl = new QLabel("0:00 / 0:00", this);
@@ -173,10 +175,14 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     auto *eg = new QGroupBox("Khi hết bài", this);
     auto *egr = new QHBoxLayout(eg);
     m_endDef = new QPushButton(
-        QString("↩  Theo mặc định  (%1 %2)").arg(endIcon(m_globalEnd), endPlain(m_globalEnd)), this);
-    m_endNext = new QPushButton("⏭  Bài kế tiếp", this);
-    m_endLoop = new QPushButton("🔁  Lặp lại", this);
-    m_endStop = new QPushButton("⏹  Dừng", this);
+        QString("Theo mặc định  (%1)").arg(endPlain(m_globalEnd)), this);
+    setUiIcon(m_endDef, endIconName(m_globalEnd), 16);
+    m_endNext = new QPushButton("Bài kế tiếp", this);
+    m_endLoop = new QPushButton("Lặp lại", this);
+    m_endStop = new QPushButton("Dừng", this);
+    setUiIcon(m_endNext, "skip-forward", 16);
+    setUiIcon(m_endLoop, "refresh-cw", 16);
+    setUiIcon(m_endStop, "square", 16);
     auto *endGrp = new QButtonGroup(this);
     endGrp->setExclusive(true);
     for (QPushButton *b : {m_endDef, m_endNext, m_endLoop, m_endStop}) {
@@ -208,7 +214,8 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
         m_timeLbl->setText(fmt(t) + " / " + fmt(len));
     });
     connect(m_prev, &MediaEngine::playingChanged, this, [this](bool p) {
-        m_playBtn->setText(p ? "⏸  Tạm dừng" : "▶  Nghe");
+        m_playBtn->setText(p ? "Tạm dừng" : "Nghe");
+        setUiIcon(m_playBtn, p ? "pause" : "play");
     });
     m_prev->setVolume(80);
     m_prev->open(m_t.filePath);
@@ -343,9 +350,8 @@ void TrackSettingsDialog::updateLabels()
             parts << QString("<span style='color:#9fe8c2'>🔊 %1%</span>").arg(m_t.volume);
 
         const QString beh = m_t.endBehavior.isEmpty() ? m_globalEnd : m_t.endBehavior;
-        parts << QString("<span style='color:#c9b6ff'>%1 Hết bài: %2%3</span>")
-                     .arg(endIcon(beh),
-                          m_t.endBehavior.isEmpty() ? QStringLiteral("mặc định → ") : QString(),
+        parts << QString("<span style='color:#c9b6ff'>Hết bài: %1%2</span>")
+                     .arg(m_t.endBehavior.isEmpty() ? QStringLiteral("mặc định → ") : QString(),
                           endPlain(beh));
 
         m_summary->setText(parts.join("   ·   "));

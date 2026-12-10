@@ -1,6 +1,7 @@
 #include "capture_device_dialog.h"
 
 #include "capture_device.h"
+#include "app_icons.h"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -56,7 +57,8 @@ CaptureDeviceDialog::CaptureDeviceDialog(QWidget *parent) : QDialog(parent)
     hint->setStyleSheet(QStringLiteral("color:#8A8F98; font-size:11px;"));
     root->addWidget(hint);
 
-    auto *refreshBtn = new QPushButton(QStringLiteral("🔄  Làm mới danh sách"), this);
+    auto *refreshBtn = new QPushButton(QStringLiteral("Làm mới danh sách"), this);
+    setUiIcon(refreshBtn, "refresh-cw");
     root->addWidget(refreshBtn);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);

@@ -1,4 +1,5 @@
 #include "playlist_panel.h"
+#include "app_icons.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -17,11 +18,14 @@ PlaylistPanel::PlaylistPanel(QWidget *parent) : QWidget(parent)
     v->addWidget(title);
 
     m_list = new QListWidget(this);
+    m_list->setObjectName("playlistList");
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     v->addWidget(m_list, 1);
 
-    auto *addBtn = new QPushButton(QStringLiteral("＋  Playlist mới"));
+    auto *addBtn = new QPushButton(QStringLiteral("Mới"));
     addBtn->setObjectName("primaryBtn");
+    addBtn->setToolTip(QStringLiteral("Tạo playlist mới"));
+    setUiIcon(addBtn, "plus", 16);
     v->addWidget(addBtn);
 
     connect(addBtn, &QPushButton::clicked, this, &PlaylistPanel::addRequested);

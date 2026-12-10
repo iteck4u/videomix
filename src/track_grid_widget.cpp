@@ -1,4 +1,5 @@
 #include "track_grid_widget.h"
+#include "app_icons.h"
 
 #include <QContextMenuEvent>
 #include <QEvent>
@@ -42,14 +43,14 @@ TrackGridWidget::TrackGridWidget(QWidget *parent) : QWidget(parent)
 void TrackGridWidget::showTileMenu(int idx, const QPoint &globalPos)
 {
     QMenu menu(this);
-    menu.addAction("▶  Phát ngay", this, [this, idx]() { emit goRequested(idx); });
-    menu.addAction("⌨  Gán phím tắt", this, [this, idx]() { emit assignKeyRequested(idx); });
-    menu.addAction("⚙  Âm lượng / cắt đoạn / fade", this, [this, idx]() { emit editRequested(idx); });
-    menu.addAction("✏️  Đổi tên hiển thị", this, [this, idx]() { emit renameRequested(idx); });
+    menu.addAction(uiIcon("play"), "Phát ngay", this, [this, idx]() { emit goRequested(idx); });
+    menu.addAction(uiIcon("keyboard"), "Gán phím tắt", this, [this, idx]() { emit assignKeyRequested(idx); });
+    menu.addAction(uiIcon("settings"), "Âm lượng / cắt đoạn / fade", this, [this, idx]() { emit editRequested(idx); });
+    menu.addAction(uiIcon("pencil"), "Đổi tên hiển thị", this, [this, idx]() { emit renameRequested(idx); });
     menu.addSeparator();
-    menu.addAction("◄  Lên", this, [this, idx]() { emit moveRequested(idx, -1); });
-    menu.addAction("►  Xuống", this, [this, idx]() { emit moveRequested(idx, 1); });
-    menu.addAction("✕  Xóa bài", this, [this, idx]() { emit deleteRequested(idx); });
+    menu.addAction(uiIcon("arrow-up"), "Lên", this, [this, idx]() { emit moveRequested(idx, -1); });
+    menu.addAction(uiIcon("arrow-down"), "Xuống", this, [this, idx]() { emit moveRequested(idx, 1); });
+    menu.addAction(uiIcon("trash"), "Xóa bài", this, [this, idx]() { emit deleteRequested(idx); });
     menu.exec(globalPos);
 }
 
@@ -86,6 +87,12 @@ bool TrackGridWidget::eventFilter(QObject *obj, QEvent *ev)
 void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live, int listeningKey,
                              const QString &globalEnd)
 {
+    m_tracks = tracks;
+    m_armed = armed;
+    m_live = live;
+    m_listeningKey = listeningKey;
+    m_globalEnd = globalEnd;
+    const int tileHeight = (m_tileWidth * 92 + 70) / 140;
     const QString gEnd = globalEnd.isEmpty() ? QStringLiteral("next") : globalEnd;
     m_list->clear();
     for (int i = 0; i < tracks.size(); ++i) {
@@ -93,7 +100,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
 
         auto *tile = new QWidget;
         tile->setObjectName("trackTile");
-        tile->setFixedSize(140, 92);
+        tile->setFixedSize(m_tileWidth, tileHeight);
         tile->setCursor(Qt::PointingHandCursor);
         tile->setProperty("trackIndex", i);
         tile->setProperty("state", i == live ? "live" : (i == armed ? "armed" : ""));
@@ -152,7 +159,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
                                  " padding:2px 7px; border-radius:4px;");
             badge->setAttribute(Qt::WA_TransparentForMouseEvents);
             badge->adjustSize();
-            badge->move(140 - badge->width() - 5, 5);
+            badge->move(m_tileWidth - badge->width() - 5, 5);
             badge->raise();
         }
 
@@ -177,8 +184,17 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         }
 
         auto *item = new QListWidgetItem(m_list);
-        item->setSizeHint(QSize(140, 92));
+        item->setSizeHint(QSize(m_tileWidth, tileHeight));
         m_list->addItem(item);
         m_list->setItemWidget(item, tile);
     }
+}
+
+void TrackGridWidget::setTileWidth(int width)
+{
+    const int boundedWidth = qBound(110, width, 220);
+    if (boundedWidth == m_tileWidth)
+        return;
+    m_tileWidth = boundedWidth;
+    refresh(m_tracks, m_armed, m_live, m_listeningKey, m_globalEnd);
 }

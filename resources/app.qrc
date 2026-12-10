@@ -5,5 +5,34 @@
         <file>background.jpg</file>
         <file>yt_embed.html</file>
         <file>youtube_hook.js</file>
+        <file>icons/LICENSE.txt</file>
+        <file>icons/arrow-left.svg</file>
+        <file>icons/circle-question-mark.svg</file>
+        <file>icons/skip-back.svg</file>
+        <file>icons/play.svg</file>
+        <file>icons/pause.svg</file>
+        <file>icons/square.svg</file>
+        <file>icons/skip-forward.svg</file>
+        <file>icons/volume-x.svg</file>
+        <file>icons/plus.svg</file>
+        <file>icons/list-music.svg</file>
+        <file>icons/trash.svg</file>
+        <file>icons/clapperboard.svg</file>
+        <file>icons/tv.svg</file>
+        <file>icons/eye.svg</file>
+        <file>icons/eye-off.svg</file>
+        <file>icons/monitor-up.svg</file>
+        <file>icons/refresh-cw.svg</file>
+        <file>icons/file-plus.svg</file>
+        <file>icons/video.svg</file>
+        <file>icons/x.svg</file>
+        <file>icons/volume-2.svg</file>
+        <file>icons/search.svg</file>
+        <file>icons/keyboard.svg</file>
+        <file>icons/settings.svg</file>
+        <file>icons/pencil.svg</file>
+        <file>icons/arrow-up.svg</file>
+        <file>icons/arrow-down.svg</file>
+        <file>icons/info.svg</file>
     </qresource>
 </RCC>

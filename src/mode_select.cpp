@@ -1,4 +1,5 @@
 #include "mode_select.h"
+#include "app_icons.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -9,24 +10,26 @@
 #include <QVBoxLayout>
 
 namespace {
-QPushButton *makeCard(const QString &icon, const QString &name, const QString &desc, const QString &objName)
+QPushButton *makeCard(const char *icon, const QString &name, const QString &desc, const QString &objName)
 {
     auto *card = new QPushButton;
     card->setObjectName(objName);
     card->setCursor(Qt::PointingHandCursor);
     card->setFixedSize(250, 190);
     card->setStyleSheet(
-        "QPushButton{background:#14171C;border:1px solid #262B33;border-radius:14px;}"
-        "QPushButton:hover{border-color:#46D6FF;}");
+        "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #202731,stop:1 #14181F);"
+        "border:1px solid #3A4654;border-bottom-color:#080A0D;border-radius:14px;}"
+        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #293541,stop:1 #18212B);"
+        "border-color:#46D6FF;}");
 
     auto *v = new QVBoxLayout(card);
     v->setContentsMargins(22, 26, 22, 24);
     v->setSpacing(8);
     v->setAlignment(Qt::AlignCenter);
 
-    auto *ic = new QLabel(icon);
+    auto *ic = new QLabel;
     ic->setAlignment(Qt::AlignCenter);
-    ic->setStyleSheet("font-size:38px; background:transparent;");
+    ic->setPixmap(uiIcon(icon).pixmap(42, 42));
     auto *nm = new QLabel(name);
     nm->setAlignment(Qt::AlignCenter);
     nm->setStyleSheet("font-family:'Oswald','Inter'; font-size:17px; font-weight:700;"
@@ -62,9 +65,9 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
     auto *cards = new QHBoxLayout;
     cards->setSpacing(22);
     cards->setAlignment(Qt::AlignCenter);
-    auto *vCard = makeCard("🎬", "VIDEO",
+    auto *vCard = makeCard("clapperboard", "VIDEO",
                            "Cue video, xuất màn hình phụ, crossfade,\ncắt điểm vào–ra, crop & scale.", "cardVideo");
-    auto *aCard = makeCard("🎧", "ÂM THANH",
+    auto *aCard = makeCard("list-music", "ÂM THANH",
                            "Playlist nhạc, waveform & phổ tần\nthời gian thực, fade in/out.", "cardAudio");
     cards->addWidget(vCard);
     cards->addWidget(aCard);
@@ -79,8 +82,9 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
     connect(vCard, &QPushButton::clicked, this, &ModeSelect::pickVideo);
     connect(aCard, &QPushButton::clicked, this, &ModeSelect::pickAudio);
 
-    auto *infoBtn = new QPushButton("ℹ  Giới thiệu", this);
+    auto *infoBtn = new QPushButton("Giới thiệu", this);
     infoBtn->setObjectName("ghostBtn");
+    setUiIcon(infoBtn, "info", 16);
     infoBtn->setCursor(Qt::PointingHandCursor);
     infoBtn->move(18, 18);
     infoBtn->show();

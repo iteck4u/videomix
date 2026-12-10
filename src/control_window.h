@@ -123,6 +123,8 @@ private:
     bool handleGlobalKey(class QKeyEvent *e);
     bool handleAssignKey(class QKeyEvent *e);
     void setStatus(const QString &text, bool isError = false);
+    void autoSaveProject();
+    void recoverAutoSave();
     void updateMute();
     void setCueDuration(const QString &id, qint64 ms);
     void probeDurationAsync(const QString &id, const QString &path);
@@ -185,6 +187,7 @@ private:
     bool m_ytBrowsing = false; // đang mở trang "Duyệt YouTube" -> monitor hiện webview
     bool m_userScrubbing = false;
     QString m_projectPath;
+    class QTimer *m_autoSaveTimer = nullptr;
     class QTimer *m_liveMonitorTimer = nullptr; // B1: bơm khung hình cho Live Monitor khi YouTube live
     bool m_readyToClose = false; // đóng app: chờ xác nhận THẬT tiếng YouTube ở màn 2 đã tắt trước khi cho thoát hẳn
 };
