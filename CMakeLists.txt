@@ -127,6 +127,7 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/elide_label.h
     src/crop_canvas.cpp
     src/crop_canvas.h
+    src/vi_input.h
     src/platform.h
     src/theme.cpp
     src/theme.h
