@@ -435,3 +435,13 @@ QLabel#ytLiveView {
     background: @bg0; border: 1px solid @border; border-radius: @rCtrl;
     color: @textDisabled; font-size: @fsSmall;
 }
+
+/* =====================================================================
+   Khung XEM TRUOC noi (PreviewOverlay) - vien + thanh tieu de cam GO
+   ===================================================================== */
+QWidget#previewOverlay { background: @bg0; border: 2px solid @go; border-radius: @rCtrl; }
+QWidget#prevBar { background: @go; }
+QLabel#previewTag { color: @onGo; font-weight: 800; font-size: @fsSmall; letter-spacing: 1px; }
+QLabel#previewTitle { color: @onGo; font-weight: 600; }
+QLabel#previewNoSrc { background: @bg0; color: @liveText; font-weight: 600; }
+QWidget#previewTransport { background: @bg1; }

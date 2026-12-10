@@ -5,6 +5,8 @@
 #include "media_engine.h"
 #include "stage_compositor.h"
 #include "app_icons.h"
+#include "elide_label.h"
+#include "theme.h"
 
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -24,8 +26,8 @@ constexpr int kMinH = 180;
 PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : QWidget(parent)
 {
     setObjectName("previewOverlay");
-    // Viền CAM — khác hẳn "live" đỏ của Program Monitor.
-    setStyleSheet("#previewOverlay{background:#0B0D10; border:2px solid #FF9500; border-radius:6px;}");
+    // Viền CAM (GO) — khác hẳn "live" đỏ của Program Monitor. Màu: style.qss #previewOverlay.
+    setAttribute(Qt::WA_StyledBackground, true);
     setMouseTracking(true); // để mouseMoveEvent chạy cả khi KHÔNG bấm chuột (đổi con trỏ khi rê tới mép)
 
     auto *root = new QVBoxLayout(this);
@@ -39,23 +41,23 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     auto *bar = new QWidget;
     m_bar = bar;
     bar->setObjectName("prevBar");
-    bar->setFixedHeight(28);
+    bar->setFixedHeight(theme::kPrimaryH); // đủ chỗ cho nút ✕ 32px
     bar->setAttribute(Qt::WA_StyledBackground, true);
-    bar->setStyleSheet("#prevBar{background:#FF9500;}");
     bar->setCursor(Qt::SizeAllCursor);
     auto *bh = new QHBoxLayout(bar);
-    bh->setContentsMargins(9, 0, 5, 0);
-    bh->setSpacing(6);
+    bh->setContentsMargins(theme::kSp12, 0, theme::kSp4, 0);
+    bh->setSpacing(theme::kSp8);
     auto *tag = new QLabel(QStringLiteral("● XEM TRƯỚC"));
-    tag->setStyleSheet("color:#160800; font-weight:800; font-size:11px; letter-spacing:1px;");
-    m_title = new QLabel;
-    m_title->setStyleSheet("color:#3a1c00; font-weight:600;");
+    tag->setObjectName("previewTag");
+    m_title = new ElideLabel; // tên file dài -> "…" thay vì bị cắt cụt
+    m_title->setObjectName("previewTitle");
     // Ignored -> tên file dài không đẩy nút ✕ ra ngoài mép
     m_title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     auto *closeBtn = new QPushButton;
     closeBtn->setObjectName("prevCloseBtn");
-    closeBtn->setFixedSize(30, 22);
-    setUiIcon(closeBtn, "x", 14);
+    closeBtn->setFixedSize(theme::kControlH, theme::kControlH);
+    setUiIcon(closeBtn, "x", 16);
+    closeBtn->setAccessibleName(QStringLiteral("Đóng khung xem trước"));
     closeBtn->setCursor(Qt::PointingHandCursor);
     closeBtn->setToolTip(QStringLiteral("Đóng khung xem trước (Esc)"));
     bh->addWidget(tag, 0);
@@ -72,17 +74,18 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     sw->addWidget(m_comp);
     m_noPrev = new QLabel(QStringLiteral("Không xem trước được nguồn trực tiếp"), stageWrap);
     m_noPrev->setAlignment(Qt::AlignCenter);
-    m_noPrev->setStyleSheet("background:#0B0D10; color:#ff8a72; font-weight:600;");
+    m_noPrev->setObjectName("previewNoSrc");
     m_noPrev->hide();
     sw->addWidget(m_noPrev, 1);
     root->addWidget(stageWrap, 1);
 
     // ---- transport riêng ----
     auto *tp = new QWidget;
-    tp->setStyleSheet("background:#101318;");
+    tp->setObjectName("previewTransport");
+    tp->setAttribute(Qt::WA_StyledBackground, true);
     auto *tpv = new QVBoxLayout(tp);
-    tpv->setContentsMargins(8, 5, 8, 6);
-    tpv->setSpacing(5);
+    tpv->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
+    tpv->setSpacing(theme::kSp8);
 
     auto *tcRow = new QHBoxLayout;
     m_tcCur = new QLabel("0:00");
@@ -90,7 +93,6 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     m_tcRemain = new QLabel("-0:00");
     for (QLabel *l : {m_tcCur, m_tcTotal, m_tcRemain}) {
         l->setObjectName("mono");
-        l->setStyleSheet("font-size:11px;");
     }
     m_tcTotal->setAlignment(Qt::AlignCenter);
     m_tcRemain->setAlignment(Qt::AlignRight);
@@ -114,8 +116,11 @@ PreviewOverlay::PreviewOverlay(libvlc_instance_t *sharedVlc, QWidget *parent) : 
     m_muteBtn->setToolTip(QStringLiteral("Bật tiếng nghe thử"));
     for (QPushButton *b : {restartBtn, m_playBtn, m_muteBtn})
         b->setObjectName("ghostBtn");
-    m_playBtn->setFixedWidth(40);
-    m_muteBtn->setFixedWidth(40);
+    m_playBtn->setFixedWidth(theme::kPrimaryH);
+    m_muteBtn->setFixedWidth(theme::kPrimaryH);
+    m_playBtn->setAccessibleName(QStringLiteral("Phát / tạm dừng xem trước"));
+    m_muteBtn->setAccessibleName(QStringLiteral("Bật / tắt tiếng xem trước"));
+    btnRow->setSpacing(theme::kSp8);
     btnRow->addWidget(restartBtn);
     btnRow->addWidget(m_playBtn);
     btnRow->addWidget(m_muteBtn);
