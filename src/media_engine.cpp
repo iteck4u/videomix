@@ -168,6 +168,8 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
     // không ai đặt vậy. Ép vô hạn ở đây (option này bị bỏ qua với media không phải
     // ảnh nên áp dụng chung, khỏi phải biết cue.type ở lớp này).
     libvlc_media_add_option(media, ":image-duration=-1");
+    if (m_audioOnly)
+        libvlc_media_add_option(media, ":no-video");
     libvlc_media_player_set_media(m_player, media);
     libvlc_media_release(media);
     m_currentPath = fi.absoluteFilePath();
@@ -242,6 +244,8 @@ void MediaEngine::openPreview(const QString &filePath, qint64 startMs)
         return;
     }
     libvlc_media_add_option(media, ":image-duration=-1"); // xem cùng lý do ở open()
+    if (m_audioOnly)
+        libvlc_media_add_option(media, ":no-video");
     libvlc_media_player_set_media(m_player, media);
     libvlc_media_release(media);
     m_currentPath = fi.absoluteFilePath();

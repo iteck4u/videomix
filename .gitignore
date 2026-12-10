@@ -1,6 +1,11 @@
 /build/
+/build-mac/
 /dist/
-/third_party/libvlc/
+/dist-mac/
+/third_party/libvlc/*
+!/third_party/libvlc/include/
+/third_party/libvlc-mac/
 /third_party/ffmpeg/
+/third_party/ffmpeg-mac/
 *.user
 CMakeUserPresets.json

@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.21)
 project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
-if(NOT WIN32)
-    message(FATAL_ERROR "Hải Tú Event chỉ build cho Windows.")
+if(NOT WIN32 AND NOT APPLE)
+    message(FATAL_ERROR "Hải Tú Event chỉ build cho Windows và macOS.")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -22,34 +22,51 @@ qt_standard_project_setup()
 add_library(kissfft STATIC third_party/kissfft/kiss_fft.c)
 target_include_directories(kissfft PUBLIC third_party/kissfft)
 
-# --- libVLC (lấy tay theo roadmap, không qua vcpkg) ---
-set(LIBVLC_DIR "${CMAKE_SOURCE_DIR}/third_party/libvlc")
-if(NOT EXISTS "${LIBVLC_DIR}/lib/libvlc.lib")
-    message(FATAL_ERROR "Thiếu third_party/libvlc — xem README/roadmap để tải VLC SDK.")
-endif()
-add_library(libvlc SHARED IMPORTED GLOBAL)
-set_target_properties(libvlc PROPERTIES
-    IMPORTED_IMPLIB "${LIBVLC_DIR}/lib/libvlc.lib"
-    IMPORTED_LOCATION "${LIBVLC_DIR}/bin/libvlc.dll"
-    INTERFACE_INCLUDE_DIRECTORIES "${LIBVLC_DIR}/include")
-
-# Sinh sẵn cache plugin (plugins.dat) 1 lần — nếu thiếu, libvlc_new() lần đầu phải
-# quét toàn bộ ~360 plugin và treo UI hàng chục giây.
-if(NOT EXISTS "${LIBVLC_DIR}/plugins/plugins.dat")
-    message(STATUS "libVLC: sinh cache plugin (vlc-cache-gen)…")
-    # vlc-cache-gen.exe không mở được thư mục có ký tự Unicode trong đường dẫn
-    # (đây là "app viết bằng c") -> ép sang short path 8.3 thuần ASCII.
-    execute_process(
-        COMMAND powershell -NoProfile -Command
-            "& '${LIBVLC_DIR}/bin/vlc-cache-gen.exe' ((New-Object -ComObject Scripting.FileSystemObject).GetFolder('${LIBVLC_DIR}/plugins').ShortPath)"
-        RESULT_VARIABLE _vcg_rc)
-    if(NOT _vcg_rc EQUAL 0 OR NOT EXISTS "${LIBVLC_DIR}/plugins/plugins.dat")
-        message(WARNING "vlc-cache-gen thất bại (rc=${_vcg_rc}); lần mở app đầu sẽ chậm ~15s.")
+# --- libVLC ---
+# Header libVLC 3.x giống nhau mọi nền tảng -> dùng chung third_party/libvlc/include.
+set(LIBVLC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/third_party/libvlc/include")
+if(APPLE)
+    # macOS: lib/ + plugins/ chép từ VLC.app/Contents/MacOS (xem scripts/build-mac.sh).
+    set(LIBVLC_MAC_DIR "${CMAKE_SOURCE_DIR}/third_party/libvlc-mac" CACHE PATH "Thư mục chứa lib/ và plugins/ của VLC.app")
+    if(NOT EXISTS "${LIBVLC_MAC_DIR}/lib/libvlc.dylib")
+        message(FATAL_ERROR "Thiếu ${LIBVLC_MAC_DIR}/lib/libvlc.dylib — chạy scripts/build-mac.sh để tải VLC.")
     endif()
+    add_library(libvlc SHARED IMPORTED GLOBAL)
+    set_target_properties(libvlc PROPERTIES
+        IMPORTED_LOCATION "${LIBVLC_MAC_DIR}/lib/libvlc.dylib"
+        IMPORTED_SONAME "@rpath/libvlc.dylib"
+        INTERFACE_INCLUDE_DIRECTORIES "${LIBVLC_INCLUDE_DIR}")
+    set(LIBVLC_DIR "${LIBVLC_MAC_DIR}")
+else()
+    # --- libVLC (lấy tay theo roadmap, không qua vcpkg) ---
+    set(LIBVLC_DIR "${CMAKE_SOURCE_DIR}/third_party/libvlc")
+    if(NOT EXISTS "${LIBVLC_DIR}/lib/libvlc.lib")
+        message(FATAL_ERROR "Thiếu third_party/libvlc — xem README/roadmap để tải VLC SDK.")
+    endif()
+    add_library(libvlc SHARED IMPORTED GLOBAL)
+    set_target_properties(libvlc PROPERTIES
+        IMPORTED_IMPLIB "${LIBVLC_DIR}/lib/libvlc.lib"
+        IMPORTED_LOCATION "${LIBVLC_DIR}/bin/libvlc.dll"
+        INTERFACE_INCLUDE_DIRECTORIES "${LIBVLC_DIR}/include")
+
+    # Sinh sẵn cache plugin (plugins.dat) 1 lần — nếu thiếu, libvlc_new() lần đầu phải
+    # quét toàn bộ ~360 plugin và treo UI hàng chục giây.
+    if(NOT EXISTS "${LIBVLC_DIR}/plugins/plugins.dat")
+        message(STATUS "libVLC: sinh cache plugin (vlc-cache-gen)…")
+        # vlc-cache-gen.exe không mở được thư mục có ký tự Unicode trong đường dẫn
+        # (đây là "app viết bằng c") -> ép sang short path 8.3 thuần ASCII.
+        execute_process(
+            COMMAND powershell -NoProfile -Command
+                "& '${LIBVLC_DIR}/bin/vlc-cache-gen.exe' ((New-Object -ComObject Scripting.FileSystemObject).GetFolder('${LIBVLC_DIR}/plugins').ShortPath)"
+            RESULT_VARIABLE _vcg_rc)
+        if(NOT _vcg_rc EQUAL 0 OR NOT EXISTS "${LIBVLC_DIR}/plugins/plugins.dat")
+            message(WARNING "vlc-cache-gen thất bại (rc=${_vcg_rc}); lần mở app đầu sẽ chậm ~15s.")
+        endif()
+    endif()
+
 endif()
 
-qt_add_executable(hai_tu_event WIN32
-    resources/app.rc
+qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     resources/app.qrc
     src/mode_select.cpp
     src/mode_select.h
@@ -106,6 +123,7 @@ qt_add_executable(hai_tu_event WIN32
     src/track_grid_widget.h
     src/track_settings_dialog.cpp
     src/track_settings_dialog.h
+    src/dialog_fit.h
     src/audio_page.cpp
     src/audio_page.h
     src/yt_server.cpp
@@ -119,6 +137,31 @@ qt_add_executable(hai_tu_event WIN32
     src/yt_queue_panel.h
     src/clickable_slider.h
 )
+
+# Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
+if(WIN32)
+    target_sources(hai_tu_event PRIVATE resources/app.rc)
+endif()
+
+if(APPLE)
+    # app.icns do scripts/build-mac.sh sinh từ resources/icon.ico vào thư mục build.
+    set(_icns "${CMAKE_BINARY_DIR}/app.icns")
+    if(EXISTS "${_icns}")
+        target_sources(hai_tu_event PRIVATE "${_icns}")
+        set_source_files_properties("${_icns}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+        set(MACOSX_BUNDLE_ICON_FILE app.icns)
+    endif()
+    set_target_properties(hai_tu_event PROPERTIES
+        OUTPUT_NAME "HaiTuEvent"
+        MACOSX_BUNDLE_BUNDLE_NAME "Hải Tú Event"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "com.haituevent.proplayer"
+        MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
+        MACOSX_BUNDLE_ICON_FILE "app.icns"
+        # libvlc*.dylib nằm trong Contents/MacOS/lib (plugins VLC tự tìm ../lib)
+        BUILD_RPATH "@executable_path/lib;${LIBVLC_DIR}/lib"
+        INSTALL_RPATH "@executable_path/lib")
+endif()
 
 target_link_libraries(hai_tu_event PRIVATE
     Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network
@@ -135,12 +178,19 @@ set_target_properties(hai_tu_event PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)
 # HTE_APP_VERSION: nguồn DUY NHẤT cho số phiên bản hiển thị trong app (tiêu đề
 # cửa sổ + hộp "Giới thiệu"). Đổi ở ĐÂY khi ra bản mới — nhớ đổi cùng lúc
 # resources/app.rc (FileVersion/ProductVersion) và installer.iss (AppVersion).
+if(APPLE)
+    set(_ffmpeg_path "${CMAKE_SOURCE_DIR}/third_party/ffmpeg-mac/ffmpeg")
+else()
+    set(_ffmpeg_path "${CMAKE_SOURCE_DIR}/third_party/ffmpeg/ffmpeg.exe")
+endif()
 target_compile_definitions(hai_tu_event PRIVATE
     HTE_APP_VERSION="0.7.0"
     HAITU_VLC_PLUGIN_PATH="${LIBVLC_DIR}/plugins"
-    HAITU_FFMPEG_PATH="${CMAKE_SOURCE_DIR}/third_party/ffmpeg/ffmpeg.exe")
+    HAITU_FFMPEG_PATH="${_ffmpeg_path}")
 
 # libvlc.dll + libvlccore.dll + plugins/ phải nằm cạnh .exe lúc chạy.
+# (macOS: scripts/build-mac.sh tự chép lib/ + plugins/ vào .app khi đóng gói.)
+if(WIN32)
 add_custom_command(TARGET hai_tu_event POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${LIBVLC_DIR}/bin/libvlc.dll" "${LIBVLC_DIR}/bin/libvlccore.dll"
@@ -151,6 +201,7 @@ add_custom_command(TARGET hai_tu_event POST_BUILD
             "${CMAKE_SOURCE_DIR}/third_party/ffmpeg/ffmpeg.exe" "$<TARGET_FILE_DIR:hai_tu_event>"
     VERBATIM
     COMMENT "Copy libVLC (dll + plugins) + ffmpeg.exe cạnh .exe")
+endif()
 
 # Dev tiện lợi: gom DLL Qt cạnh .exe sau mỗi lần build để chạy trực tiếp được.
 # (Giai đoạn 7 sẽ làm bản đóng gói installer đầy đủ.)

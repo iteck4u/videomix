@@ -10,6 +10,7 @@
 AudioEngine::AudioEngine(QObject *parent) : QObject(parent)
 {
     m_main = new MediaEngine(this);
+    m_main->setAudioOnly(true);
     connect(m_main, &MediaEngine::positionChanged, this, &AudioEngine::positionChanged);
     // Giữ player phân tích phổ tần bám theo đồng hồ của player chính: nếu nó
     // kết thúc sớm / lệch nhiều thì nạp lại hoặc kéo về đúng vị trí -> phổ không
@@ -80,6 +81,9 @@ void AudioEngine::startAnalysis(qint64 ms)
         QDir::toNativeSeparators(m_track.filePath).toUtf8().constData());
     if (!media)
         return;
+    // Player phân tích không có video callback -> nếu file là VIDEO, VLC sẽ tự
+    // bật cửa sổ "Direct3D11 output" riêng. Tắt hẳn luồng hình.
+    libvlc_media_add_option(media, ":no-video");
     libvlc_media_player_set_media(m_analysis, media);
     libvlc_media_release(media);
     libvlc_media_player_play(m_analysis);

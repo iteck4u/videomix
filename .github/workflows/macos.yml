@@ -1,0 +1,50 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14   # Apple Silicon (M1/M2/M3...)
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Qt 6.8.3
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'mac'
+          target: 'desktop'
+          arch: 'clang_64'
+          modules: 'qtwebengine qtwebchannel qtpositioning qtmultimedia'
+          cache: true
+
+      - name: Cache VLC + ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: |
+            third_party/libvlc-mac
+            third_party/ffmpeg-mac
+          key: mac-deps-${{ matrix.arch }}-vlc3.0.21-v1
+
+      - name: Build + đóng gói
+        env:
+          ARCH: ${{ matrix.arch }}
+          SMOKE_TEST: '1'
+        run: |
+          chmod +x scripts/build-mac.sh
+          QT_DIR="$QT_ROOT_DIR" scripts/build-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HaiTuEvent-macOS-${{ matrix.arch }}
+          path: dist-mac/*.dmg
+          if-no-files-found: error

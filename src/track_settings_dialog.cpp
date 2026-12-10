@@ -3,6 +3,8 @@
 #include "media_engine.h"
 #include "waveform_widget.h"
 
+#include "dialog_fit.h"
+
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QButtonGroup>
@@ -75,9 +77,9 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
         m_t.fadeOutMs = qMax<qint64>(0, defFadeOutMs);
 
     setWindowTitle("Âm lượng & cắt đoạn — " + track.name);
-    resize(620, 660);
     setModal(true);
-    auto *root = new QVBoxLayout(this);
+    QVBoxLayout *outer = nullptr;
+    auto *root = dialogfit::makeScrollable(this, &outer);
 
     // ---- hướng dẫn nhanh (như app cũ) ----
     auto *help = new QLabel(
@@ -187,7 +189,8 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     bb->button(QDialogButtonBox::Ok)->setText("Xong");
     bb->button(QDialogButtonBox::Cancel)->setText("Hủy");
-    root->addWidget(bb);
+    outer->addWidget(bb); // ngoài vùng cuộn -> nút luôn bấm được
+    dialogfit::fitToScreen(this, 620, 660);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
@@ -195,6 +198,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     setEnd(m_t.endBehavior);
 
     m_prev = new MediaEngine(this);
+    m_prev->setAudioOnly(true);
     connect(m_prev, &MediaEngine::positionChanged, this, [this](qint64 t, qint64 len) {
         if (len > 0 && m_scrub->maximum() != int(len))
             m_scrub->setRange(0, int(len));

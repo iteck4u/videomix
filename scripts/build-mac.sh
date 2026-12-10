@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Build + đóng gói Hải Tú Event cho macOS -> dist-mac/HaiTuEvent-macOS-<arch>.dmg
+#
+# Cần: Xcode Command Line Tools, CMake, Qt 6.8.x cho macOS (kèm WebEngine,
+# WebChannel, Positioning, Multimedia). Chạy trên Mac hoặc GitHub Actions:
+#   QT_DIR=~/Qt/6.8.3/macos scripts/build-mac.sh
+#
+# Tự tải VLC.app (lấy libvlc + plugins) và ffmpeg tĩnh nếu chưa có.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+QT_DIR="${QT_DIR:-${QT_ROOT_DIR:-}}"
+[ -n "$QT_DIR" ] || { echo "Đặt QT_DIR=<thư mục Qt macOS, vd ~/Qt/6.8.3/macos>"; exit 1; }
+ARCH="${ARCH:-$(uname -m)}"            # arm64 | x86_64
+VLC_VER="${VLC_VER:-3.0.21}"
+BUILD="$ROOT/build-mac"
+OUT="$ROOT/dist-mac"
+VLCDIR="$ROOT/third_party/libvlc-mac"
+FFDIR="$ROOT/third_party/ffmpeg-mac"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+echo "== Qt: $QT_DIR | arch: $ARCH | VLC $VLC_VER =="
+
+# ---------- 1. libVLC (từ VLC.app chính thức) ----------
+if [ ! -f "$VLCDIR/lib/libvlc.dylib" ]; then
+    echo "== Tải VLC $VLC_VER =="
+    curl -fL --retry 3 -o "$TMP/vlc.dmg" \
+        "https://download.videolan.org/pub/videolan/vlc/$VLC_VER/macosx/vlc-$VLC_VER-universal.dmg"
+    hdiutil attach -nobrowse -readonly -mountpoint "$TMP/vlcmnt" "$TMP/vlc.dmg" >/dev/null
+    rm -rf "$VLCDIR"; mkdir -p "$VLCDIR"
+    cp -R "$TMP/vlcmnt/VLC.app/Contents/MacOS/lib" "$TMP/vlcmnt/VLC.app/Contents/MacOS/plugins" "$VLCDIR/"
+    hdiutil detach "$TMP/vlcmnt" >/dev/null
+fi
+echo "libvlc: $(otool -D "$VLCDIR/lib/libvlc.dylib" | tail -1)"
+
+# ---------- 2. ffmpeg tĩnh (vẽ waveform) ----------
+if [ ! -x "$FFDIR/ffmpeg" ]; then
+    echo "== Tải ffmpeg ($ARCH) =="
+    mkdir -p "$FFDIR"
+    if [ "$ARCH" = "arm64" ]; then
+        FF_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip"
+    else
+        FF_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/ffmpeg.zip"
+    fi
+    if curl -fL --retry 3 -o "$TMP/ff.zip" "$FF_URL" \
+       || curl -fL --retry 3 -o "$TMP/ff.zip" "https://evermeet.cx/ffmpeg/getrelease/zip"; then
+        unzip -o -q "$TMP/ff.zip" -d "$FFDIR"
+        chmod +x "$FFDIR/ffmpeg"
+    else
+        echo "CẢNH BÁO: không tải được ffmpeg — waveform sẽ dùng ffmpeg của Homebrew nếu máy có."
+    fi
+fi
+
+# ---------- 3. Icon .icns từ icon.ico ----------
+mkdir -p "$BUILD"
+if [ ! -f "$BUILD/app.icns" ]; then
+    if sips -s format png "$ROOT/resources/icon.ico" --out "$TMP/icon.png" >/dev/null 2>&1; then
+        SET="$TMP/app.iconset"; mkdir -p "$SET"
+        for s in 16 32 128 256 512; do
+            sips -z $s $s "$TMP/icon.png" --out "$SET/icon_${s}x${s}.png" >/dev/null
+            d=$((s * 2))
+            sips -z $d $d "$TMP/icon.png" --out "$SET/icon_${s}x${s}@2x.png" >/dev/null
+        done
+        iconutil -c icns "$SET" -o "$BUILD/app.icns" || echo "CẢNH BÁO: không tạo được app.icns"
+    fi
+fi
+
+# ---------- 4. Build ----------
+echo "== CMake =="
+cmake -S "$ROOT" -B "$BUILD" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_PREFIX_PATH="$QT_DIR" \
+    -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
+    -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+    -DLIBVLC_MAC_DIR="$VLCDIR"
+cmake --build "$BUILD" --parallel "$(sysctl -n hw.ncpu)"
+
+APP="$BUILD/HaiTuEvent.app"
+[ -d "$APP" ] || { echo "Không thấy $APP"; exit 1; }
+
+# ---------- 5. Gom Qt (macdeployqt) TRƯỚC khi chép VLC ----------
+# Để macdeployqt không kéo libvlc vào Frameworks/ (plugins VLC cần libvlccore ở ../lib).
+echo "== macdeployqt =="
+"$QT_DIR/bin/macdeployqt" "$APP" -verbose=1 || true
+
+# ---------- 6. libVLC + plugins + ffmpeg vào Contents/MacOS ----------
+echo "== Chép libVLC + ffmpeg =="
+rm -rf "$APP/Contents/MacOS/lib" "$APP/Contents/MacOS/plugins"
+cp -R "$VLCDIR/lib" "$VLCDIR/plugins" "$APP/Contents/MacOS/"
+[ -x "$FFDIR/ffmpeg" ] && cp "$FFDIR/ffmpeg" "$APP/Contents/MacOS/"
+
+# ---------- 7. Ký ad-hoc (bắt buộc để chạy trên Apple Silicon) ----------
+echo "== codesign (ad-hoc) =="
+find "$APP/Contents/MacOS" -type f \( -name "*.dylib" -o -name "ffmpeg" \) \
+    -exec codesign --force --sign - {} \;
+codesign --force --deep --sign - "$APP"
+codesign --verify --deep --strict "$APP" && echo "codesign OK"
+
+# ---------- 8. Chạy thử 15 giây (bắt lỗi thiếu thư viện) ----------
+if [ "${SMOKE_TEST:-0}" = "1" ]; then
+    echo "== Smoke test =="
+    "$APP/Contents/MacOS/HaiTuEvent" > "$TMP/run.log" 2>&1 &
+    PID=$!
+    sleep 15
+    if kill -0 "$PID" 2>/dev/null; then
+        echo "App vẫn chạy sau 15s -> OK"
+        kill "$PID" || true
+    else
+        echo "App THOÁT sớm. Log:"; cat "$TMP/run.log"; exit 1
+    fi
+fi
+
+# ---------- 9. DMG ----------
+echo "== Tạo DMG =="
+mkdir -p "$OUT"
+STAGE="$TMP/dmg"; mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+DMG="$OUT/HaiTuEvent-macOS-$ARCH.dmg"
+rm -f "$DMG"
+hdiutil create -volname "Hai Tu Event" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+echo "XONG: $DMG ($(du -h "$DMG" | cut -f1))"

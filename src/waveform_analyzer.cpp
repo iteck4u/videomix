@@ -21,12 +21,22 @@ WaveformAnalyzer::WaveformAnalyzer(QObject *parent) : QObject(parent) {}
 
 QString WaveformAnalyzer::ffmpegPath()
 {
+#ifdef Q_OS_WIN
     const QString beside = QCoreApplication::applicationDirPath() + "/ffmpeg.exe";
+#else
+    const QString beside = QCoreApplication::applicationDirPath() + "/ffmpeg";
+#endif
     if (QFileInfo::exists(beside))
         return beside;
     const QString dev = QString::fromUtf8(HAITU_FFMPEG_PATH);
     if (!dev.isEmpty() && QFileInfo::exists(dev))
         return dev;
+#ifdef Q_OS_MACOS
+    // App mở từ Finder không thừa hưởng PATH của shell -> thử chỗ Homebrew cài.
+    for (const char *p : {"/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"})
+        if (QFileInfo::exists(QString::fromLatin1(p)))
+            return QString::fromLatin1(p);
+#endif
     return QStringLiteral("ffmpeg");
 }
 

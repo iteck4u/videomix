@@ -5,6 +5,8 @@
 #include "stage_compositor.h"
 
 #include <QButtonGroup>
+#include "dialog_fit.h"
+
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QGroupBox>
@@ -32,12 +34,12 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
       m_globalEnd(globalEnd == "loop" || globalEnd == "stop" ? globalEnd : QStringLiteral("next"))
 {
     setWindowTitle("Cắt đoạn & Crop / Scale — " + cue.name);
-    resize(720, 640);
     setModal(true);
 
     const bool cap = m_cue.isCapture();
 
-    auto *root = new QVBoxLayout(this);
+    QVBoxLayout *outer = nullptr;
+    auto *root = dialogfit::makeScrollable(this, &outer);
 
     // --- Xem trước ---
     m_comp = new StageCompositor(this);
@@ -171,7 +173,8 @@ CueSettingsDialog::CueSettingsDialog(libvlc_instance_t *sharedVlc, const Cue &cu
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     bb->button(QDialogButtonBox::Ok)->setText("Xong");
     bb->button(QDialogButtonBox::Cancel)->setText("Hủy");
-    root->addWidget(bb);
+    outer->addWidget(bb); // ngoài vùng cuộn -> nút luôn bấm được
+    dialogfit::fitToScreen(this, 720, 640);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
