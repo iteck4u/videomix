@@ -1,4 +1,5 @@
 #include "control_window.h"
+#include "theme.h"
 
 #include "about_dialog.h"
 #include "help_dialog.h"
@@ -192,7 +193,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     cpv->setSpacing(0);
 
     auto *brandRow = new QHBoxLayout;
-    brandRow->setContentsMargins(14, 12, 10, 10);
+    brandRow->setContentsMargins(theme::kSp12, theme::kSp12, theme::kSp8, theme::kSp8);
     auto *brand = new QLabel("HTE ProPlayer");
     brand->setObjectName("brandMark");
     auto *backBtn = new QPushButton("Đổi hướng");
@@ -204,8 +205,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     cpv->addLayout(brandRow);
 
     auto *srcTabRow = new QHBoxLayout;
-    srcTabRow->setContentsMargins(10, 0, 10, 0);
-    srcTabRow->setSpacing(6);
+    srcTabRow->setContentsMargins(theme::kSp8, 0, theme::kSp8, 0);
+    srcTabRow->setSpacing(theme::kSp4); // 2 tab dinh lien nhau (gach duoi), khong phai 2 nut roi
     auto *tabCue = new QPushButton("Cue video");
     auto *tabYt = new QPushButton("YouTube");
     setUiIcon(tabCue, "clapperboard");
@@ -228,8 +229,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 
     // Lọc theo loại (Tất cả / Video / Ảnh / Nhạc)
     auto *filterRow = new QHBoxLayout;
-    filterRow->setContentsMargins(10, 8, 10, 6);
-    filterRow->setSpacing(4);
+    filterRow->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
+    filterRow->setSpacing(theme::kSp8);
     struct { const char *label; const char *type; } cats[] = {
         {"Tất cả", ""}, {"Video", "video"}, {"Ảnh", "image"}, {"Nhạc", "audio"}};
     // QButtonGroup loại trừ: Qt tự lo việc bỏ chọn nút cũ khi bấm nút mới, khỏi
@@ -257,7 +258,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_cueList = new CueListWidget;
     csv->addWidget(m_cueList, 1);
     auto *addRow = new QHBoxLayout;
-    addRow->setContentsMargins(10, 10, 10, 6);
+    addRow->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
+    addRow->setSpacing(theme::kSp8);
     auto *addBtn = new QPushButton("Thêm media");
     addBtn->setObjectName("primaryBtn");
     setUiIcon(addBtn, "file-plus");
@@ -273,7 +275,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     setUiIcon(addCapBtn, "video");
     addCapBtn->setToolTip("Thêm nguồn sống từ card thu hình USB/UVC");
     auto *capRow = new QHBoxLayout;
-    capRow->setContentsMargins(10, 0, 10, 12);
+    capRow->setContentsMargins(theme::kSp8, 0, theme::kSp8, theme::kSp12);
     capRow->addWidget(addCapBtn);
     csv->addLayout(capRow);
     connect(addCapBtn, &QPushButton::clicked, this, &ControlWindow::addCaptureCue);

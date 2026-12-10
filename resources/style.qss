@@ -153,7 +153,7 @@ QPushButton#tbtnSm:checked { background: @armedSoft; color: @armed; border-color
    ===================================================================== */
 QPushButton#srcTab {
     background: transparent; border: none; border-bottom: 2px solid transparent;
-    border-radius: 0; color: @textDim; padding: 0 @sp12; font-weight: 700;
+    border-radius: 0; color: @textDim; padding: 0 @sp8; font-weight: 700;
 }
 QPushButton#srcTab:hover { color: @text; background: @bg2; }
 QPushButton#srcTab:focus { color: @text; border-bottom-color: @borderStrong; }
@@ -390,3 +390,47 @@ QPushButton#cardVideo:pressed, QPushButton#cardAudio:pressed { background: @bg1;
 QPushButton#cardVideo:focus, QPushButton#cardAudio:focus { border: 2px solid @armed; }
 QLabel#modeCardName { font-family: @fontBrand; font-size: @fsHeading; font-weight: 700; letter-spacing: 1px; }
 QLabel#modeCardDesc { color: @textDim; font-size: @fsSmall; }
+
+/* =====================================================================
+   Cot trai: dong cue + dong hang cho YouTube (chung bang mau trang thai)
+   ===================================================================== */
+QWidget#cueRow, QWidget#ytRow {
+    background: @bg2; border: 1px solid transparent; border-left: 3px solid @border; border-radius: @rCtrl;
+}
+QWidget#cueRow:hover, QWidget#ytRow:hover { border-color: @borderStrong; border-left-color: @borderStrong; }
+QWidget#cueRow[state="armed"], QWidget#ytRow[state="armed"] {
+    background: @armedTint; border-color: transparent; border-left-color: @armed;
+}
+QWidget#cueRow[state="live"], QWidget#ytRow[state="live"] {
+    background: @liveTint; border-color: transparent; border-left-color: @live;
+}
+QWidget#ytRow[state="live"][pulse="true"] { border-left-color: @liveText; }
+QWidget#cueRow[state="listening"] { background: @goTint; border: 2px dashed @go; }
+
+QLabel#rowName { color: @text; font-weight: 600; }
+QLabel#rowMeta { font-family: @fontMono; font-size: @fsSmall; color: @textDim; }
+QLabel#rowMeta[capture="true"] { color: @liveText; }
+QLabel#onAirLbl { font-family: @fontMono; font-size: @fsSmall; font-weight: 700; color: @liveText; }
+
+QLabel#cueThumb { background: @bg0; border: 1px solid @border; border-radius: @sp4; color: @textDim; }
+QLabel#cueThumb[capture="true"] {
+    background: @liveTint; border-color: @live; color: @liveText; font-size: @fsSmall; font-weight: 700;
+}
+/* Badge phim tat (dong cue + o bai nhac): chu cam to tren nen toi */
+QLabel#hotkeyBadge {
+    background: @overlay; color: @go; font-weight: 800; font-size: @fsTitle;
+    border: 1px solid @go; border-radius: @sp4; padding: 0 @sp4;
+}
+/* Nhac "Nhan phim…" khi dang cho gan phim tat */
+QLabel#listenHint {
+    background: @go; color: @onGo; font-size: @fsBody; font-weight: 700;
+    padding: 2px @sp8; border-radius: @sp4;
+}
+
+/* Nhom nut chia deu (Khi het video: Ke tiep / Lap / Dung) */
+QPushButton#segBtn { padding: 0 @sp4; }
+
+QLabel#ytLiveView {
+    background: @bg0; border: 1px solid @border; border-radius: @rCtrl;
+    color: @textDisabled; font-size: @fsSmall;
+}

@@ -1,5 +1,7 @@
 #include "yt_queue_panel.h"
 #include "app_icons.h"
+#include "elide_label.h"
+#include "theme.h"
 
 #include "app_state.h"
 #include "yt_util.h"
@@ -24,6 +26,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QSlider>
+#include <QStyle>
 #include <QTimer>
 #include <QUuid>
 #include <QVBoxLayout>
@@ -34,35 +37,35 @@ YtQueuePanel::YtQueuePanel(AppState *state, YoutubePanel *preview, QWidget *pare
     m_net = new QNetworkAccessManager(this);
 
     auto *v = new QVBoxLayout(this);
-    v->setContentsMargins(10, 10, 10, 12);
-    v->setSpacing(8);
+    v->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp12);
+    v->setSpacing(theme::kSp8);
 
     // B1: Live Monitor — mirror RIÊNG của video đang live ở màn chiếu, tách
     // khỏi m_preview để VJ vẫn duyệt/tìm bài tiếp theo được trong lúc bài
     // hiện tại đang phát (trước đây playItem() gọi m_preview->loadDirect()
     // vô điều kiện -> chiếm mất khung duyệt duy nhất mỗi khi có bài live).
     m_liveView = new QLabel(this);
+    m_liveView->setObjectName("ytLiveView");
     m_liveView->setFixedHeight(150);
-    m_liveView->setStyleSheet("background:#000; border:1px solid #262B33; border-radius:4px;"
-                              " color:#4a5058; font-size:11px;");
     m_liveView->setAlignment(Qt::AlignCenter);
     m_liveView->setText(QStringLiteral("LIVE MONITOR"));
     m_liveView->hide(); // mặc định ẩn, chỉ hiện khi có bài đang live ra màn chiếu
     v->addWidget(m_liveView);
 
-    v->addWidget(new QLabel(QStringLiteral("Thêm video YouTube")));
+    auto *addTitle = new QLabel(QStringLiteral("Thêm video YouTube"));
+    addTitle->setObjectName("sectionLabel");
+    v->addWidget(addTitle);
     m_url = new QLineEdit;
     m_url->setPlaceholderText(QStringLiteral("Dán link YouTube hoặc ID…"));
     v->addWidget(m_url);
-    auto *addRow = new QHBoxLayout;
+    // Cot hep (min 220px): 2 nut chinh moi nut 1 dong, rong het cot -> khong cat chu.
     auto *addBtn = new QPushButton(QStringLiteral("Thêm vào hàng chờ"));
     addBtn->setObjectName("primaryBtn");
     setUiIcon(addBtn, "plus");
     auto *browseBtn = new QPushButton(QStringLiteral("Duyệt YouTube"));
     setUiIcon(browseBtn, "tv");
-    addRow->addWidget(addBtn, 1);
-    addRow->addWidget(browseBtn);
-    v->addLayout(addRow);
+    v->addWidget(addBtn);
+    v->addWidget(browseBtn);
 
     m_list = new QListWidget;
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -71,17 +74,19 @@ YtQueuePanel::YtQueuePanel(AppState *state, YoutubePanel *preview, QWidget *pare
     // KHÔNG có cụm transport riêng ở đây nữa — dùng CHUNG thanh điều khiển dưới
     // video của control_window (◄CUE · PHÁT/DỪNG · STOP · CUE► · GO) để tránh 2
     // bộ nút trùng chức năng. Panel này chỉ giữ danh sách + "Khi hết video".
+    // Nhan rieng 1 dong + 3 nut chia deu (cot hep -> bo icon de du cho chu).
+    auto *ebTitle = new QLabel(QStringLiteral("Khi hết video"));
+    ebTitle->setObjectName("sectionLabel");
+    v->addWidget(ebTitle);
     auto *ebRow = new QHBoxLayout;
-    ebRow->addWidget(new QLabel(QStringLiteral("Khi hết video:")));
+    ebRow->setSpacing(theme::kSp8);
     m_endNext = new QPushButton(QStringLiteral("Kế tiếp"));
     m_endLoop = new QPushButton(QStringLiteral("Lặp"));
     m_endStop = new QPushButton(QStringLiteral("Dừng"));
-    setUiIcon(m_endNext, "skip-forward", 16);
-    setUiIcon(m_endLoop, "refresh-cw", 16);
-    setUiIcon(m_endStop, "square", 16);
     for (auto *b : {m_endNext, m_endLoop, m_endStop}) {
+        b->setObjectName("segBtn");
         b->setCheckable(true);
-        ebRow->addWidget(b);
+        ebRow->addWidget(b, 1);
     }
     v->addLayout(ebRow);
 
@@ -106,9 +111,11 @@ YtQueuePanel::YtQueuePanel(AppState *state, YoutubePanel *preview, QWidget *pare
         if (!m_liveRow)
             return;
         m_pulseOn = !m_pulseOn;
-        m_liveRow->setStyleSheet(
-            QStringLiteral("#ytRow{background:#22161a; border-left:3px solid %1; border-radius:5px;}")
-                .arg(m_pulseOn ? QStringLiteral("#ff7a5f") : QStringLiteral("#E8432E")));
+        // Mau o style.qss: #ytRow[state="live"][pulse="true"]
+        m_liveRow->setProperty("pulse", m_pulseOn);
+        m_liveRow->style()->unpolish(m_liveRow);
+        m_liveRow->style()->polish(m_liveRow);
+        m_liveRow->update();
     });
 
     // Người dùng tua/phát/dừng ngay trên trang youtube.com trong khung xem
@@ -256,8 +263,8 @@ void YtQueuePanel::renderQueue()
         row->setCursor(Qt::PointingHandCursor);
         row->installEventFilter(this);
         auto *h = new QHBoxLayout(row);
-        h->setContentsMargins(8, 6, 8, 6);
-        h->setSpacing(8);
+        h->setContentsMargins(theme::kSp8, theme::kSp4, theme::kSp8, theme::kSp4);
+        h->setSpacing(theme::kSp8);
 
         auto *num = new QLabel(QStringLiteral("%1").arg(i + 1, 2, 10, QChar('0')));
         num->setObjectName("mono");
@@ -265,47 +272,34 @@ void YtQueuePanel::renderQueue()
         num->setAttribute(Qt::WA_TransparentForMouseEvents);
         h->addWidget(num);
 
-        auto *name = new QLabel;
-        name->setStyleSheet(QStringLiteral("font-weight:600;"));
+        auto *name = new ElideLabel(y.name);
+        name->setObjectName("rowName");
+        name->setToolTip(y.name);
         name->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFontMetrics fm(name->font());
-            name->setText(fm.elidedText(y.name, Qt::ElideRight, 200));
-            name->setToolTip(y.name);
-        }
         h->addWidget(name, 1);
 
         if (live) {
             auto *onair = new QLabel(QStringLiteral("● ON AIR"));
-            onair->setObjectName("mono");
-            onair->setStyleSheet(QStringLiteral("color:#E8432E; font-size:10px; font-weight:700;"));
+            onair->setObjectName("onAirLbl");
             onair->setAttribute(Qt::WA_TransparentForMouseEvents);
             h->addWidget(onair);
         }
 
         auto *del = new QPushButton;
         del->setObjectName("rowBtn");
-        del->setFixedWidth(24);
-        setUiIcon(del, "trash", 14);
+        del->setFixedWidth(theme::kControlH);
+        setUiIcon(del, "trash", 16);
         del->setToolTip(QStringLiteral("Xóa video này khỏi hàng chờ"));
+        del->setAccessibleName(del->toolTip());
         const QString delId = y.id;
         connect(del, &QPushButton::clicked, this, [this, delId]() { deleteItem(delId); });
         h->addWidget(del);
 
-        QString leftBar = QStringLiteral("#1F232B"), bg = QStringLiteral("#1B1F26");
-        if (live) {
-            leftBar = QStringLiteral("#E8432E");
-            bg = QStringLiteral("#22161a");
-        } else if (armed) {
-            leftBar = QStringLiteral("#46D6FF");
-            bg = QStringLiteral("#182430");
-        }
-        row->setStyleSheet(
-            QStringLiteral("#ytRow{background:%1; border-left:3px solid %2; border-radius:5px;}")
-                .arg(bg, leftBar));
+        // Mau trang thai: style.qss #ytRow[state=...] (chung bang mau voi #cueRow).
+        row->setProperty("state", live ? QStringLiteral("live") : armed ? QStringLiteral("armed") : QString());
 
         auto *item = new QListWidgetItem(m_list);
-        item->setSizeHint(QSize(0, 40));
+        item->setSizeHint(QSize(0, theme::kControlH + 2 * theme::kSp4 + 4));
         item->setData(Qt::UserRole, y.id);
         m_list->addItem(item);
         m_list->setItemWidget(item, row);

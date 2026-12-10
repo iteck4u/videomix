@@ -1,5 +1,7 @@
 #include "cue_list_widget.h"
 #include "app_icons.h"
+#include "elide_label.h"
+#include "theme.h"
 
 #include <QApplication>
 #include <QContextMenuEvent>
@@ -10,6 +12,7 @@
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPushButton>
+#include <QStyle>
 #include <QTime>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -132,14 +135,22 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
     for (int i = 0; i < cues.size(); ++i) {
         const Cue &c = cues[i];
 
+        // Dong cue 2 tang de vua cot hep (min 220px) ma nut van >= 32px:
+        //   tren:  so · thumbnail · ten / thong tin (tu rut gon theo do rong that)
+        //   duoi:  [Lap] [Phim] [Cat/Crop] [Xoa]  - 32px, cach nhau 8px, canh phai.
+        // Mau / vien / trang thai: QSS #cueRow[state=...] (style.qss).
         auto *row = new QWidget;
         row->setObjectName("cueRow");
         row->setProperty("cueIndex", i);
         row->setCursor(Qt::PointingHandCursor);
         row->installEventFilter(this);
-        auto *h = new QHBoxLayout(row);
-        h->setContentsMargins(8, 5, 6, 5);
-        h->setSpacing(7);
+        auto *rv = new QVBoxLayout(row);
+        rv->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
+        rv->setSpacing(theme::kSp4);
+        auto *h = new QHBoxLayout;
+        h->setContentsMargins(0, 0, 0, 0);
+        h->setSpacing(theme::kSp8);
+        rv->addLayout(h);
 
         auto *num = new QLabel(QString("%1").arg(i + 1, 2, 10, QChar('0')));
         num->setObjectName("mono");
@@ -148,29 +159,27 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
         h->addWidget(num);
 
         auto *thumb = new QLabel;
+        thumb->setObjectName("cueThumb");
         thumb->setFixedSize(46, 26);
         thumb->setAlignment(Qt::AlignCenter);
         thumb->setAttribute(Qt::WA_TransparentForMouseEvents);
         if (c.isCapture()) {
-            // Nguồn sống -> không có thumbnail; dán nhãn TRỰC TIẾP đỏ.
-            thumb->setStyleSheet("background:#2a0f0f; border:1px solid #E8432E; border-radius:3px;"
-                                 " color:#ff8a72; font-size:8px; font-weight:700;");
+            // Nguon song -> khong co thumbnail; dan nhan LIVE do.
+            thumb->setProperty("capture", true);
             thumb->setText("● LIVE");
         } else {
-            thumb->setStyleSheet("background:#0b0d10; border:1px solid #2a2f37; border-radius:3px;");
             if (!c.thumb.isNull())
                 thumb->setPixmap(
                     c.thumb.scaled(46, 26, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation));
             else
                 thumb->setText(c.type == "audio" ? "♪" : "▶");
         }
-        // Badge phím tắt — CÙNG kiểu với hướng Âm thanh (viền cam, bo góc, chữ to đậm).
+        // Badge phim tat — CUNG kieu voi huong Am thanh (QSS #hotkeyBadge).
         if (i != listeningIndex && !c.hotkey.isEmpty()) {
             auto *hk = new QLabel(c.hotkey, thumb);
-            hk->setStyleSheet("background:rgba(11,13,16,0.82); color:#FF6A2B; font-weight:800;"
-                              " font-size:16px; border:1px solid #FF6A2B; border-radius:5px;"
-                              " padding:0px 6px;");
+            hk->setObjectName("hotkeyBadge");
             hk->setAttribute(Qt::WA_TransparentForMouseEvents);
+            hk->ensurePolished();
             hk->adjustSize();
             hk->move(1, 1);
             hk->raise();
@@ -178,28 +187,22 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
         h->addWidget(thumb);
 
         auto *info = new QVBoxLayout;
-        info->setSpacing(1);
+        info->setSpacing(2);
 
-        // Đang chờ gán phím -> hiện chữ nhắc nổi bật y như hướng Âm thanh
-        // ("Nhấn phím…", nền cam), thay cho tên + meta.
+        // Dang cho gan phim -> hien chu nhac noi bat y nhu huong Am thanh
+        // ("Nhan phim…", nen cam), thay cho ten + meta.
         if (i == listeningIndex) {
             auto *hint = new QLabel(QStringLiteral("⌨  Nhấn phím…"));
-            hint->setStyleSheet("background:rgba(255,106,43,0.92); color:#160800; font-size:12px;"
-                                " font-weight:700; padding:2px 8px; border-radius:4px;");
+            hint->setObjectName("listenHint");
             hint->setAttribute(Qt::WA_TransparentForMouseEvents);
             info->addWidget(hint);
             info->addStretch();
             h->addLayout(info, 1);
         } else {
-        auto *name = new QLabel(c.name);
-        name->setStyleSheet("font-weight:600;");
-        name->setTextInteractionFlags(Qt::NoTextInteraction);
+        auto *name = new ElideLabel(c.name);
+        name->setObjectName("rowName");
+        name->setToolTip(c.name);
         name->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFontMetrics fm(name->font());
-            name->setText(fm.elidedText(c.name, Qt::ElideRight, 150));
-            name->setToolTip(c.name);
-        }
         QString meta;
         if (c.isCapture()) {
             meta = "📷 " + (c.captureVideoDev.isEmpty() ? QStringLiteral("Capture") : c.captureVideoDev);
@@ -212,8 +215,8 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
             meta += "  · ON AIR";
         if (c.isCropped())
             meta += "  · crop";
-        // "Khi hết video": ẩn trường hợp phổ biến (theo mặc định = kế tiếp); còn lại
-        // hiện icon (↩ = đang theo mặc định chung). Giống hướng Âm thanh.
+        // "Khi het video": an truong hop pho bien (theo mac dinh = ke tiep); con lai
+        // hien icon (↩ = dang theo mac dinh chung). Giong huong Am thanh.
         if (!c.isCapture()) {
             const bool endIsDefault = c.endBehavior.isEmpty();
             const QString beh = endIsDefault ? gEnd : c.endBehavior;
@@ -223,56 +226,57 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
                                                             : (beh == "stop" ? QStringLiteral("⏹")
                                                                              : QStringLiteral("⏭")));
         }
-        auto *metaLbl = new QLabel(meta);
-        metaLbl->setObjectName("mono");
+        auto *metaLbl = new ElideLabel(meta);
+        metaLbl->setObjectName("rowMeta");
+        metaLbl->setProperty("capture", c.isCapture());
         metaLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-        metaLbl->setStyleSheet(c.isCapture() ? "font-size:10px; color:#ff8a72;" : "font-size:10px;");
-        {
-            QFontMetrics fm(metaLbl->font());
-            metaLbl->setToolTip(meta);
-            metaLbl->setText(fm.elidedText(meta, Qt::ElideRight, 150));
-        }
+        metaLbl->setToolTip(meta);
         info->addWidget(name);
         info->addWidget(metaLbl);
         h->addLayout(info, 1);
-        } // hết nhánh "không phải đang chờ gán phím"
+        } // het nhanh "khong phai dang cho gan phim"
 
-        // Nút Lặp: cùng cỡ/khu vực với ⌨ ⚙ ✕; bật -> nền cam accent, tắt -> mờ viền xám.
-        // Nguồn capture chạy liên tục -> không có khái niệm "lặp", ẩn nút.
+        auto *btns = new QHBoxLayout;
+        btns->setContentsMargins(0, 0, 0, 0);
+        btns->setSpacing(theme::kSp8);
+        btns->addStretch(1);
+        rv->addLayout(btns);
+
+        // Nut Lap: cung co/khu vuc voi ⌨ ⚙ ✕; bat -> nen cam, tat -> vien xam.
+        // Nguon capture chay lien tuc -> khong co khai niem "lap", an nut.
         if (!c.isCapture()) {
             auto *loop = new QPushButton;
-            setUiIcon(loop, "refresh-cw", 14);
+            setUiIcon(loop, "refresh-cw", 16);
             loop->setObjectName("loopBtn");
             loop->setCheckable(true);
-            loop->setFixedWidth(26);
+            loop->setFixedWidth(theme::kControlH);
             const bool loopOn = (c.endBehavior == QLatin1String("loop"));
             loop->setChecked(loopOn);
             loop->setToolTip(loopOn ? "Đang LẶP cue này — bấm để về mặc định chung"
                                     : "Bấm để LẶP lại cue này (ghi đè mặc định)");
             connect(loop, &QPushButton::toggled, this, [this, i](bool on) { emit loopToggled(i, on); });
-            h->addWidget(loop);
-        } else {
-            h->addSpacing(26 + 7); // giữ canh lề thẳng với các dòng file
+            btns->addWidget(loop);
         }
 
         auto addBtn = [&](const char *icon, const QString &tip, auto slot) {
             auto *b = new QPushButton;
-            setUiIcon(b, icon, 14);
+            setUiIcon(b, icon, 16);
             b->setObjectName("rowBtn");
             b->setToolTip(tip);
-            b->setFixedWidth(24);
+            b->setAccessibleName(tip);
+            b->setFixedWidth(theme::kControlH);
             connect(b, &QPushButton::clicked, this, slot);
-            h->addWidget(b);
+            btns->addWidget(b);
         };
         addBtn("keyboard", "Gán phím tắt", [this, i]() { emit assignKeyRequested(i); });
         addBtn("settings", "Cắt đoạn / Crop / Scale", [this, i]() { emit editRequested(i); });
         addBtn("trash", "Xóa (chuột phải để di chuyển)", [this, i]() { emit deleteRequested(i); });
 
-        // Viền / nền trạng thái (viền trái dày như bản Electron)
+        // Vien / nen trang thai (vien trai day nhu ban Electron)
         applyRowStyle(row, i, liveIndex, armedIndex, listeningIndex);
 
         auto *item = new QListWidgetItem(m_list);
-        item->setSizeHint(QSize(0, 46));
+        item->setSizeHint(QSize(0, row->sizeHint().height()));
         m_list->addItem(item);
         m_list->setItemWidget(item, row);
 
@@ -289,23 +293,19 @@ void CueListWidget::refresh(const QVector<Cue> &cues, int armedIndex, int liveIn
 
 void CueListWidget::applyRowStyle(QWidget *row, int idx, int liveIndex, int armedIndex, int listeningIndex)
 {
-    QString leftBar = "#1F232B", bg = "#1B1F26";
-    if (idx == liveIndex) {
-        leftBar = "#E8432E";
-        bg = "#22161a";
-    } else if (idx == armedIndex) {
-        leftBar = "#46D6FF";
-        bg = "#182430";
-    }
+    // Chi doi property "state"; mau nam o style.qss (#cueRow[state=...]).
+    //   live = do, armed = cyan, listening (cho gan phim) = vien dut net cam.
+    const char *state = idx == listeningIndex ? "listening"
+                        : idx == liveIndex    ? "live"
+                        : idx == armedIndex   ? "armed"
+                                              : "";
     row->setObjectName("cueRow");
-    if (idx == listeningIndex) {
-        // Đang chờ gán phím -> viền ĐỨT NÉT cam quanh cả dòng, y như tile hướng
-        // Âm thanh ([state="listening"] = 2px dashed #FF6A2B).
-        row->setStyleSheet("#cueRow{background:#241a12; border:2px dashed #FF6A2B; border-radius:5px;}");
-    } else {
-        row->setStyleSheet(QString("#cueRow{background:%1; border-left:3px solid %2; border-radius:5px;}")
-                                .arg(bg, leftBar));
-    }
+    if (row->property("state").toString() == QLatin1String(state) && row->property("state").isValid())
+        return;
+    row->setProperty("state", QString::fromLatin1(state));
+    row->style()->unpolish(row);
+    row->style()->polish(row);
+    row->update();
 }
 
 QWidget *CueListWidget::rowWidgetAt(int idx) const

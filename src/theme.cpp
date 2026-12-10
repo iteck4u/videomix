@@ -56,6 +56,11 @@ std::vector<std::pair<QString, QString>> buildTokens()
     t.emplace_back("goSoft", "rgba(255,106,43,0.16)");
     t.emplace_back("armedSoft", "rgba(70,214,255,0.14)");
     t.emplace_back("liveSoft", "rgba(232,67,46,0.16)");
+    // Nen dong dang chon / dang phat / cho gan phim (pha san tren bg2, giu mau cu).
+    t.emplace_back("armedTint", "#182430");
+    t.emplace_back("liveTint", "#22161A");
+    t.emplace_back("goTint", "#241A12");
+    t.emplace_back("overlay", "rgba(11,13,16,0.85)"); // nen badge de len anh
     // O bai nhac huong Am thanh: giu mau xanh nhan dien (chu trang >= 6:1).
     t.emplace_back("tileTop", "#286493");
     t.emplace_back("tileBottom", "#153956");
