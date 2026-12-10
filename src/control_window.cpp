@@ -170,6 +170,10 @@ static bool hasProjectContent(const AppState &state)
 
 static QString clearAutoSaveCache()
 {
+    // Chạy test/chẩn đoán: không ghi (autoSaveProject) và cũng KHÔNG xóa bản tự
+    // lưu thật của người dùng — vd test mở 1 .phatnhac sẽ đi qua nhánh xóa này.
+    if (isDiagnosticRun())
+        return QString();
     const QString path = autoSaveCachePath();
     if (path.isEmpty() || !QFile::exists(path) || QFile::remove(path))
         return QString();
