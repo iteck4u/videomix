@@ -278,6 +278,7 @@ QLabel#sectionLabel {
 QLabel#dimLabel { color: @textDim; }
 QLabel#mono, QLabel#timecode { font-family: @fontMono; font-size: @fsMono; color: @textDim; }
 QLabel#statusLabel { color: @textDim; }
+QLabel#statusLabel[error="true"] { color: @liveText; font-weight: 700; }
 QLabel#hotkeyHint { color: @textDim; font-size: @fsSmall; }
 
 /* =====================================================================

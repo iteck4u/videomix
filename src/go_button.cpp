@@ -1,4 +1,5 @@
 #include "go_button.h"
+#include "theme.h"
 
 #include <QMouseEvent>
 #include <QPainter>
@@ -60,10 +61,10 @@ void GoButton::paintEvent(QPaintEvent *)
     const QRectF r = rect().adjusted(2, 2, -2, -2);
 
     // vòng tiến trình
-    p.setPen(QPen(QColor("#1F232B"), 5, Qt::SolidLine, Qt::FlatCap));
+    p.setPen(QPen(theme::color(theme::C::bg3), 5, Qt::SolidLine, Qt::FlatCap));
     p.drawArc(r, 0, 360 * 16);
     if (m_prog > 0.0) {
-        p.setPen(QPen(QColor("#FF6A2B"), 5, Qt::SolidLine, Qt::FlatCap));
+        p.setPen(QPen(theme::color(theme::C::go), 5, Qt::SolidLine, Qt::FlatCap));
         p.drawArc(r, 90 * 16, int(-m_prog * 360 * 16));
     }
 
@@ -72,12 +73,14 @@ void GoButton::paintEvent(QPaintEvent *)
     if (m_enabled) {
         QRadialGradient g(disc.center() - QPointF(disc.width() * 0.15, disc.height() * 0.2),
                           disc.width() * 0.75);
-        g.setColorAt(0.0, QColor("#ff9a5f"));
-        g.setColorAt(0.65, QColor("#FF6A2B"));
-        g.setColorAt(1.0, QColor("#e2551b"));
+        // Dia GO: cam nhan dien, sang hon khi re chuot (chu toi tren cam = 6.7:1).
+        const QColor go = theme::color(m_hover ? theme::C::goHover : theme::C::go);
+        g.setColorAt(0.0, go.lighter(125));
+        g.setColorAt(0.65, go);
+        g.setColorAt(1.0, go.darker(112));
         p.setBrush(g);
     } else {
-        p.setBrush(QColor("#2A2E35"));
+        p.setBrush(theme::color(theme::C::bg3));
     }
     p.setPen(Qt::NoPen);
     if (m_down)
@@ -85,7 +88,7 @@ void GoButton::paintEvent(QPaintEvent *)
     p.drawEllipse(disc);
 
     p.setOpacity(1.0);
-    p.setPen(m_enabled ? QColor("#160800") : QColor("#565C66"));
+    p.setPen(theme::color(m_enabled ? theme::C::onGo : theme::C::textDisabled));
     QFont f("Oswald");
     f.setPointSize(13);
     f.setBold(true);

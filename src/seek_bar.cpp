@@ -1,4 +1,5 @@
 #include "seek_bar.h"
+#include "theme.h"
 
 #include <QLinearGradient>
 #include <QMouseEvent>
@@ -6,7 +7,7 @@
 
 SeekBar::SeekBar(QWidget *parent) : QWidget(parent)
 {
-    setFixedHeight(22);
+    setFixedHeight(theme::kSp24); // de bam/keo (bang chieu cao QSlider)
     setCursor(Qt::PointingHandCursor);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 }
@@ -80,7 +81,7 @@ void SeekBar::paintEvent(QPaintEvent *)
     // rãnh nền (phần chưa phát) — mờ tối như thanh trượt thường
     const QRectF groove(0, gy, w, kGroove);
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor("#1b1f26"));
+    p.setBrush(theme::color(theme::C::bg3)); // = ranh QSlider (@bg3)
     p.drawRoundedRect(groove, kGroove / 2.0, kGroove / 2.0);
 
     if (m_len <= 0)
@@ -91,16 +92,17 @@ void SeekBar::paintEvent(QPaintEvent *)
     // phần đã phát — GRADIENT nhạt ở 0:00, đậm nhất ngay sát chấm tròn
     if (headX > 0) {
         QLinearGradient g(0, 0, headX, 0);
-        g.setColorAt(0.0, QColor("#173842"));
-        g.setColorAt(0.55, QColor("#2f9dc4"));
-        g.setColorAt(1.0, QColor("#5fe3ff"));
+        const QColor armed = theme::color(theme::C::armed);
+        g.setColorAt(0.0, armed.darker(300));
+        g.setColorAt(0.55, armed.darker(140));
+        g.setColorAt(1.0, armed);
         p.setBrush(g);
         p.drawRoundedRect(QRectF(0, gy, headX, kGroove), kGroove / 2.0, kGroove / 2.0);
     }
 
     // chấm tròn (knob) tại vị trí đang chạy
     const int cx = qBound(kKnobR, headX, w - kKnobR);
-    p.setBrush(QColor("#eaf7ff"));
-    p.setPen(QPen(QColor("#46d6ff"), 2));
+    p.setBrush(theme::color(theme::C::text));
+    p.setPen(QPen(theme::color(theme::C::armed), 2));
     p.drawEllipse(QPointF(cx, h / 2.0), kKnobR, kKnobR);
 }

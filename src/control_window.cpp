@@ -296,8 +296,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     auto *topBar = new QWidget;
     topBar->setObjectName("topBar");
     auto *tbh = new QHBoxLayout(topBar);
-    tbh->setContentsMargins(14, 8, 14, 8);
-    tbh->setSpacing(8);
+    tbh->setContentsMargins(theme::kSp12, theme::kSp8, theme::kSp12, theme::kSp8);
+    tbh->setSpacing(theme::kSp8);
     m_showBtn = new QPushButton("SHOW");
     m_showBtn->setObjectName("showBtn");
     setUiIcon(m_showBtn, "eye");
@@ -408,20 +408,21 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     auto *transport = new QWidget;
     transport->setObjectName("transportBar");
     auto *tv = new QVBoxLayout(transport);
-    tv->setContentsMargins(20, 10, 20, 10);
-    tv->setSpacing(8);
+    tv->setContentsMargins(theme::kSp16, theme::kSp8, theme::kSp16, theme::kSp8);
+    tv->setSpacing(theme::kSp8);
 
     auto *tl = new QHBoxLayout;
     m_seek = new SeekBar; // gradient + chấm tròn kéo được — CÙNG style thanh Âm thanh
     m_timeLbl = new QLabel("0:00 / 0:00");
     m_timeLbl->setObjectName("mono");
     m_timeLbl->setMinimumWidth(96);
+    m_timeLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     tl->addWidget(m_seek, 1);
     tl->addWidget(m_timeLbl);
     tv->addLayout(tl);
 
     auto *cr = new QHBoxLayout;
-    cr->setSpacing(8);
+    cr->setSpacing(theme::kSp8);
     auto *slidePrev = new QPushButton("CUE");
     setUiIcon(slidePrev, "skip-back");
     // 1 nút phát/tạm dừng dạng toggle (thay 2 nút PHÁT + DỪNG cũ) — icon tự đổi
@@ -439,22 +440,32 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_blackoutBtn->setCheckable(true);
     setUiIcon(m_blackoutBtn, "eye-off", 18);
     m_blackoutBtn->setToolTip("Che / hiện nội dung");
+    m_blackoutBtn->setAccessibleName("Che / hiện nội dung");
     cr->addWidget(slidePrev);
     cr->addWidget(m_ppBtn);
     cr->addWidget(stopBtn);
     cr->addWidget(slideNext);
-    cr->addSpacing(6);
+    cr->addSpacing(theme::kSp8);
     cr->addWidget(m_blackoutBtn);
-    cr->addSpacing(10);
+    cr->addSpacing(theme::kSp8);
     m_goBtn = new GoButton;
     cr->addWidget(m_goBtn);
     cr->addStretch();
+
+    // 4 nhom cai dat xep LUOI 2x2 ben phai GO (truoc day 1 hang dai ~1100px ->
+    // cot phai qua rong, ep cot cue ve muc toi thieu o man nho; nhan CROSSFADE bi cat).
+    //   [CROSSFADE   ] [AM LUONG     ]
+    //   [KHI HET VIDEO] [CARD AM THANH]
+    auto *settingsGrid = new QGridLayout;
+    settingsGrid->setContentsMargins(0, 0, 0, 0);
+    settingsGrid->setHorizontalSpacing(theme::kSp16);
+    settingsGrid->setVerticalSpacing(theme::kSp8);
 
     auto sliderGroup = [](const QString &lbl, QSlider *s, QLabel *val) {
         auto *w = new QWidget;
         auto *v = new QVBoxLayout(w);
         v->setContentsMargins(0, 0, 0, 0);
-        v->setSpacing(3);
+        v->setSpacing(theme::kSp4);
         auto *h = new QHBoxLayout;
         auto *l = new QLabel(lbl);
         l->setObjectName("sectionLabel");
@@ -466,7 +477,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         }
         v->addLayout(h);
         v->addWidget(s);
-        w->setMinimumWidth(90);
+        w->setMinimumWidth(140);
         return w;
     };
     m_xfade = new QSlider(Qt::Horizontal);
@@ -476,20 +487,20 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_volume = new QSlider(Qt::Horizontal);
     m_volume->setRange(0, 100);
     m_volume->setValue(80);
-    cr->addWidget(sliderGroup("CROSSFADE", m_xfade, m_xfadeLbl));
-    cr->addWidget(sliderGroup("ÂM LƯỢNG", m_volume, nullptr));
+    settingsGrid->addWidget(sliderGroup("CROSSFADE", m_xfade, m_xfadeLbl), 0, 0);
+    settingsGrid->addWidget(sliderGroup("ÂM LƯỢNG", m_volume, nullptr), 0, 1);
 
     // --- "Khi hết video" MẶC ĐỊNH chung (3 nút icon, như hướng Âm thanh) ---
     {
         auto *w = new QWidget;
         auto *v = new QVBoxLayout(w);
         v->setContentsMargins(0, 0, 0, 0);
-        v->setSpacing(3);
+        v->setSpacing(theme::kSp4);
         auto *cap = new QLabel("KHI HẾT VIDEO");
         cap->setObjectName("sectionLabel");
         v->addWidget(cap);
         auto *h = new QHBoxLayout;
-        h->setSpacing(3);
+        h->setSpacing(theme::kSp8);
         // Match the audio end-of-track controls and let each button size to its content.
         m_vEndNext = new QPushButton("Kế tiếp");
         m_vEndLoop = new QPushButton("Lặp");
@@ -502,7 +513,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
             h->addWidget(b);
         }
         v->addLayout(h);
-        cr->addWidget(w);
+        settingsGrid->addWidget(w, 1, 0);
     }
     connect(m_vEndNext, &QPushButton::clicked, this, [this]() { setVideoGlobalEnd("next"); });
     connect(m_vEndLoop, &QPushButton::clicked, this, [this]() { setVideoGlobalEnd("loop"); });
@@ -513,33 +524,35 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     {
         auto *v = new QVBoxLayout(audioCol);
         v->setContentsMargins(0, 0, 0, 0);
-        v->setSpacing(3);
+        v->setSpacing(theme::kSp4);
         auto *cap = new QLabel("CARD ÂM THANH");
         cap->setObjectName("sectionLabel");
         v->addWidget(cap);
         auto *h = new QHBoxLayout;
-        h->setSpacing(4);
+        h->setSpacing(theme::kSp8);
         m_audioDevBox = new QComboBox;
         m_audioDevBox->setMinimumWidth(100);
         m_audioDevBox->setToolTip("Thiết bị phát tiếng cho Program / màn 2");
         auto *refBtn = new QPushButton;
         refBtn->setObjectName("ghostBtn");
-        refBtn->setFixedWidth(30);
+        refBtn->setFixedWidth(theme::kControlH);
+        refBtn->setAccessibleName("Làm mới thiết bị âm thanh");
         setUiIcon(refBtn, "refresh-cw", 16);
         refBtn->setToolTip("Làm mới danh sách thiết bị âm thanh");
         connect(refBtn, &QPushButton::clicked, this, [this]() { refreshAudioDevices(); });
         h->addWidget(m_audioDevBox, 1);
         h->addWidget(refBtn);
         v->addLayout(h);
-        audioCol->setMinimumWidth(130);
+        audioCol->setMinimumWidth(160);
     }
-    cr->addWidget(audioCol);
+    settingsGrid->addWidget(audioCol, 1, 1);
+    cr->addLayout(settingsGrid);
     connect(m_audioDevBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
         m_audioDevId = m_audioDevBox->currentData().toByteArray();
         m_preview->setAudioOutputDevice(m_audioDevId);
         if (m_outputOpen)
             m_output->setAudioOutputDevice(m_audioDevId);
-        logConsole("Card âm thanh: " + m_audioDevBox->currentText(), "#9fe8c2");
+        logConsole("Card âm thanh: " + m_audioDevBox->currentText(), theme::hex(theme::C::success));
     });
 
     tv->addLayout(cr);
@@ -568,7 +581,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     dashLay->addWidget(videoColumns);
     m_stack->addWidget(videoDash);
 
-    logConsole("HTE ProPlayer sẵn sàng.", "#9fe8c2");
+    logConsole("HTE ProPlayer sẵn sàng.", theme::hex(theme::C::success));
 
     // --- wiring top bar / transport mới ---
     connect(m_showBtn, &QPushButton::toggled, this, [this](bool on) {
@@ -622,7 +635,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         m_preview->setLivePaused(nowPlaying);               // đang phát -> dừng; đang dừng -> phát
         if (m_outputOpen)
             m_output->setLivePaused(nowPlaying);
-        logConsole(nowPlaying ? "Tạm dừng." : "Phát tiếp.", nowPlaying ? "#e0c060" : "#9fe8c2");
+        logConsole(nowPlaying ? "Tạm dừng." : "Phát tiếp.", nowPlaying ? theme::hex(theme::C::warn) : theme::hex(theme::C::success));
         updatePlayPauseIcon();
     });
     // Icon bám TRẠNG THÁI THẬT: player tự dừng (hết file / lỗi) -> tự về ▶.
@@ -756,7 +769,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     connect(m_output, &OutputWindow::errorOccurred, this,
             [this](const QString &m) { setStatus("Màn chiếu: " + m, true); });
     connect(m_output, &OutputWindow::stageDebug, this,
-            [this](const QString &l) { logConsole("MÀN2 " + l, "#8ab4f8"); });
+            [this](const QString &l) { logConsole("MÀN2 " + l, theme::hex(theme::C::armed)); });
     // B2: nguồn progress/play-state THẬT của YouTube khi màn chiếu đang mở
     // (thay cho m_ytPreview->positionChanged/playingChanged — kể từ B1,
     // m_ytPreview không còn mirror video live nữa). PHẢI đặt SAU khi m_output
@@ -767,7 +780,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
             &YtQueuePanel::syncPlayingFromOutput);
     connect(m_output, &OutputWindow::youtubeEnded, m_ytQueuePanel, &YtQueuePanel::syncEndedFromOutput);
     connect(m_preview, &VideoStage::debugState, this,
-            [this](const QString &l) { logConsole("XT " + l, "#7c8695"); });
+            [this](const QString &l) { logConsole("XT " + l, theme::hex(theme::C::textDim)); });
     connect(m_output, &OutputWindow::closed, this, [this]() {
         m_outputOpen = false;
         m_outBtn->setChecked(false);
@@ -985,14 +998,14 @@ void ControlWindow::refreshMonitor()
         if (name.isEmpty())
             name = QStringLiteral("YouTube");
         kind = QStringLiteral("YOUTUBE");
-        color = QStringLiteral("#E8432E");
+        color = theme::hex(theme::C::live);
     } else if (m_ytBrowsing) {
         name = QStringLiteral("Duyệt YouTube — chọn 1 video để thêm vào hàng chờ");
     } else if (cueLive) {
         const Cue &c = m_state->cues[m_live];
         name = c.name;
         kind = c.isCapture() ? QStringLiteral("CAPTURE · TRỰC TIẾP") : QStringLiteral("VIDEO THƯỜNG");
-        color = c.isCapture() ? QStringLiteral("#ff8a3d") : QStringLiteral("#46D6FF");
+        color = c.isCapture() ? theme::hex(theme::C::go) : theme::hex(theme::C::armed);
     } else {
         name = QStringLiteral("— chưa có nội dung —");
     }
@@ -3721,20 +3734,25 @@ bool ControlWindow::handleGlobalKey(QKeyEvent *e)
 
 void ControlWindow::setStatus(const QString &text, bool isError)
 {
-    m_status->setStyleSheet(isError ? "color:#ff5c5c; font-weight:bold;" : "");
+    // Mau loi: style.qss QLabel#statusLabel[error="true"]
+    if (m_status->property("error").toBool() != isError) {
+        m_status->setProperty("error", isError);
+        m_status->style()->unpolish(m_status);
+        m_status->style()->polish(m_status);
+    }
     m_status->setText(isError ? "Lỗi: " + text : text);
-    logConsole(text, isError ? "#ff6b6b" : "#9fe8c2");
+    logConsole(text, isError ? theme::hex(theme::C::liveText) : theme::hex(theme::C::success));
 }
 
 void ControlWindow::logConsole(const QString &line, const QString &color)
 {
     if (!m_log)
         return;
-    const QString c = color.isEmpty() ? QStringLiteral("#c9ccd1") : color;
+    const QString c = color.isEmpty() ? theme::hex(theme::C::text) : color;
     const QString ts = QDateTime::currentDateTime().toString("HH:mm:ss");
-    m_log->appendHtml(QString("<span style='color:#565C66'>%1</span>  "
-                              "<span style='color:%2'>%3</span>")
-                          .arg(ts, c, line.toHtmlEscaped()));
+    m_log->appendHtml(QString("<span style='color:%1'>%2</span>  "
+                              "<span style='color:%3'>%4</span>")
+                          .arg(theme::hex(theme::C::textDim), ts, c, line.toHtmlEscaped()));
     m_log->verticalScrollBar()->setValue(m_log->verticalScrollBar()->maximum());
 }
 
