@@ -43,6 +43,10 @@ constexpr ColorDef kColors[] = {
     {C::successFill, "successFill", "#17804A"},
     {C::warn, "warn", "#FFC531"},
     {C::onLive, "onLive", "#FFFFFF"},
+    {C::waveAhead, "waveAhead", "#2C5468"},
+    {C::waveUndecoded, "waveUndecoded", "#243447"},
+    {C::specLow, "specLow", "#1E6F8C"},
+    {C::specPeak, "specPeak", "#B8F1FF"},
 };
 
 // Token chi dung trong QSS: nen pha mau (tint) cho selected/hover + kich thuoc.
@@ -67,6 +71,8 @@ std::vector<std::pair<QString, QString>> buildTokens()
     t.emplace_back("tileBorder", "#3C6E96");
     t.emplace_back("tileLiveTop", "#913B49");
     t.emplace_back("tileLiveBottom", "#4B202C");
+    // Chu phu tren o bai nhac (loai file, thoi luong) - sang hon textDim vi nen o xanh/do.
+    t.emplace_back("tileTextDim", "#D2DEE9");
 
     t.emplace_back("fontUi", "\"Inter\", \"Segoe UI\", sans-serif");
     t.emplace_back("fontMono", "\"Consolas\", \"Cascadia Mono\", \"Menlo\", monospace");

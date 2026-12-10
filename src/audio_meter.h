@@ -2,6 +2,8 @@
 // rơi chậm. setLevel() gọi liên tục (~8 lần/giây là đủ).
 #pragma once
 
+#include "theme.h"
+
 #include <QLinearGradient>
 #include <QPainter>
 #include <QWidget>
@@ -30,24 +32,24 @@ protected:
     {
         QPainter p(this);
         const int w = width(), h = height();
-        p.fillRect(rect(), QColor("#0b0d10"));
+        p.fillRect(rect(), theme::color(theme::C::bg0));
 
         QLinearGradient g(0, h, 0, 0);
-        g.setColorAt(0.0, QColor("#3ED598"));
-        g.setColorAt(0.62, QColor("#3ED598"));
-        g.setColorAt(0.72, QColor("#E0A500"));
-        g.setColorAt(0.86, QColor("#E0A500"));
-        g.setColorAt(1.0, QColor("#E8432E"));
+        g.setColorAt(0.0, theme::color(theme::C::success));
+        g.setColorAt(0.62, theme::color(theme::C::success));
+        g.setColorAt(0.72, theme::color(theme::C::warn));
+        g.setColorAt(0.86, theme::color(theme::C::warn));
+        g.setColorAt(1.0, theme::color(theme::C::live));
 
         const int lvlH = int(m_level * h);
         p.fillRect(QRect(1, h - lvlH, w - 2, lvlH), g);
 
         // vạch peak-hold
         const int hy = h - int(m_hold * h);
-        p.setPen(QPen(QColor("#EDEEF0"), 1));
+        p.setPen(QPen(theme::color(theme::C::text), 1));
         p.drawLine(1, hy, w - 1, hy);
 
-        p.setPen(QColor("#262B33"));
+        p.setPen(theme::color(theme::C::border));
         p.drawRect(0, 0, w - 1, h - 1);
     }
 

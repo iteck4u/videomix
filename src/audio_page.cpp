@@ -203,7 +203,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     icv->setSpacing(4);
     m_fileName = new QLabel("— chưa chọn bài —");
     m_fileName->setWordWrap(true);
-    m_fileName->setStyleSheet("font-size:13px; font-weight:600;");
+    m_fileName->setObjectName("audioFileName");
     icv->addWidget(m_fileName);
     m_countdown = new QLabel("00:00");
     m_countdown->setObjectName("countdown");

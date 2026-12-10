@@ -1,4 +1,5 @@
 #include "waveform_widget.h"
+#include "theme.h"
 
 #include "waveform_analyzer.h"
 
@@ -29,7 +30,7 @@ WaveformWidget::WaveformWidget(QWidget *parent) : QWidget(parent)
     setMinimumHeight(90);
     setCursor(Qt::PointingHandCursor);
     QPalette pal = palette();
-    pal.setColor(QPalette::Window, QColor("#12141a"));
+    pal.setColor(QPalette::Window, theme::color(theme::C::bg0));
     setPalette(pal);
     setAutoFillBackground(true);
     m_repaintClock.start();
@@ -324,23 +325,23 @@ void WaveformWidget::mouseReleaseEvent(QMouseEvent *e)
 void WaveformWidget::paintEvent(QPaintEvent *)
 {
     QPainter p(this);
-    p.fillRect(rect(), QColor("#12141a"));
+    p.fillRect(rect(), theme::color(theme::C::bg0));
     const int w = width(), h = height();
     const int mid = h / 2;
 
     if (!m_ready || m_peaks.isEmpty()) {
         if (!m_err.isEmpty()) {
-            p.setPen(QColor("#ff6b6b"));
+            p.setPen(theme::color(theme::C::liveText));
             p.drawText(rect().adjusted(12, 0, -12, 0), Qt::AlignCenter | Qt::TextWordWrap,
                        "⚠  " + m_err);
         } else {
-            p.setPen(QColor("#4a5160"));
+            p.setPen(theme::color(theme::C::textDim));
             const QString msg = m_analyzing
                                     ? QString("Đang phân tích waveform… %1%").arg(int(m_progress * 100))
                                     : QStringLiteral("—");
             p.drawText(rect(), Qt::AlignCenter, msg);
         }
-        p.setPen(QColor("#242a35"));
+        p.setPen(theme::color(theme::C::border));
         p.drawLine(0, mid, w, mid);
         return;
     }
@@ -354,23 +355,28 @@ void WaveformWidget::paintEvent(QPaintEvent *)
     if (m_lenMs > 0 && showTrim) {
         x0 = msToX(m_inMs);
         x1 = m_outMs >= 0 ? msToX(m_outMs) : w;
-        p.fillRect(0, 0, x0, h, QColor(0, 0, 0, 120));
-        p.fillRect(x1, 0, w - x1, h, QColor(0, 0, 0, 120));
+        QColor outside = theme::color(theme::C::bg0); // vùng ngoài IN/OUT: phủ tối
+        outside.setAlpha(150);
+        p.fillRect(0, 0, x0, h, outside);
+        p.fillRect(x1, 0, w - x1, h, outside);
     }
 
     // Vị trí đang chạy -> chia sóng thành ĐÃ PHÁT (trái, sáng) / CHƯA PHÁT (phải, mờ).
     const int headX = (m_lenMs > 0) ? qBound(0, msToX(m_tMs), w) : -1;
 
     // nền mờ tô phần đã phát (hiện rõ ở khoảng trống trên/dưới cột sóng)
-    if (headX > 0)
-        p.fillRect(0, 0, headX, h, QColor(70, 214, 255, 20));
+    if (headX > 0) {
+        QColor played = theme::color(theme::C::armed);
+        played.setAlpha(20);
+        p.fillRect(0, 0, headX, h, played);
+    }
 
     // sóng — map kBuckets bucket sang từng cột pixel. Chừa ~13% đệm trên/dưới.
     const int n = m_peaks.size();
     const int maxBar = qMax(1, int((mid - 2) * kAmpScale));
-    const QColor cPlayed("#5fe3ff");    // đã phát — sáng
-    const QColor cAhead("#2c5468");     // chưa phát — mờ tối
-    const QColor cUndecoded("#243447"); // chưa phân tích xong
+    const QColor cPlayed = theme::color(theme::C::armedHover);    // đã phát — sáng
+    const QColor cAhead = theme::color(theme::C::waveAhead);     // chưa phát — mờ tối
+    const QColor cUndecoded = theme::color(theme::C::waveUndecoded); // chưa phân tích xong
     for (int x = 0; x < w; ++x) {
         const int b = qMin(n - 1, int(qint64(x) * n / qMax(1, w)));
         const float v = m_peaks[b];
@@ -387,27 +393,27 @@ void WaveformWidget::paintEvent(QPaintEvent *)
     // đang phân tích: thanh tiến trình + %
     if (!m_decodeDone && m_analyzing) {
         const int px = int(m_progress * w);
-        p.setPen(QPen(QColor("#ffb454"), 1));
+        p.setPen(QPen(theme::color(theme::C::warn), 1));
         p.drawLine(px, 0, px, h);
-        p.fillRect(0, h - 3, px, 3, QColor("#ffb454"));
-        p.setPen(QColor("#8a8f98"));
+        p.fillRect(0, h - 3, px, 3, theme::color(theme::C::warn));
+        p.setPen(theme::color(theme::C::textDim));
         p.drawText(rect().adjusted(0, 0, -8, -4), Qt::AlignRight | Qt::AlignBottom,
                    QString("Đang phân tích… %1%").arg(int(m_progress * 100)));
     }
 
     // tay nắm IN / OUT (ẩn khi phát bình thường không cắt)
     if (m_lenMs > 0 && showTrim) {
-        p.setPen(QPen(QColor("#46d6ff"), 2));
+        p.setPen(QPen(theme::color(theme::C::armed), 2));
         p.drawLine(x0, 0, x0, h);
         const int xoR = qBound(1, x1, w - 1);
-        p.setPen(QPen(QColor("#ff8a3d"), 2));
+        p.setPen(QPen(theme::color(theme::C::go), 2));
         p.drawLine(xoR, 0, xoR, h);
         if (m_interactive) {
             p.setPen(Qt::NoPen);
-            p.setBrush(QColor("#46d6ff"));
+            p.setBrush(theme::color(theme::C::armed));
             p.drawRect(x0 - 3, 0, 6, 11);
             p.drawRect(x0 - 3, h - 11, 6, 11);
-            p.setBrush(QColor("#ff8a3d"));
+            p.setBrush(theme::color(theme::C::go));
             p.drawRect(qMin(xoR, w - 6) - 3, 0, 6, 11);
             p.drawRect(qMin(xoR, w - 6) - 3, h - 11, 6, 11);
         }
@@ -416,7 +422,7 @@ void WaveformWidget::paintEvent(QPaintEvent *)
     // playhead
     if (m_lenMs > 0) {
         const int px = msToX(m_tMs);
-        p.setPen(QPen(QColor("#ff3b30"), 2));
+        p.setPen(QPen(theme::color(theme::C::live), 2));
         p.drawLine(px, 0, px, h);
     }
 }

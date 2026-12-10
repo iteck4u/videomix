@@ -102,8 +102,13 @@ void ModeSelect::paintEvent(QPaintEvent *)
 
     // Lớp phủ tối cho dễ đọc chữ.
     QLinearGradient g(0, 0, 0, height());
-    g.setColorAt(0.0, QColor(11, 13, 16, 218));
-    g.setColorAt(0.55, QColor(11, 13, 16, 240));
-    g.setColorAt(1.0, QColor(11, 13, 16, 250));
+    const auto shade = [](int alpha) {
+        QColor c = theme::color(theme::C::bg0);
+        c.setAlpha(alpha);
+        return c;
+    };
+    g.setColorAt(0.0, shade(218));
+    g.setColorAt(0.55, shade(240));
+    g.setColorAt(1.0, shade(250));
     p.fillRect(rect(), g);
 }

@@ -1,4 +1,5 @@
 #include "track_grid_widget.h"
+#include "theme.h"
 #include "app_icons.h"
 
 #include <QContextMenuEvent>
@@ -106,18 +107,18 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         tile->setProperty("state", i == live ? "live" : (i == armed ? "armed" : ""));
         tile->installEventFilter(this);
         auto *v = new QVBoxLayout(tile);
-        v->setContentsMargins(9, 8, 9, 8);
+        v->setContentsMargins(theme::kSp8, theme::kSp8, theme::kSp8, theme::kSp8);
         v->setSpacing(2);
 
         const QString ext = QFileInfo(t.filePath).suffix().toUpper();
         auto *type = new QLabel("⚙  " + (ext.isEmpty() ? "AUDIO" : ext));
-        type->setStyleSheet("color:rgba(255,255,255,0.55); font-size:10px;");
+        type->setObjectName("tileType");
         type->setAttribute(Qt::WA_TransparentForMouseEvents);
         v->addWidget(type);
 
         auto *name = new QLabel(t.name);
         name->setWordWrap(true);
-        name->setStyleSheet("color:#fff; font-size:11px; font-weight:600;");
+        name->setObjectName("tileName");
         name->setToolTip(t.name);
         name->setAttribute(Qt::WA_TransparentForMouseEvents);
         v->addWidget(name, 1);
@@ -140,7 +141,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         if (trimmed)
             durLine += "  ✂";
         auto *dur = new QLabel(durLine);
-        dur->setStyleSheet("color:rgba(255,255,255,0.72); font-size:11px; font-family:'Consolas','Menlo',monospace;");
+        dur->setObjectName("tileDur");
         dur->setAttribute(Qt::WA_TransparentForMouseEvents);
         v->addWidget(dur);
 
@@ -154,9 +155,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
             marks << (QString::number(t.volume) + "%");
         if (!marks.isEmpty()) {
             auto *badge = new QLabel(marks.join("  "), tile);
-            badge->setStyleSheet("background:rgba(11,13,16,0.85); color:#46D6FF; font-size:14px;"
-                                 " font-weight:700; font-family:'Consolas','Menlo',monospace;"
-                                 " padding:2px 7px; border-radius:4px;");
+            badge->setObjectName("tileMarks");
             badge->setAttribute(Qt::WA_TransparentForMouseEvents);
             badge->adjustSize();
             badge->move(m_tileWidth - badge->width() - 5, 5);
@@ -166,17 +165,14 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         if (i == listeningKey) {
             tile->setProperty("state", "listening");
             auto *hint = new QLabel("Nhấn phím…", tile);
-            hint->setStyleSheet("background:rgba(255,106,43,0.92); color:#160800; font-size:12px;"
-                                " font-weight:700; padding:2px 6px; border-radius:4px;");
+            hint->setObjectName("listenHint");
             hint->setAttribute(Qt::WA_TransparentForMouseEvents);
             hint->adjustSize();
             hint->move(6, 6);
             hint->raise();
         } else if (!t.hotkey.isEmpty()) {
             auto *hk = new QLabel(t.hotkey, tile);
-            hk->setStyleSheet("background:rgba(11,13,16,0.82); color:#FF6A2B; font-weight:800;"
-                              " font-size:16px; border:1px solid #FF6A2B; border-radius:5px;"
-                              " padding:1px 7px;");
+            hk->setObjectName("hotkeyBadge");
             hk->setAttribute(Qt::WA_TransparentForMouseEvents);
             hk->adjustSize();
             hk->move(6, 6);

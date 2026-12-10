@@ -34,6 +34,7 @@ QWidget#cuePanel, QWidget#playlistCol {
     border-right: 1px solid @border;
 }
 QWidget#audioInfoCol { background: @bg1; border-left: 1px solid @border; }
+QLabel#audioFileName { color: @text; font-size: @fsTitle; font-weight: 600; }
 QFrame#transportBar, QWidget#transportBar {
     background: @bg1; border-top: 1px solid @border;
 }
@@ -390,6 +391,16 @@ QWidget#trackTile[state="live"]     {
 }
 QWidget#trackTile[state="listening"]{ border: 2px dashed @go; }
 QWidget#trackTile QLabel { background: transparent; }
+QLabel#tileType { color: @tileTextDim; font-size: @fsSmall; }
+QLabel#tileName { color: @onLive; font-size: @fsBody; font-weight: 600; }
+QLabel#tileDur  { color: @tileTextDim; font-size: @fsSmall; font-family: @fontMono; }
+/* dai dau hieu goc tren phai o bai: da cat / co fade / am luong khac 100 */
+QWidget#trackTile QLabel#tileMarks {
+    background: @overlay; color: @armed; font-size: @fsBody; font-weight: 700;
+    font-family: @fontMono; padding: 2px @sp4; border-radius: @sp4;
+}
+QWidget#trackTile QLabel#hotkeyBadge { background: @overlay; }
+QWidget#trackTile QLabel#listenHint { background: @go; }
 
 /* =====================================================================
    Man chon huong (Video / Am thanh)

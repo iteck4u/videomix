@@ -49,6 +49,11 @@ enum class C {
     successFill,  // nen xanh la dam cho nut co chu trang (PHAT, MAN 2 bat)
     warn,         // vang (Tam dung)
     onLive,       // chu trang tren liveFill / successFill
+    // ---- ve tay trang Am thanh (waveform / pho tan) ----
+    waveAhead,     // song CHUA phat (cyan toi)
+    waveUndecoded, // song chua phan tich xong
+    specLow,       // pho tan: chan cot (cyan dam)
+    specPeak,      // pho tan: dinh cot (cyan rat sang)
 };
 
 QColor color(C c);
