@@ -150,6 +150,8 @@ private:
     QPushButton *m_previewOpenBtn = nullptr; // "👁 Xem trước" — mở khung xem trước cho cue đang armed
 
     QComboBox *m_screenBox = nullptr;
+
+    class UpdateChecker *m_updater = nullptr; // kiểm tra bản cập nhật (update_checker.h)
     QComboBox *m_modeBox = nullptr;
     QComboBox *m_audioDevBox = nullptr; // card âm thanh cho Program/màn 2
     QByteArray m_audioDevId;            // id libVLC thiết bị đang chọn ("" = mặc định)

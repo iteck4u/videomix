@@ -1,4 +1,5 @@
 #include "control_window.h"
+#include "update_checker.h"
 #include "theme.h"
 
 #include "about_dialog.h"
@@ -952,6 +953,14 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     connect(actSave, &QAction::triggered, this, &ControlWindow::saveProject);
     connect(actSaveAs, &QAction::triggered, this, &ControlWindow::saveProjectAs);
 
+    // Cập nhật: hỏi server LedChase; có bản mới -> báo + nút mở link tải (không tự cài).
+    m_updater = new UpdateChecker(this);
+    connect(m_updater, &UpdateChecker::statusMessage, this,
+            [this](const QString &t, bool err) { setStatus(t, err); });
+    fileMenu->addSeparator();
+    QAction *actUpdate = fileMenu->addAction("Kiểm tra cập nhật…");
+    connect(actUpdate, &QAction::triggered, this, [this]() { m_updater->check(false); });
+
     setAcceptDrops(true);
 
     qApp->installEventFilter(this);
@@ -967,6 +976,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_autoSaveTimer->start();
     if (QCoreApplication::arguments().size() == 1)
         QTimer::singleShot(0, this, &ControlWindow::recoverAutoSave);
+    if (!isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
+        QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
 }
 
 ControlWindow::~ControlWindow()
