@@ -1,4 +1,5 @@
 #include "playlist_panel.h"
+#include "theme.h"
 #include "app_icons.h"
 
 #include <QHBoxLayout>
@@ -12,7 +13,7 @@ PlaylistPanel::PlaylistPanel(QWidget *parent) : QWidget(parent)
 {
     auto *v = new QVBoxLayout(this);
     v->setContentsMargins(6, 8, 6, 8);
-    v->setSpacing(6);
+    v->setSpacing(theme::kSp8);
     auto *title = new QLabel(QStringLiteral("PLAYLIST"));
     title->setObjectName("sectionLabel");
     v->addWidget(title);

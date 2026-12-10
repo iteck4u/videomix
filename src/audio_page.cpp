@@ -1,4 +1,5 @@
 #include "audio_page.h"
+#include "theme.h"
 
 #include "app_state.h"
 #include "audio_engine.h"
@@ -111,7 +112,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     brandCol->setMinimumWidth(110);
     auto *bcv = new QVBoxLayout(brandCol);
     bcv->setContentsMargins(8, 6, 8, 6);
-    bcv->setSpacing(4);
+    bcv->setSpacing(theme::kSp8); // nút Đổi hướng / Hướng dẫn / lưới nút: cách >= 8
     auto *backBtn = new QPushButton("Đổi hướng");
     backBtn->setObjectName("ghostBtn");
     setUiIcon(backBtn, "arrow-left");
@@ -129,7 +130,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     aBrand->setWordWrap(true);
     bcv->addWidget(aBrand);
     auto *tbGrid = new QGridLayout;
-    tbGrid->setSpacing(6); // tách rời rõ ràng, không để nút chạm/đè nhau
+    tbGrid->setSpacing(theme::kSp8); // tách rời rõ ràng, không để nút chạm/đè nhau
     m_prevBtn = new QPushButton;
     m_playBtn = new QPushButton;
     m_stopBtn = new QPushButton;
@@ -154,6 +155,9 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_nextBtn->setToolTip("Bài tiếp theo");
     addBtn->setToolTip("Thêm nhạc");
     m_muteBtn->setToolTip("Tắt tiếng");
+    // Nút chỉ có icon -> đặt tên cho trình đọc màn hình (trùng tooltip).
+    for (auto *b : {m_prevBtn, m_playBtn, m_stopBtn, m_nextBtn, addBtn, m_muteBtn})
+        b->setAccessibleName(b->toolTip());
     tbGrid->addWidget(m_prevBtn, 0, 0);
     tbGrid->addWidget(m_playBtn, 0, 1);
     tbGrid->addWidget(m_stopBtn, 1, 0);
@@ -264,7 +268,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *gridCol = new QWidget;
     auto *gcv = new QVBoxLayout(gridCol);
     gcv->setContentsMargins(8, 8, 8, 4);
-    gcv->setSpacing(6);
+    gcv->setSpacing(theme::kSp8);
     auto *gridHdr = new QHBoxLayout;
     auto *gridTitle = new QLabel("DANH SÁCH NHẠC");
     gridTitle->setObjectName("sectionLabel");
@@ -307,7 +311,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     // ---------- Hàng dưới: điều khiển và fade ----------
     auto *botRow = new QVBoxLayout;
     botRow->setContentsMargins(12, 8, 12, 10);
-    botRow->setSpacing(6);
+    botRow->setSpacing(theme::kSp8);
     auto *deviceRow = new QHBoxLayout;
     deviceRow->setSpacing(8);
     deviceRow->addWidget(new QLabel("Âm lượng"));
@@ -461,6 +465,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         m_muteBtn->setChecked(muted);
         setUiIcon(m_muteBtn, muted ? "volume-2" : "volume-x", 16);
         m_muteBtn->setToolTip(muted ? "Bật tiếng" : "Tắt tiếng");
+        m_muteBtn->setAccessibleName(m_muteBtn->toolTip());
         m_engine->setMasterVolume(v);
     });
     connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
