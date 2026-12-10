@@ -1,5 +1,6 @@
 #include "help_dialog.h"
 
+#include "theme.h"
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -16,11 +17,14 @@ void showHelp(QWidget *parent, const QString &title, const QString &bodyHtml)
     auto *v = new QVBoxLayout(&dlg);
     auto *tb = new QTextBrowser(&dlg);
     tb->setOpenExternalLinks(true);
-    tb->setStyleSheet("QTextBrowser{background:#0B0D10; border:1px solid #262B33;"
-                      " border-radius:8px; padding:14px; font-size:13px; color:#E7EAEE;}");
-    tb->setHtml("<style>h3{color:#FF6A2B;margin:14px 0 6px;} "
-                "b{color:#fff;} li{margin:5px 0;} kbd{background:#1B1F26;border:1px solid #3A414D;"
-                "border-radius:4px;padding:1px 6px;font-family:Consolas,Menlo,monospace;}</style>"
+    tb->setObjectName("helpBody"); // style khung: style.qss
+    // CSS trong NỘI DUNG HTML (không phải stylesheet widget) — màu lấy từ token.
+    tb->setHtml(QString("<style>h3{color:%1;margin:14px 0 6px;} "
+                        "b{color:%2;} li{margin:5px 0;} kbd{background:%3;border:1px solid %4;"
+                        "border-radius:4px;padding:1px 6px;font-family:Consolas,Menlo,monospace;}"
+                        "</style>")
+                    .arg(theme::hex(theme::C::go), theme::hex(theme::C::text),
+                         theme::hex(theme::C::bg2), theme::hex(theme::C::borderStrong))
                 + bodyHtml);
     v->addWidget(tb, 1);
 

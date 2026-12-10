@@ -88,8 +88,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
         "Bấm chỗ khác trên sóng để nghe thử tại đó — nhạc <b>không tự phát</b>, bấm <b>▶ Nghe</b> khi cần.  "
         "Có thể <b>gõ thẳng thời gian</b> (dạng <i>phút:giây</i>, ví dụ 1:05) vào ô Vào / Ra.");
     help->setWordWrap(true);
-    help->setStyleSheet("background:#182430; border:1px solid #262B33; border-radius:6px;"
-                        " color:#9fb4c4; padding:8px 10px; font-size:11px;");
+    help->setObjectName("dialogNote");
     root->addWidget(help);
 
     // ---- waveform tương tác ----
@@ -104,7 +103,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
 
     // ---- dòng tóm tắt trực quan ----
     m_summary = new QLabel(this);
-    m_summary->setStyleSheet("color:#cfd6df; font-size:12px; padding:2px 0 4px;");
+    m_summary->setObjectName("dialogSummary");
     root->addWidget(m_summary);
 
     // ---- transport nghe thử: play/pause + scrub ----

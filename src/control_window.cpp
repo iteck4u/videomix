@@ -40,6 +40,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include "vi_input.h"
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLabel>
@@ -359,7 +360,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     tbh->addSpacing(4);
     tbh->addWidget(new QLabel("Màn 2:"));
     m_screenBox = new QComboBox;
-    m_screenBox->setMinimumWidth(90);
+    m_screenBox->setSizeAdjustPolicy(QComboBox::AdjustToContents); // không cắt "Màn N — WxH"
     tbh->addWidget(m_screenBox);
     m_outBtn = new QPushButton("MÀN 2 : TẮT");
     m_outBtn->setObjectName("out2Btn");
@@ -1243,9 +1244,8 @@ void ControlWindow::renameCue(int index)
     if (index < 0 || index >= m_state->cues.size())
         return;
     bool ok = false;
-    const QString nn = QInputDialog::getText(this, "Đổi tên hiển thị",
-                                             "Tên hiển thị mới (không đổi tên file gốc):",
-                                             QLineEdit::Normal, m_state->cues[index].name, &ok);
+    const QString nn = viinput::getText(this, "Đổi tên hiển thị",
+                                             "Tên hiển thị mới (không đổi tên file gốc):", m_state->cues[index].name, &ok);
     if (ok && !nn.trimmed().isEmpty()) {
         m_state->cues[index].name = nn.trimmed();
         rebuildCueList();
@@ -1452,13 +1452,21 @@ void ControlWindow::refreshScreens()
     const QString prev = m_screenBox->currentData().toString();
     m_screenBox->clear();
     const auto screens = QGuiApplication::screens();
-    for (QScreen *s : screens) {
+    for (int i = 0; i < screens.size(); ++i) {
+        QScreen *s = screens[i];
         const QRect g = s->geometry();
-        QString label = QString("%1 — %2×%3 @ (%4,%5)")
-                            .arg(s->name()).arg(g.width()).arg(g.height()).arg(g.x()).arg(g.y());
-        if (s == QGuiApplication::primaryScreen())
-            label += "  [chính]";
+        const bool primary = s == QGuiApplication::primaryScreen();
+        // Nhãn ngắn để ô không bị cắt chữ; đủ thông tin nằm ở tooltip.
+        // Dữ liệu (s->name()) giữ nguyên -> chọn màn chiếu không đổi.
+        QString label = QString("Màn %1 — %2×%3").arg(i + 1).arg(g.width()).arg(g.height());
+        if (primary)
+            label += " (chính)";
         m_screenBox->addItem(label, s->name());
+        m_screenBox->setItemData(m_screenBox->count() - 1,
+                                 QString("%1 — %2×%3 tại (%4,%5)%6")
+                                     .arg(s->name()).arg(g.width()).arg(g.height())
+                                     .arg(g.x()).arg(g.y()).arg(primary ? "  [màn chính]" : ""),
+                                 Qt::ToolTipRole);
     }
     int pick = m_screenBox->findData(prev);
     if (pick < 0) {
@@ -1471,6 +1479,8 @@ void ControlWindow::refreshScreens()
         }
     }
     m_screenBox->setCurrentIndex(pick < 0 ? 0 : pick);
+    // Layout không được ép ô hẹp hơn nhãn dài nhất (trước đây bị cắt "1920×10").
+    m_screenBox->setMinimumWidth(m_screenBox->sizeHint().width());
 }
 
 void ControlWindow::refreshAudioDevices()
@@ -3894,11 +3904,15 @@ void ControlWindow::recoverAutoSave()
 
     const QFileInfo info(path);
     const QString savedAt = info.lastModified().toString("dd/MM/yyyy HH:mm");
-    const auto answer = QMessageBox::question(
-        this, "Khôi phục bản tự lưu",
-        QString("Tìm thấy bản cache dự án được lưu lúc %1. Bạn muốn khôi phục không?")
-            .arg(savedAt),
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    // Nút tiếng Việt thay "Yes/No" mặc định của Qt — cùng ý nghĩa Yes/No như trước.
+    QMessageBox box(QMessageBox::Question, "Khôi phục bản tự lưu",
+                    QString("Tìm thấy bản cache dự án được lưu lúc %1. Bạn muốn khôi phục không?")
+                        .arg(savedAt),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setDefaultButton(QMessageBox::Yes);
+    box.button(QMessageBox::Yes)->setText("Khôi phục");
+    box.button(QMessageBox::No)->setText("Bỏ qua");
+    const auto answer = QMessageBox::StandardButton(box.exec());
     if (answer != QMessageBox::Yes) {
         const QString cacheError = clearAutoSaveCache();
         setStatus(cacheError.isEmpty() ? "Đã bỏ qua bản cache dự án." : cacheError,

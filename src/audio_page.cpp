@@ -21,6 +21,7 @@
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include "vi_input.h"
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -473,8 +474,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     });
     connect(m_playlists, &PlaylistPanel::addRequested, this, [this]() {
         bool ok = false;
-        const QString n = QInputDialog::getText(this, "Playlist mới", "Tên:", QLineEdit::Normal,
-                                                QString("Danh sách %1").arg(m_state->playlists.size() + 1), &ok);
+        const QString n = viinput::getText(this, "Playlist mới", "Tên:", QString("Danh sách %1").arg(m_state->playlists.size() + 1), &ok);
         if (!ok || n.trimmed().isEmpty())
             return;
         Playlist pl;
@@ -488,8 +488,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         for (Playlist &pl : m_state->playlists)
             if (pl.id == id) {
                 bool ok = false;
-                const QString n = QInputDialog::getText(this, "Đổi tên playlist", "Tên:",
-                                                        QLineEdit::Normal, pl.name, &ok);
+                const QString n = viinput::getText(this, "Đổi tên playlist", "Tên:", pl.name, &ok);
                 if (ok && !n.trimmed().isEmpty())
                     pl.name = n.trimmed();
             }
@@ -756,8 +755,7 @@ void AudioPage::renameTrack(int i)
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
     bool ok = false;
-    const QString n = QInputDialog::getText(this, "Đổi tên hiển thị", "Tên mới:", QLineEdit::Normal,
-                                            pl->tracks[i].name, &ok);
+    const QString n = viinput::getText(this, "Đổi tên hiển thị", "Tên mới:", pl->tracks[i].name, &ok);
     if (ok && !n.trimmed().isEmpty()) {
         pl->tracks[i].name = n.trimmed();
         refreshAll();

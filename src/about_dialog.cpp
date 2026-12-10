@@ -67,12 +67,13 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
     scroll->setWidget(body);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
-    scroll->viewport()->setStyleSheet("background:transparent;");
-    scroll->setStyleSheet("QScrollArea{background:transparent;}");
+    scroll->setObjectName("dialogFitScroll"); // nền trong suốt: style.qss
+    scroll->viewport()->setAutoFillBackground(false);
+    body->setObjectName("dialogFitContent");
     v->addWidget(scroll, 1);
 
     auto *verLbl = new QLabel("HTE ProPlayer  ·  phiên bản " HTE_APP_VERSION, this);
-    verLbl->setStyleSheet("color:#565C66; font-size:11px;");
+    verLbl->setObjectName("hintLabel");
     verLbl->setAlignment(Qt::AlignRight);
     v->addWidget(verLbl);
 

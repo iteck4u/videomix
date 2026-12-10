@@ -21,10 +21,9 @@ inline QVBoxLayout *makeScrollable(QDialog *dlg, QVBoxLayout **outer)
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setStyleSheet("QScrollArea{background:transparent;border:none;}");
+    scroll->setObjectName("dialogFitScroll"); // style: style.qss
     auto *content = new QWidget(scroll);
     content->setObjectName("dialogFitContent");
-    content->setStyleSheet("#dialogFitContent{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     auto *root = new QVBoxLayout(content);
     root->setContentsMargins(0, 0, 6, 0); // chừa chỗ cho thanh cuộn dọc

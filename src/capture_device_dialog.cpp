@@ -54,7 +54,7 @@ CaptureDeviceDialog::CaptureDeviceDialog(QWidget *parent) : QDialog(parent)
                        "Nếu card có tiếng qua HDMI thì chọn thiết bị tiếng tương ứng."),
         this);
     hint->setWordWrap(true);
-    hint->setStyleSheet(QStringLiteral("color:#8A8F98; font-size:11px;"));
+    hint->setObjectName("hintLabel");
     root->addWidget(hint);
 
     auto *refreshBtn = new QPushButton(QStringLiteral("Làm mới danh sách"), this);

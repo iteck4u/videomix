@@ -11,6 +11,7 @@
 #include <QEvent>
 #include <QFontMetrics>
 #include <QHBoxLayout>
+#include "vi_input.h"
 #include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -515,9 +516,8 @@ void YtQueuePanel::renameItem(const QString &itemId)
     if (idx < 0)
         return;
     bool ok = false;
-    const QString n = QInputDialog::getText(this, QStringLiteral("Đổi tên video"),
-                                            QStringLiteral("Tên:"), QLineEdit::Normal,
-                                            m_state->ytQueue[idx].name, &ok);
+    const QString n = viinput::getText(this, QStringLiteral("Đổi tên video"),
+                                            QStringLiteral("Tên:"), m_state->ytQueue[idx].name, &ok);
     if (ok && !n.trimmed().isEmpty()) {
         m_state->ytQueue[idx].name = n.trimmed();
         renderQueue();

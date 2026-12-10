@@ -279,11 +279,21 @@ QLabel#dimLabel { color: @textDim; }
 QLabel#mono, QLabel#timecode { font-family: @fontMono; font-size: @fsMono; color: @textDim; }
 QLabel#statusLabel { color: @textDim; }
 QLabel#statusLabel[error="true"] { color: @liveText; font-weight: 700; }
-QLabel#hotkeyHint { color: @textDim; font-size: @fsSmall; }
+QLabel#hotkeyHint, QLabel#hintLabel { color: @textDim; font-size: @fsSmall; }
 /* ghi chu trong hop thoai (vd nguon truc tiep o hop Crop/Scale) */
 QLabel#dialogNote {
     color: @textDim; background: @armedTint; border: 1px solid @border;
     border-radius: @rCtrl; padding: @sp8 @sp12;
+}
+/* dong tom tat ngay duoi song nhac (hop Am luong & cat doan) */
+QLabel#dialogSummary { color: @text; font-size: @fsBody; padding: 0 0 @sp4 0; }
+/* vung cuon trong hop thoai dai (dialog_fit.h): trong suot, khong vien */
+QScrollArea#dialogFitScroll { background: transparent; border: none; }
+QWidget#dialogFitContent { background: transparent; }
+/* noi dung Huong dan (help_dialog) */
+QTextBrowser#helpBody {
+    background: @bg0; border: 1px solid @border; border-radius: @rCtrl;
+    padding: @sp12; font-size: @fsBody; color: @text;
 }
 
 /* =====================================================================
