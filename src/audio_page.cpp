@@ -25,6 +25,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSlider>
+#include <QSplitter>
 #include <QTime>
 #include <QUuid>
 #include <QVBoxLayout>
@@ -88,21 +89,22 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     root->setSpacing(0);
 
     // ---------- Hàng trên: brand+điều khiển | waveform | phổ tần | thông tin ----------
-    auto *topRow = new QHBoxLayout;
-    topRow->setContentsMargins(0, 0, 0, 0);
-    topRow->setSpacing(0);
+    auto *topRow = new QSplitter(Qt::Horizontal);
+    topRow->setChildrenCollapsible(false);
     auto *topWrap = new QWidget;
     topWrap->setObjectName("audioTop");
+    auto *topLayout = new QVBoxLayout(topWrap);
+    topLayout->setContentsMargins(0, 0, 0, 0);
     // Cao đủ cho cột brand bên trái (2 nút ghost + nhãn 2 dòng + lưới 6 nút
     // transport 3 hàng) — 196 trước đây quá thấp -> lưới nút bị ép co, nền nút
     // (min-height) tràn ra ngoài ô và ĐÈ LÊN NHAU.
-    topWrap->setFixedHeight(240);
-    topWrap->setLayout(topRow);
+    topWrap->setMinimumHeight(240);
+    topLayout->addWidget(topRow);
 
     // -- cột brand + nút điều khiển --
     auto *brandCol = new QWidget;
     brandCol->setObjectName("playlistCol");
-    brandCol->setFixedWidth(132);
+    brandCol->setMinimumWidth(110);
     auto *bcv = new QVBoxLayout(brandCol);
     bcv->setContentsMargins(8, 6, 8, 6);
     bcv->setSpacing(4);
@@ -153,12 +155,13 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_timeLbl->setObjectName("mono");
     m_timeLbl->setAlignment(Qt::AlignCenter);
     wcv->addWidget(m_timeLbl);
-    topRow->addWidget(waveCol, 1);
+    topRow->addWidget(waveCol);
+    topRow->setStretchFactor(1, 1);
 
     // -- cột phổ tần --
     auto *specCol = new QWidget;
     specCol->setObjectName("playlistCol");
-    specCol->setFixedWidth(200);
+    specCol->setMinimumWidth(120);
     auto *scv = new QVBoxLayout(specCol);
     scv->setContentsMargins(10, 10, 10, 10);
     scv->setSpacing(6);
@@ -172,7 +175,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     // -- cột thông tin --
     auto *infoCol = new QWidget;
     infoCol->setObjectName("audioInfoCol");
-    infoCol->setFixedWidth(220);
+    infoCol->setMinimumWidth(150);
     auto *icv = new QVBoxLayout(infoCol);
     icv->setContentsMargins(12, 10, 12, 10);
     icv->setSpacing(4);
@@ -206,6 +209,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     icv->addStretch();
     topRow->addWidget(infoCol);
 
+    topRow->setSizes({132, 500, 200, 220});
     root->addWidget(topWrap);
 
     // Tua: waveform (Phần A) và thanh tiến trình (Phần B) dùng CHUNG seekAudio().
@@ -217,12 +221,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     connect(m_wave, &WaveformWidget::seekReleased, this, [this]() { m_seeking = false; });
 
     // ---------- Hàng giữa: playlist | lưới bài ----------
-    auto *midRow = new QHBoxLayout;
-    midRow->setContentsMargins(0, 0, 0, 0);
-    midRow->setSpacing(0);
+    auto *midRow = new QSplitter(Qt::Horizontal);
+    midRow->setChildrenCollapsible(false);
     auto *plCol = new QWidget;
     plCol->setObjectName("playlistCol");
-    plCol->setFixedWidth(200);
+    plCol->setMinimumWidth(140);
     auto *plv = new QVBoxLayout(plCol);
     plv->setContentsMargins(0, 0, 0, 0);
     m_playlists = new PlaylistPanel(this);
@@ -244,57 +247,64 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     gcv->addLayout(gridHdr);
     m_grid = new TrackGridWidget(this);
     gcv->addWidget(m_grid, 1);
-    midRow->addWidget(gridCol, 1);
-    root->addLayout(midRow, 1);
+    midRow->addWidget(gridCol);
+    midRow->setStretchFactor(1, 1);
+    midRow->setSizes({200, 900});
+    root->addWidget(midRow, 1);
 
-    // ---------- Hàng dưới: âm lượng | card | khi hết bài | lưu/mở ----------
-    auto *botRow = new QHBoxLayout;
+    // ---------- Hàng dưới: điều khiển và fade ----------
+    auto *botRow = new QVBoxLayout;
     botRow->setContentsMargins(12, 8, 12, 10);
-    botRow->setSpacing(12);
-    botRow->addWidget(new QLabel("Âm lượng"));
+    botRow->setSpacing(6);
+    auto *deviceRow = new QHBoxLayout;
+    deviceRow->setSpacing(8);
+    deviceRow->addWidget(new QLabel("Âm lượng"));
     m_vol = new QSlider(Qt::Horizontal);
     m_vol->setRange(0, 150);
     m_vol->setValue(90);
-    m_vol->setFixedWidth(150);
-    botRow->addWidget(m_vol);
-    botRow->addWidget(new QLabel("Card âm thanh"));
+    m_vol->setMinimumWidth(70);
+    deviceRow->addWidget(m_vol, 1);
+    deviceRow->addWidget(new QLabel("Card âm thanh"));
     m_deviceBox = new QComboBox;
-    m_deviceBox->setMinimumWidth(200);
-    botRow->addWidget(m_deviceBox);
-    botRow->addWidget(new QLabel("Khi hết bài"));
+    m_deviceBox->setMinimumWidth(100);
+    deviceRow->addWidget(m_deviceBox, 1);
+    deviceRow->addWidget(new QLabel("Khi hết bài"));
     m_endNext = new QPushButton("Kế tiếp");
     m_endLoop = new QPushButton("Lặp");
     m_endStop = new QPushButton("Dừng");
     for (auto *b : {m_endNext, m_endLoop, m_endStop}) {
         b->setCheckable(true);
-        botRow->addWidget(b);
+        deviceRow->addWidget(b);
     }
+    botRow->addLayout(deviceRow);
+
     // ---- Fade MẶC ĐỊNH cho cả playlist (áp cho bài CHƯA chỉnh riêng qua ⚙) ----
-    botRow->addSpacing(16);
+    auto *fadeRow = new QHBoxLayout;
+    fadeRow->setSpacing(8);
     auto *fhdr = new QLabel("Fade mặc định:");
     fhdr->setObjectName("dimLabel");
     fhdr->setToolTip("Áp cho bài chưa chỉnh fade riêng trong hộp ⚙. Bài đã chỉnh riêng vẫn giữ giá trị riêng.");
-    botRow->addWidget(fhdr);
+    fadeRow->addWidget(fhdr);
     auto mkFade = [&](const QString &cap, QSlider *&sl, QLabel *&lbl) {
-        botRow->addWidget(new QLabel(cap));
+        fadeRow->addWidget(new QLabel(cap));
         sl = new QSlider(Qt::Horizontal);
         sl->setRange(0, 10000);       // 0..10s — cùng khoảng với fade riêng từng bài
         sl->setSingleStep(500);       // bước 0.5s
         sl->setPageStep(500);
-        sl->setFixedWidth(110);
+        sl->setMinimumWidth(65);
         lbl = new QLabel("0.0s");
         lbl->setObjectName("mono");
         lbl->setFixedWidth(36);
-        botRow->addWidget(sl);
-        botRow->addWidget(lbl);
+        fadeRow->addWidget(sl, 1);
+        fadeRow->addWidget(lbl);
     };
     mkFade("vào", m_defFadeIn, m_defFadeInLbl);
-    botRow->addSpacing(10);
     mkFade("ra", m_defFadeOut, m_defFadeOutLbl);
 
-    botRow->addStretch();
+    fadeRow->addStretch();
     auto *delBtn = new QPushButton("🗑 Xóa bài");
-    botRow->addWidget(delBtn);
+    fadeRow->addWidget(delBtn);
+    botRow->addLayout(fadeRow);
     connect(delBtn, &QPushButton::clicked, this, [this]() {
         if (m_grid && m_armed >= 0)
             deleteTrack(m_armed);

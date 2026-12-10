@@ -61,6 +61,7 @@
 #include <QScrollBar>
 #include <QStackedWidget>
 #include <QStyle>
+#include <QSplitter>
 #include <QDir>
 #include <QFile>
 #include <QSignalBlocker>
@@ -125,7 +126,11 @@ static bool isAssignable(const QString &name)
 ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 {
     setWindowTitle("HTE ProPlayer  v" HTE_APP_VERSION);
-    resize(1240, 780);
+    const QRect available = QGuiApplication::primaryScreen()
+                                ? QGuiApplication::primaryScreen()->availableGeometry()
+                                : QRect(0, 0, 1240, 780);
+    resize(qMin(1240, available.width() * 95 / 100),
+           qMin(780, available.height() * 90 / 100));
 
     m_state = new AppState(this);
     m_ytServer = new YtServer(this);
@@ -149,7 +154,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     // ---- Cột trái: bảng cue ----
     auto *cuePanel = new QWidget;
     cuePanel->setObjectName("cuePanel");
-    cuePanel->setFixedWidth(360);
+    cuePanel->setMinimumWidth(220);
     auto *cpv = new QVBoxLayout(cuePanel);
     cpv->setContentsMargins(0, 0, 0, 0);
     cpv->setSpacing(0);
@@ -241,8 +246,6 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     ysv->setContentsMargins(0, 0, 0, 0);
     m_srcSub->addWidget(ytSub);
     cpv->addWidget(m_srcSub, 1);
-    dashLay->addWidget(cuePanel);
-
     // ---- Cột phải: top bar + sân khấu + transport + log ----
     auto *mainCol = new QWidget;
     auto *mcv = new QVBoxLayout(mainCol);
@@ -273,7 +276,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_modeBox->addItems({"Vừa khung hình", "Lấp đầy & crop", "Widescreen (giãn hình, không crop)"});
     m_modeBox->setToolTip("Widescreen: kéo giãn ảnh/video lấp đầy toàn bộ khung, không crop mất mép,\n"
                           "nhưng có thể làm hình bị méo (co giãn không đều tỉ lệ gốc).");
-    m_modeBox->setFixedWidth(190);
+    m_modeBox->setMinimumWidth(120);
     tbh->addWidget(m_modeBox);
     tbh->addStretch();
     auto *helpBtn = new QPushButton("?  Hướng dẫn");
@@ -289,7 +292,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     tbh->addSpacing(4);
     tbh->addWidget(new QLabel("Màn 2:"));
     m_screenBox = new QComboBox;
-    m_screenBox->setFixedWidth(150);
+    m_screenBox->setMinimumWidth(90);
     tbh->addWidget(m_screenBox);
     m_outBtn = new QPushButton("MÀN 2 : TẮT");
     m_outBtn->setObjectName("out2Btn");
@@ -413,7 +416,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         }
         v->addLayout(h);
         v->addWidget(s);
-        w->setFixedWidth(130);
+        w->setMinimumWidth(90);
         return w;
     };
     m_xfade = new QSlider(Qt::Horizontal);
@@ -465,7 +468,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         auto *h = new QHBoxLayout;
         h->setSpacing(4);
         m_audioDevBox = new QComboBox;
-        m_audioDevBox->setMinimumWidth(150);
+        m_audioDevBox->setMinimumWidth(100);
         m_audioDevBox->setToolTip("Thiết bị phát tiếng cho Program / màn 2");
         auto *refBtn = new QPushButton("🔄");
         refBtn->setObjectName("ghostBtn");
@@ -475,7 +478,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         h->addWidget(m_audioDevBox, 1);
         h->addWidget(refBtn);
         v->addLayout(h);
-        audioCol->setFixedWidth(210);
+        audioCol->setMinimumWidth(130);
     }
     cr->addWidget(audioCol);
     connect(m_audioDevBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
@@ -501,7 +504,13 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     tv->addWidget(m_log);
 
     mcv->addWidget(transport);
-    dashLay->addWidget(mainCol, 1);
+    auto *videoColumns = new QSplitter(Qt::Horizontal, videoDash);
+    videoColumns->setChildrenCollapsible(false);
+    videoColumns->addWidget(cuePanel);
+    videoColumns->addWidget(mainCol);
+    videoColumns->setStretchFactor(1, 1);
+    videoColumns->setSizes({360, 880});
+    dashLay->addWidget(videoColumns);
     m_stack->addWidget(videoDash);
 
     logConsole("HTE ProPlayer sẵn sàng.", "#9fe8c2");
