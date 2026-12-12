@@ -40,6 +40,7 @@ void PcmBridge::configure(int rate)
         m_chunks.clear();
         m_paused = false;
         m_fadeOutLeft = 0;
+        m_tailLeft = 0;
         m_fadeInPos = 0;
         m_locked = false;
         m_drained.wakeAll();
@@ -70,26 +71,33 @@ void PcmBridge::push(const qint16 *lr, int frames, qint64 ptsUs)
     m_wAbs += quint64(frames);
 }
 
-void PcmBridge::flush()
+void PcmBridge::cutLocked()
 {
-    QMutexLocker lk(&m_mutex);
-    m_rAbs = m_wAbs;
+    // Cắt ngang sóng đang kêu nghe như 'bụp': giữ lại tối đa 5 ms mẫu cũ, phát
+    // ngay với âm lượng giảm dần về 0, bỏ phần còn lại.
+    const quint64 avail = m_wAbs - m_rAbs;
+    const quint64 declick = quint64(qMax(1, m_rate.load() / 200));
+    const quint64 keep = (m_paused || m_tailLeft > 0) ? 0 : qMin(avail, declick);
+    m_wAbs = m_rAbs + keep;
+    m_tailLeft = int(keep);
+    m_fadeOutLeft = int(keep);
     m_chunks.clear();
     m_locked = false;
     m_fadeInPos = 0;
     m_drained.wakeAll();
 }
 
+void PcmBridge::flush()
+{
+    QMutexLocker lk(&m_mutex);
+    cutLocked();
+}
+
 void PcmBridge::clear()
 {
     QMutexLocker lk(&m_mutex);
-    m_rAbs = m_wAbs;
-    m_chunks.clear();
+    cutLocked();
     m_paused = false;
-    m_fadeOutLeft = 0;
-    m_locked = false;
-    m_fadeInPos = 0;
-    m_drained.wakeAll();
 }
 
 void PcmBridge::pause(qint64 dateUs)
@@ -220,6 +228,14 @@ void PcmBridge::pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtU
             while (produced < frames) {
                 const int rest = frames - produced;
                 const qint64 avail = qint64(m_wAbs - m_rAbs);
+                if (m_tailLeft > 0) { // đuôi 5 ms của đoạn vừa bị cắt: phát ngay, nhỏ dần
+                    const int n = int(qMin<qint64>(qMin<qint64>(rest, m_tailLeft), avail));
+                    if (n > 0)
+                        copy(n, true);
+                    m_tailLeft = n > 0 ? m_tailLeft - n : 0;
+                    m_fadeInPos = 0;
+                    continue;
+                }
                 if (avail <= 0) { // hết dữ liệu (dừng, chờ VLC, hoặc hụt)
                     silence(rest);
                     m_locked = false;

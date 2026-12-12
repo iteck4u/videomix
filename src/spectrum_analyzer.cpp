@@ -79,7 +79,8 @@ QVector<float> SpectrumAnalyzer::bars(int nBars)
             if (target - newest <= qint64(sr / 4)) {
                 qint64 s = target - N / 2; // tâm cửa sổ = bây giờ
                 s = qMin(s, newest - N);
-                s = qMax(s, oldest);
+                // KHÔNG kéo s lên 'oldest': phần trước mẫu cũ nhất là im lặng (mới mở
+                // app), còn kéo lên thì sẽ vẽ trước đoạn nhạc CHƯA kêu.
                 for (int i = 0; i < N; ++i) {
                     const qint64 a = s + i;
                     if (a >= oldest && a < newest)

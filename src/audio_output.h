@@ -72,6 +72,8 @@ private:
     std::deque<Chunk> m_chunks;
     bool m_paused = false;
     qint64 m_pauseDate = 0;
+    int m_tailLeft = 0;      // sau tua/dừng: phát nốt <=5 ms mẫu cũ có vuốt nhỏ dần (không 'bụp')
+    void cutLocked();
     int m_fadeOutLeft = 0;   // khung còn lại để fade-out khi pause (chống "tách")
     int m_fadeInPos = -1;    // >=0: đang fade-in sau khoảng lặng
     bool m_locked = false;   // đang phát liền mạch đúng giờ (chỉ sửa khi lệch rất nhiều)
