@@ -126,6 +126,8 @@ Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên
 
 ## 6. Các bước nộp lên Microsoft Store
 
+> **Bản đầy đủ, dễ copy: `docs/STORE_SUBMISSION.md`** (12/12/2026). Gồm: nộp từng mục của submission (giá 2.99 USD + dùng thử 7 ngày, Category Music, Age ratings, Packages, Store listings, lý do runFullTrust, ghi chú cho người duyệt), nội dung trang Store tiếng Anh + tiếng Việt viết lại để dễ được tìm (mô tả ngắn, mô tả, 16 tính năng, từ khoá), kế hoạch 6 ảnh chụp màn hình, logo 300×300 `resources/msix/StoreTile_300x300.png`. Gói nộp được đầu tiên: run 48996265430 (Identity đã khớp).
+
 1. **Tạo tài khoản nhà phát triển** (anh tự làm): https://storedeveloper.microsoft.com — tài khoản cá nhân. Theo Microsoft, từ tháng 9/2025 tài khoản cá nhân không mất phí đăng ký; kiểm tra lại trên trang lúc đăng ký. Cần xác minh danh tính.
 2. **Đăng ký chương trình Windows** (anh tự làm, chỉ 1 lần): Partner Center > biểu tượng bánh răng **Account settings** > **Programs** > ô **Windows & Xbox** (hoặc "Windows") > **Get started**.
    - Chọn loại tài khoản **Individual (Cá nhân)** hoặc **Company (Công ty)**.

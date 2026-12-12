@@ -68,4 +68,5 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
 
 ## Tài liệu chi tiết
 
+- `docs/STORE_SUBMISSION.md`: nộp Music Play Show lên Store từng bước + nội dung trang Store (Anh, Việt) + kế hoạch ảnh. Chỉ ghi tính năng app có thật.
 - `docs/HANDOFF_AUDIO_ONLY.md`: bản âm thanh + Store (mục 0 là ba bản), Identity, nộp Store, mô tả Store 10 ngôn ngữ.
