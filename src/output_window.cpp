@@ -9,6 +9,8 @@
 #include <QStackedWidget>
 #include "platform.h"
 
+#include <QGridLayout>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
 
@@ -36,7 +38,18 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
     m_yt->setObjectName("ytOutput");
     m_stack->addWidget(m_stage);
     m_stack->addWidget(m_yt);
-    lay->addWidget(m_stack);
+    // Lớp che đen nằm CHỒNG lên m_stack (cùng ô lưới, tạo sau nên ở trên).
+    m_ytCover = new QWidget(this);
+    m_ytCover->setAttribute(Qt::WA_StyledBackground);
+    m_ytCover->setStyleSheet(QStringLiteral("background-color: black;"));
+    m_ytCover->setAutoFillBackground(true);
+    m_ytCover->setPalette(pal);
+    m_ytCover->hide();
+    auto *grid = new QGridLayout;
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->addWidget(m_stack, 0, 0);
+    grid->addWidget(m_ytCover, 0, 0);
+    lay->addLayout(grid);
 
     connect(m_stage, &VideoStage::errorOccurred, this, &OutputWindow::errorOccurred);
     connect(m_stage, &VideoStage::debugState, this, &OutputWindow::stageDebug);
@@ -44,6 +57,10 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
     connect(m_yt, &YoutubePanel::positionChanged, this, &OutputWindow::youtubePositionChanged);
     connect(m_yt, &YoutubePanel::playingChanged, this, &OutputWindow::youtubePlayingChanged);
     connect(m_yt, &YoutubePanel::ended, this, &OutputWindow::youtubeEnded);
+    connect(m_yt, &YoutubePanel::fullscreenFitDone, this, [this]() {
+        m_ytReady = true;
+        updateYtCover();
+    });
 }
 
 void OutputWindow::showOnScreen(QScreen *screen)
@@ -97,6 +114,7 @@ void OutputWindow::setLiveSource(LiveSource next)
         break;
     }
     m_liveSource = next;
+    updateYtCover();
 }
 
 void OutputWindow::playCue(const Cue &cue, double xfadeSec)
@@ -118,8 +136,18 @@ void OutputWindow::seek(qint64 ms) { m_stage->seekLive(ms); }
 void OutputWindow::setLivePaused(bool paused) { m_stage->setLivePaused(paused); }
 void OutputWindow::setBlackout(bool on)
 {
+    m_blackout = on;
     m_stage->setBlackout(on); // video thường / capture (QPainter)
     m_yt->setBlackout(on);    // YouTube (tiêm <div> đen vào DOM trang)
+    updateYtCover();          // che cả lúc trang đang nạp (cờ trong DOM bị mất khi nạp trang mới)
+}
+
+void OutputWindow::updateYtCover()
+{
+    const bool cover = m_liveSource == LiveSource::YouTube && (!m_ytReady || m_blackout);
+    m_ytCover->setVisible(cover);
+    if (cover)
+        m_ytCover->raise();
 }
 
 void OutputWindow::setVolume(int percent)
@@ -137,8 +165,18 @@ void OutputWindow::showYoutube(const QString &videoId, int startSeconds)
     // trang bọc IFrame API cũ (loadVideo) — không cần watchdog/fallback nữa vì
     // KHÔNG còn phụ thuộc việc nhúng có bị chặn hay không.
     setLiveSource(LiveSource::YouTube); // dừng sạch video thường (nếu đang chạy)
+    m_ytReady = false; // che đen tới khi trang ép toàn màn hình xong
+    const int gen = ++m_ytGen;
     m_stack->setCurrentWidget(m_yt);
+    updateYtCover();
     m_yt->loadDirectFullscreen(videoId, startSeconds);
+    // Lưới an toàn: trang lỗi/không bao giờ báo xong -> sau 12s vẫn bỏ lớp che.
+    QTimer::singleShot(12000, this, [this, gen]() {
+        if (gen == m_ytGen && !m_ytReady) {
+            m_ytReady = true;
+            updateYtCover();
+        }
+    });
 }
 
 void OutputWindow::seekYoutube(double seconds)

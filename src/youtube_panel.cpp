@@ -21,6 +21,7 @@ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget
     // new QWebEngineView() mặc định tạo page trên defaultProfile -> phải tự tạo
     // page trên m_profile.
     auto *page = new QWebEnginePage(m_profile, m_view);
+    page->setBackgroundColor(Qt::black); // mặc định trắng -> chớp trắng trên LED lúc nạp trang
     m_view->setPage(page);
     lay->addWidget(m_view);
 
@@ -481,11 +482,15 @@ void YoutubePanel::armFullscreenFitRetry()
     m_fsRetry->disconnect();
     connect(m_fsRetry, &QTimer::timeout, this, [this, tries]() mutable {
         m_view->page()->runJavaScript(fullscreenFitJs(), [this](const QVariant &done) {
-            if (done.toBool())
+            if (done.toBool() && m_fsRetry->isActive()) {
                 m_fsRetry->stop();
+                emit fullscreenFitDone();
+            }
         });
-        if (++tries > 15)
+        if (++tries > 15) {
             m_fsRetry->stop();
+            emit fullscreenFitDone(); // hết lượt: vẫn mở lớp che, không giữ đen mãi
+        }
     });
     m_fsRetry->start();
 }

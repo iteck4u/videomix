@@ -84,9 +84,14 @@ private:
     // Dừng SẠCH nguồn cũ (libVLC stop THẬT / YouTube stopVideo + blank) rồi mới
     // để caller phát nguồn mới. Không làm gì nếu nguồn không đổi loại.
     void setLiveSource(LiveSource next);
+    void updateYtCover(); // che đen YouTube khi chưa ép toàn màn hình xong hoặc đang Blackout
 
     QStackedWidget *m_stack = nullptr;
     VideoStage *m_stage = nullptr;
     YoutubePanel *m_yt = nullptr;
     LiveSource m_liveSource = LiveSource::None;
+    QWidget *m_ytCover = nullptr;
+    bool m_ytReady = false;
+    bool m_blackout = false;
+    int m_ytGen = 0;
 };
