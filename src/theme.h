@@ -22,6 +22,7 @@
 
 #include <QColor>
 #include <QString>
+#include <QStringList>
 
 namespace theme {
 
@@ -92,5 +93,9 @@ QString styleSheet();
 
 // Nap font nhung (:/fonts/*.ttf). Goi 1 lan sau khi tao QApplication.
 void loadFonts();
+
+// Font dự phòng chèn SAU "Inter" (chữ Thái / Hán / Nhật / Hàn ở bản nhiều ngôn
+// ngữ). Gọi TRƯỚC styleSheet(). Mặc định rỗng -> y như cũ.
+void setExtraUiFonts(const QStringList &families);
 
 } // namespace theme

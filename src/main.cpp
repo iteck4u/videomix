@@ -4,6 +4,7 @@
 
 #include "audio_selftest.h"
 #ifdef HTE_AUDIO_ONLY
+#include "app_language.h"
 #include "audio_main_window.h"
 #else
 #include "control_window.h"
@@ -106,6 +107,13 @@ int main(int argc, char *argv[])
 
     platform::disableAppNap();
     theme::loadFonts();
+    // Ngôn ngữ giao diện (Tệp > Ngôn ngữ, mặc định theo Windows/macOS) + phông
+    // dự phòng cho chữ Thái / Trung / Nhật / Hàn — trước khi dựng style sheet.
+    {
+        const QString lang = applang::current();
+        applang::install(app, lang);
+        theme::setExtraUiFonts(applang::fallbackFonts(lang));
+    }
     app.setStyleSheet(theme::styleSheet());
 
     const QStringList args = QApplication::arguments();

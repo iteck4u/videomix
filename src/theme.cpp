@@ -49,6 +49,13 @@ constexpr ColorDef kColors[] = {
     {C::specPeak, "specPeak", "#B8F1FF"},
 };
 
+// Font du phong them sau "Inter" (setExtraUiFonts).
+QStringList &extraUiFonts()
+{
+    static QStringList fonts;
+    return fonts;
+}
+
 // Token chi dung trong QSS: nen pha mau (tint) cho selected/hover + kich thuoc.
 // Gia tri so lay tu hang so trong theme.h -> 1 nguon duy nhat.
 std::vector<std::pair<QString, QString>> buildTokens()
@@ -74,7 +81,13 @@ std::vector<std::pair<QString, QString>> buildTokens()
     // Chu phu tren o bai nhac (loai file, thoi luong) - sang hon textDim vi nen o xanh/do.
     t.emplace_back("tileTextDim", "#D2DEE9");
 
-    t.emplace_back("fontUi", "\"Inter\", \"Segoe UI\", sans-serif");
+    {
+        QString ui = QStringLiteral("\"Inter\", ");
+        for (const QString &f : extraUiFonts())
+            ui += QLatin1Char('"') + f + QStringLiteral("\", ");
+        ui += QStringLiteral("\"Segoe UI\", sans-serif");
+        t.emplace_back("fontUi", ui);
+    }
     t.emplace_back("fontMono", "\"Consolas\", \"Cascadia Mono\", \"Menlo\", monospace");
 
     const auto px = [](int v) { return QString::number(v) + "px"; };
@@ -149,6 +162,11 @@ void loadFonts()
         if (QFontDatabase::addApplicationFont(QString::fromLatin1(path)) < 0)
             qWarning() << "[theme] khong nap duoc font" << path;
     }
+}
+
+void setExtraUiFonts(const QStringList &families)
+{
+    extraUiFonts() = families;
 }
 
 } // namespace theme

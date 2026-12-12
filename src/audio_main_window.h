@@ -8,9 +8,12 @@
 #include <QString>
 #include <QStringList>
 
+#include <QByteArray>
+
 class AppState;
 class AudioPage;
 class QLabel;
+class QMenu;
 class QTimer;
 
 class AudioMainWindow : public QMainWindow
@@ -42,6 +45,17 @@ private:
     void autoSaveProject();
     void recoverAutoSave();
 
+    // --- Lưu file kỹ ---
+    QByteArray contentSignature() const;   // dấu nội dung dự án (bỏ qua độ dài bài tự dò)
+    bool isDirty() const;                  // có thay đổi chưa lưu
+    void markSaved();                      // nội dung hiện tại = đã lưu
+    void updateTitle();                    // tên file + dấu ● khi chưa lưu
+    bool maybeSave(const QString &title);  // hỏi Lưu / Không lưu / Hủy; false = hủy thao tác
+    int relinkMissingFiles(const QString &projectPath, int *stillMissing); // tìm lại file nhạc bị dời
+    void addRecent(const QString &path);
+    void rebuildRecentMenu();
+    void buildLanguageMenu(QMenu *parent);
+
     // Giấy phép Microsoft Store: dùng thử 7 ngày rồi mua (chỉ bản Store trên
     // Windows, HTE_STORE_LICENSE). Các bản khác: hàm rỗng, không khoá gì.
     void checkStoreLicense();
@@ -62,4 +76,8 @@ private:
     QLabel *m_status = nullptr;
     QTimer *m_autoSaveTimer = nullptr;
     QString m_projectPath;
+    QByteArray m_savedSig;           // dấu nội dung lúc lưu/mở gần nhất
+    QString m_backedUpPath;          // đã sao lưu .bak cho file này trong phiên chưa
+    QMenu *m_recentMenu = nullptr;
+    QTimer *m_titleTimer = nullptr;
 };
