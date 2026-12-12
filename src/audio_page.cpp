@@ -293,70 +293,44 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *gridHdr = new QHBoxLayout;
     auto *gridTitle = new QLabel("DANH SÁCH NHẠC");
     gridTitle->setObjectName("sectionLabel");
-    auto *tileSizeTitle = new QLabel("Cỡ ô");
-    tileSizeTitle->setObjectName("dimLabel");
-    // Nút "Aa" cạnh Cỡ ô: bấm ra thanh chỉnh CỠ CHỮ trong ô bài (chỉ chữ trong danh
-    // sách nhạc; Tệp > Cỡ giao diện mới là phóng/thu cả app).
-    auto *fontBtn = new QToolButton;
-    fontBtn->setText(QStringLiteral("Aa"));
-    fontBtn->setObjectName("ghostBtn");
-    fontBtn->setPopupMode(QToolButton::InstantPopup);
-    fontBtn->setToolTip("Cỡ chữ trong danh sách nhạc");
-    fontBtn->setAccessibleName("Cỡ chữ trong danh sách nhạc");
-    {
-        auto *menu = new QMenu(fontBtn);
-        auto *box = new QWidget(menu);
-        auto *bl = new QHBoxLayout(box);
-        bl->setContentsMargins(12, 8, 12, 8);
-        bl->setSpacing(8);
-        bl->addWidget(new QLabel("Cỡ chữ"));
-        m_tileFontSlider = new QSlider(Qt::Horizontal);
-        m_tileFontSlider->setRange(80, 160);
-        m_tileFontSlider->setSingleStep(5);
-        m_tileFontSlider->setPageStep(10);
-        m_tileFontSlider->setValue(100);
-        m_tileFontSlider->setFixedWidth(140);
-        bl->addWidget(m_tileFontSlider);
-        auto *fontVal = new QLabel("100%");
-        fontVal->setObjectName("mono");
-        fontVal->setMinimumWidth(fontVal->fontMetrics().horizontalAdvance("160%") + 4);
-        bl->addWidget(fontVal);
-        auto *wa = new QWidgetAction(menu);
-        wa->setDefaultWidget(box);
-        menu->addAction(wa);
-        QAction *reset = menu->addAction("Về cỡ chữ chuẩn (100%)");
-        connect(reset, &QAction::triggered, this, [this]() { m_tileFontSlider->setValue(100); });
-        fontBtn->setMenu(menu);
-        connect(m_tileFontSlider, &QSlider::valueChanged, this, [this, fontVal](int pct) {
-            fontVal->setText(QString::number(pct) + "%");
-            if (m_grid)
-                m_grid->setTextScale(pct);
-        });
-    }
+    // MỘT thanh kéo dùng chung cho 2 việc: nút bên trái đổi qua lại giữa
+    // "Cỡ ô" (bề rộng ô, px) và "Cỡ chữ" (chữ trong ô, %). Tên nút + đơn vị đổi theo
+    // nên luôn thấy đang chỉnh cái gì. Cỡ chữ chỉ đổi chữ trong danh sách nhạc;
+    // Tệp > Cỡ giao diện mới là phóng/thu cả app.
+    m_sizeModeBtn = new QPushButton;
+    m_sizeModeBtn->setObjectName("ghostBtn");
+    m_sizeModeBtn->setCursor(Qt::PointingHandCursor);
     auto *tileSizeSlider = new QSlider(Qt::Horizontal);
     m_tileSizeSlider = tileSizeSlider;
-    tileSizeSlider->setRange(110, 220);
-    tileSizeSlider->setValue(140);
     tileSizeSlider->setFixedWidth(120);
-    tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to ô bài hát");
-    auto *tileSizeValue = new QLabel("140 px");
-    tileSizeValue->setObjectName("mono");
+    m_sizeValueLbl = new QLabel;
+    m_sizeValueLbl->setObjectName("mono");
+    m_sizeValueLbl->setMinimumWidth(m_sizeValueLbl->fontMetrics().horizontalAdvance("220 px") + 4);
+    connect(m_sizeModeBtn, &QPushButton::clicked, this, [this]() { setSizeMode(!m_sizeModeFont); });
+    connect(tileSizeSlider, &QSlider::valueChanged, this, [this](int v) {
+        if (m_sizeModeFont) {
+            m_tileFontPct = v;
+            if (m_grid)
+                m_grid->setTextScale(v);
+        } else {
+            m_tileWidthVal = v;
+            if (m_grid)
+                m_grid->setTileWidth(v);
+        }
+        updateSizeLabels();
+    });
+    setSizeMode(false);
     auto *gridAdd = new QPushButton("Thêm nhạc");
     gridAdd->setObjectName("primaryBtn");
     setUiIcon(gridAdd, "list-music");
     gridHdr->addWidget(gridTitle);
     gridHdr->addStretch();
-    gridHdr->addWidget(tileSizeTitle);
+    gridHdr->addWidget(m_sizeModeBtn);
     gridHdr->addWidget(tileSizeSlider);
-    gridHdr->addWidget(tileSizeValue);
-    gridHdr->addWidget(fontBtn);
+    gridHdr->addWidget(m_sizeValueLbl);
     gridHdr->addWidget(gridAdd);
     gcv->addLayout(gridHdr);
     m_grid = new TrackGridWidget(this);
-    connect(tileSizeSlider, &QSlider::valueChanged, this, [this, tileSizeValue](int width) {
-        m_grid->setTileWidth(width);
-        tileSizeValue->setText(QString::number(width) + " px");
-    });
     gcv->addWidget(m_grid, 1);
     midRow->addWidget(gridCol);
     midRow->setStretchFactor(1, 1);
@@ -962,10 +936,13 @@ void AudioPage::loadAppSettings()
         m_specOffset->setValue(s.value("specOffsetMs").toInt());
     if (s.contains("topHeight"))
         m_savedTopH = s.value("topHeight").toInt();
-    if (m_tileSizeSlider && s.contains("tileWidth"))
-        m_tileSizeSlider->setValue(s.value("tileWidth").toInt());
-    if (m_tileFontSlider && s.contains("tileFontPct"))
-        m_tileFontSlider->setValue(s.value("tileFontPct").toInt());
+    m_tileWidthVal = qBound(110, s.value("tileWidth", m_tileWidthVal).toInt(), 220);
+    m_tileFontPct = qBound(80, s.value("tileFontPct", m_tileFontPct).toInt(), 160);
+    if (m_grid) {
+        m_grid->setTileWidth(m_tileWidthVal);
+        m_grid->setTextScale(m_tileFontPct);
+    }
+    setSizeMode(m_sizeModeFont); // nạp lại giá trị lên thanh kéo
     s.endGroup();
 }
 
@@ -986,10 +963,8 @@ void AudioPage::saveAppSettings()
     }
     if (m_specOffset)
         s.setValue("specOffsetMs", m_specOffset->value());
-    if (m_tileSizeSlider)
-        s.setValue("tileWidth", m_tileSizeSlider->value());
-    if (m_tileFontSlider)
-        s.setValue("tileFontPct", m_tileFontSlider->value());
+    s.setValue("tileWidth", m_tileWidthVal);
+    s.setValue("tileFontPct", m_tileFontPct);
     s.endGroup();
 }
 
@@ -1030,6 +1005,42 @@ void AudioPage::setGlobalEnd(const QString &v)
         m_endModeLbl->setText(v == "loop" ? "Lặp lại" : (v == "stop" ? "Dừng" : "Kế tiếp"));
     if (m_grid)
         refreshAll(); // cập nhật icon "↩" trên các ô theo mặc định
+}
+
+void AudioPage::setSizeMode(bool font)
+{
+    m_sizeModeFont = font;
+    if (!m_tileSizeSlider)
+        return;
+    const QSignalBlocker block(m_tileSizeSlider);
+    if (font) {
+        m_tileSizeSlider->setRange(80, 160);
+        m_tileSizeSlider->setSingleStep(5);
+        m_tileSizeSlider->setPageStep(10);
+        m_tileSizeSlider->setValue(m_tileFontPct);
+        m_tileSizeSlider->setToolTip("Kéo để chỉnh cỡ chữ trong ô bài hát (80–160%)");
+    } else {
+        m_tileSizeSlider->setRange(110, 220);
+        m_tileSizeSlider->setSingleStep(1);
+        m_tileSizeSlider->setPageStep(10);
+        m_tileSizeSlider->setValue(m_tileWidthVal);
+        m_tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to ô bài hát");
+    }
+    updateSizeLabels();
+}
+
+void AudioPage::updateSizeLabels()
+{
+    if (m_sizeModeBtn) {
+        m_sizeModeBtn->setText(m_sizeModeFont ? QStringLiteral("Aa  Cỡ chữ  ⇄") : QStringLiteral("Cỡ ô  ⇄"));
+        m_sizeModeBtn->setToolTip(m_sizeModeFont
+                                      ? QStringLiteral("Đang chỉnh CỠ CHỮ trong ô. Bấm để chuyển sang chỉnh cỡ ô.")
+                                      : QStringLiteral("Đang chỉnh CỠ Ô. Bấm để chuyển sang chỉnh cỡ chữ."));
+        m_sizeModeBtn->setAccessibleName(m_sizeModeBtn->toolTip());
+    }
+    if (m_sizeValueLbl)
+        m_sizeValueLbl->setText(m_sizeModeFont ? QString::number(m_tileFontPct) + "%"
+                                               : QString::number(m_tileWidthVal) + " px");
 }
 
 bool AudioPage::eventFilter(QObject *obj, QEvent *ev)

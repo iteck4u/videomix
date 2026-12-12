@@ -70,13 +70,19 @@ private:
     void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
 
     void applyTopCompact(bool compact); // màn nhỏ: thu gọn khu sóng nhạc / phổ / đếm ngược
-    void initTopSplit();                // đặt chiều cao khu trên lần đầu (nhỏ, hoặc theo lần kéo trước)
+    void initTopSplit();
+    void setSizeMode(bool font);        // false = Cỡ ô, true = Cỡ chữ
+    void updateSizeLabels();                // đặt chiều cao khu trên lần đầu (nhỏ, hoặc theo lần kéo trước)
 
     AppState *m_state = nullptr;
     AudioEngine *m_engine = nullptr;
     QSplitter *m_vsplit = nullptr;
-    QSlider *m_tileSizeSlider = nullptr;
-    QSlider *m_tileFontSlider = nullptr;      // kéo được giữa khu trên và danh sách nhạc
+    QSlider *m_tileSizeSlider = nullptr; // 1 thanh: cỡ ô HOẶC cỡ chữ (theo m_sizeModeBtn)
+    QPushButton *m_sizeModeBtn = nullptr;
+    QLabel *m_sizeValueLbl = nullptr;
+    bool m_sizeModeFont = false;
+    int m_tileWidthVal = 140;
+    int m_tileFontPct = 100;      // kéo được giữa khu trên và danh sách nhạc
     QWidget *m_topWrap = nullptr;
     QLabel *m_cdLbl = nullptr;
     QWidget *m_srKey = nullptr;

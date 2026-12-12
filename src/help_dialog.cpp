@@ -80,18 +80,28 @@ QString helpHtmlAudio()
 
         "<h3>Thêm nhạc &amp; playlist</h3><ul>"
         "<li>Bấm <b>＋ Thêm nhạc</b> (góc phải lưới), hoặc <b>kéo–thả</b> file nhạc vào.</li>"
-        "<li>Kéo thanh <b>Cỡ ô</b> cạnh tiêu đề lưới để thu nhỏ hoặc phóng to các ô nhạc.</li>"
+        "<li>Cạnh tiêu đề lưới có <b>một thanh kéo dùng chung</b>. Nút bên trái thanh cho biết đang chỉnh gì: "
+        "<b>Cỡ ô ⇄</b> = độ rộng ô (px), <b>Aa Cỡ chữ ⇄</b> = cỡ chữ trong ô (80–160%). "
+        "Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.</li>"
         "<li>Cột trái là <b>playlist</b>: nút <b>＋ Playlist mới</b>; chuột phải để đổi tên / xóa.</li></ul>"
 
         "<h3>Phát</h3><ul>"
         "<li><b>Nháy đúp</b> một ô nhạc = phát ngay. <b>Bấm 1 lần</b> = chọn sẵn (viền xanh).</li>"
         "<li>Phím tắt: <b>chỉ <kbd>Space</kbd></b> = phát / tạm dừng. (Đã bỏ các phím khác để tránh lỗi map phím.)</li>"
         "<li>Các nút điều khiển phát ở cột trái; <b>Khi hết bài</b>: Kế tiếp / Lặp / Dừng (thanh dưới).</li>"
-        "<li><b>Card âm thanh</b>: chọn thiết bị ra ở thanh dưới.</li></ul>"
+        "<li><b>Card âm thanh</b>: chọn thiết bị ra ở thanh dưới.</li>"
+        "<li>Thanh <b>Âm lượng</b> (tổng và riêng từng bài) có <span style='color:#e63232'><b>vạch đỏ = 100%</b></span>: "
+        "kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. <b>Bấm đúp</b> thanh để về ngay 100%.</li></ul>"
 
         "<h3>Tua &amp; xem</h3><ul>"
         "<li><b>Thanh tiến trình</b> ngay dưới waveform — kéo để tua. Bấm thẳng lên <b>waveform</b> cũng tua được.</li>"
-        "<li><b>Phổ tần</b> hiển thị realtime khi đang phát.</li></ul>"
+        "<li><b>Phổ tần</b> hiển thị realtime khi đang phát.</li>"
+        "<li><b>Thanh chia</b> giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: "
+        "kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.</li></ul>"
+
+        "<h3>Màn hình nhỏ</h3><ul>"
+        "<li><b>Tệp → Cỡ giao diện</b>: thu/phóng cả app (60–125%), áp khi mở lại app. "
+        "Máy 1920x1080 để Windows phóng to 150% thì chọn <b>67%</b>; Windows 125% thì chọn <b>80%</b>.</li></ul>"
 
         "<h3>Cắt nhạc / âm lượng / fade</h3><ul>"
         "<li><b>Chuột phải</b> ô nhạc → <b>⚙ Âm lượng / cắt đoạn / fade</b>.</li>"
