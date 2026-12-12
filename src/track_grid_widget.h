@@ -16,6 +16,8 @@ public:
     void refresh(const QVector<Track> &tracks, int armed, int live, int listeningKey = -1,
                 const QString &globalEnd = QStringLiteral("next"));
     void setTileWidth(int width);
+    // Cỡ chữ trong ô (tên bài, loại file, thời lượng): 80–160% so với chữ chuẩn.
+    void setTextScale(int percent);
 
 signals:
     void armRequested(int index);
@@ -34,6 +36,7 @@ private:
     QListWidget *m_list = nullptr;
     QVector<Track> m_tracks;
     int m_tileWidth = 140;
+    int m_textPct = 100;
     int m_armed = -1;
     int m_live = -1;
     int m_listeningKey = -1;

@@ -96,7 +96,12 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
     m_listeningKey = listeningKey;
     m_globalEnd = globalEnd;
     // Cao thêm cho đủ 4 hàng (phím/loại · tên · thời lượng · nhãn fade/cắt) ở mọi cỡ ô.
-    const int tileHeight = qMax(88, (m_tileWidth * 92 + 70) / 140 + 12);
+    // Chữ to hơn 100% -> ô cao thêm cho tên bài và thời lượng khỏi bị cắt.
+    const int tileHeight = qMax(88, (m_tileWidth * 92 + 70) / 140 + 12) + qMax(0, (m_textPct - 100) * 2 / 5);
+    // Cỡ chữ riêng (đè font-size của style.qss chỉ cho nhãn này).
+    const auto sized = [this](int basePx) {
+        return QStringLiteral("font-size: %1px;").arg(qMax(8, basePx * m_textPct / 100));
+    };
     const QString gEnd = globalEnd.isEmpty() ? QStringLiteral("next") : globalEnd;
     m_list->clear();
     for (int i = 0; i < tracks.size(); ++i) {
@@ -136,6 +141,8 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         const QString ext = QFileInfo(t.filePath).suffix().toUpper();
         auto *type = new QLabel(ext.isEmpty() ? QStringLiteral("AUDIO") : ext);
         type->setObjectName("tileType");
+        if (m_textPct != 100)
+            type->setStyleSheet(sized(theme::kFsSmall));
         type->setAttribute(Qt::WA_TransparentForMouseEvents);
         top->addWidget(type);
         top->addStretch(1);
@@ -159,6 +166,8 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         // ---- Hàng 2: tên bài (1 dòng, rút gọn "…", đủ tên ở tooltip) ----
         auto *name = new ElideLabel(t.name);
         name->setObjectName("tileName");
+        if (m_textPct != 100)
+            name->setStyleSheet(sized(theme::kFsBody));
         name->setAttribute(Qt::WA_TransparentForMouseEvents);
         v->addWidget(name);
         v->addStretch(1);
@@ -168,6 +177,8 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         mid->setSpacing(theme::kSp4);
         auto *dur = new QLabel(fmt(t.durationMs));
         dur->setObjectName("tileDur");
+        if (m_textPct != 100)
+            dur->setStyleSheet(sized(theme::kFsSmall));
         dur->setAttribute(Qt::WA_TransparentForMouseEvents);
         mid->addWidget(dur);
         mid->addStretch(1);
@@ -209,6 +220,15 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         m_list->addItem(item);
         m_list->setItemWidget(item, tile);
     }
+}
+
+void TrackGridWidget::setTextScale(int percent)
+{
+    const int p = qBound(80, percent, 160);
+    if (p == m_textPct)
+        return;
+    m_textPct = p;
+    refresh(m_tracks, m_armed, m_live, m_listeningKey, m_globalEnd);
 }
 
 void TrackGridWidget::setTileWidth(int width)

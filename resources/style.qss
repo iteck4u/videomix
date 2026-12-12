@@ -99,6 +99,13 @@ QPushButton#ghostBtn:hover { color: @text; border-color: @borderStrong; backgrou
 QPushButton#ghostBtn:focus { border-color: @armed; }
 QPushButton#ghostBtn:checked { color: @armed; border-color: @armed; background: @armedSoft; }
 QPushButton#ghostBtn:disabled { color: @textDisabled; border-color: @bg2; background: transparent; }
+/* Nut "Aa" (co chu danh sach nhac) - cung kieu ghost */
+QToolButton#ghostBtn {
+    background: transparent; border: 1px solid @border; border-radius: @rCtrl;
+    color: @textDim; padding: 2px @sp8; font-size: @fsBody; font-weight: 700;
+}
+QToolButton#ghostBtn:hover { color: @text; border-color: @borderStrong; background: @bg3; }
+QToolButton#ghostBtn::menu-indicator { image: none; width: 0; }
 
 /* Nut icon tren hang cue */
 QPushButton#rowBtn {

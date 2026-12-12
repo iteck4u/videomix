@@ -74,7 +74,9 @@ private:
 
     AppState *m_state = nullptr;
     AudioEngine *m_engine = nullptr;
-    QSplitter *m_vsplit = nullptr;      // kéo được giữa khu trên và danh sách nhạc
+    QSplitter *m_vsplit = nullptr;
+    QSlider *m_tileSizeSlider = nullptr;
+    QSlider *m_tileFontSlider = nullptr;      // kéo được giữa khu trên và danh sách nhạc
     QWidget *m_topWrap = nullptr;
     QLabel *m_cdLbl = nullptr;
     QWidget *m_srKey = nullptr;
