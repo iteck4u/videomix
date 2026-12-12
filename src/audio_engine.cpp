@@ -64,7 +64,8 @@ void AudioEngine::open(const Track &track, qint64 startMs)
     m_track = track;
     m_spec.reset();
 
-    m_main->setVolume(m_master);
+    // Bài có fade-in: mở ở 0, fade timer sẽ kéo lên (tránh 'bụp' to khung đầu).
+    m_main->setVolume(m_track.fadeInMs > 0 ? 0 : m_master);
     m_main->open(track.filePath, startMs);
     applyFadeVolume();
     m_fadeTimer->start();
@@ -148,7 +149,9 @@ void AudioEngine::applyFadeVolume()
     const qint64 elapsed = t - inP;
     const qint64 span = outP - inP;
 
-    if (m_track.fadeInMs > 0 && elapsed >= 0 && elapsed < m_track.fadeInMs)
+    if (m_track.fadeInMs > 0 && elapsed < 0)
+        mult = 0.0; // chưa tới in-point (libVLC chưa seek xong) -> im
+    else if (m_track.fadeInMs > 0 && elapsed >= 0 && elapsed < m_track.fadeInMs)
         mult = qMin(mult, double(elapsed) / m_track.fadeInMs);
     if (m_track.fadeOutMs > 0 && span > 0) {
         const qint64 remain = span - elapsed;
