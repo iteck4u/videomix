@@ -1209,6 +1209,7 @@ void ControlWindow::moveCue(int index, int delta)
     auto fix = [&](int &v) { if (v == index) v = j; else if (v == j) v = index; };
     fix(m_armed);
     fix(m_live);
+    fix(m_listeningKey);
     rebuildCueList();
 }
 
@@ -1218,7 +1219,11 @@ void ControlWindow::deleteCue(int index)
         return;
     if (index == m_live)
         doStop();
+    if (m_listeningKey >= 0)
+        cancelAssignKey(); // chỉ số đang gán phím sẽ lệch sau khi xoá
     m_state->cues.remove(index);
+    if (m_armed > index)
+        --m_armed; // xoá cue phía trên -> cue đang arm lùi 1 chỉ số
     if (m_armed >= m_state->cues.size())
         m_armed = m_state->cues.size() - 1;
     if (m_live > index)
