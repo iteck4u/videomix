@@ -3688,8 +3688,12 @@ bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
         if (qApp->activeModalWidget() && qApp->activeModalWidget() != this)
             return QMainWindow::eventFilter(obj, ev);
         QWidget *fw = qApp->focusWidget();
+        // Danh sách xổ xuống (combobox/menu) đang mở -> để nó nhận phím.
+        if (qApp->activePopupWidget())
+            return QMainWindow::eventFilter(obj, ev);
+        auto *combo = qobject_cast<QComboBox *>(fw);
         bool typing = fw && (fw->inherits("QLineEdit") || fw->inherits("QTextEdit")
-                             || fw->inherits("QPlainTextEdit") || fw->inherits("QComboBox"));
+                             || fw->inherits("QPlainTextEdit") || (combo && combo->isEditable()));
         // Focus đang ở TRONG 1 QWebEngineView (khung duyệt/tìm kiếm YouTube, hoặc
         // webview màn 2 nếu lỡ nhận focus) -> trang web chạy ở tiến trình render
         // riêng, Qt không biết bên trong đó có đúng là 1 ô input đang gõ hay không
