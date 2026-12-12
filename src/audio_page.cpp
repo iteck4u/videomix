@@ -434,7 +434,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         if (m_totalDur && m_lenMs > 0)
             m_totalDur->setText(fmtT(m_lenMs));
         if (m_live >= 0) {
-            Playlist *pl = activePlaylist();
+            Playlist *pl = livePlaylist(); // out-point theo bài ĐANG PHÁT
             if (pl && m_live < pl->tracks.size()) {
                 const Track &tr = pl->tracks[m_live];
                 const qint64 outAt = tr.outPointMs >= 0 ? tr.outPointMs : len;
@@ -547,6 +547,16 @@ Playlist *AudioPage::activePlaylist()
     return m_state->playlists.isEmpty() ? nullptr : &m_state->playlists.first();
 }
 
+Playlist *AudioPage::livePlaylist()
+{
+    if (m_live < 0)
+        return nullptr;
+    for (Playlist &pl : m_state->playlists)
+        if (pl.id == m_livePlaylistId)
+            return &pl;
+    return nullptr;
+}
+
 void AudioPage::refreshAll()
 {
     m_playlists->refresh(m_state->playlists, m_activePlaylistId);
@@ -633,9 +643,10 @@ void AudioPage::seekAudio(qint64 ms)
     }
 }
 
-void AudioPage::playTrack(int i)
+void AudioPage::playTrack(int i, Playlist *pl)
 {
-    Playlist *pl = activePlaylist();
+    if (!pl)
+        pl = activePlaylist();
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
     const Track &t = pl->tracks[i];
@@ -651,7 +662,8 @@ void AudioPage::playTrack(int i)
     m_engine->open(eff, eff.inPointMs > 0 ? eff.inPointMs : 0);
     m_live = i;
     m_livePlaylistId = pl->id;
-    m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
+    if (pl == activePlaylist()) // m_armed là chỉ số trong playlist đang XEM
+        m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
     m_lenMs = t.durationMs > 0 ? t.durationMs : 0;
     m_wave->load(t.filePath);
     m_wave->setPlayhead(0, m_lenMs);
@@ -696,7 +708,8 @@ void AudioPage::stopPlayback()
 
 void AudioPage::nextTrack()
 {
-    Playlist *pl = activePlaylist();
+    // Đang phát -> NEXT đi theo playlist ĐANG PHÁT, không theo playlist đang xem.
+    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
     if (!pl || pl->tracks.isEmpty()) {
         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
@@ -704,27 +717,29 @@ void AudioPage::nextTrack()
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMin(base + 1, int(pl->tracks.size()) - 1);
     if (n >= 0 && n != m_live) {
-        armTrack(n);
-        playTrack(n);
+        if (pl == activePlaylist())
+            armTrack(n);
+        playTrack(n, pl);
     }
 }
 
 void AudioPage::prevTrack()
 {
-    Playlist *pl = activePlaylist();
+    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
     if (!pl || pl->tracks.isEmpty()) {
         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
     }
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMax(0, base - 1);
-    armTrack(n);
-    playTrack(n);
+    if (pl == activePlaylist())
+        armTrack(n);
+    playTrack(n, pl);
 }
 
 void AudioPage::handleTrackEnd()
 {
-    Playlist *pl = activePlaylist();
+    Playlist *pl = livePlaylist();
     if (!pl || m_live < 0 || m_live >= pl->tracks.size()) {
         stopPlayback();
         return;
@@ -738,7 +753,7 @@ void AudioPage::handleTrackEnd()
         stopPlayback();
     } else {
         if (m_live + 1 < pl->tracks.size())
-            nextTrack();
+            playTrack(m_live + 1, pl);
         else
             stopPlayback();
     }
@@ -780,9 +795,14 @@ void AudioPage::deleteTrack(int i)
     Playlist *pl = activePlaylist();
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
-    if (i == m_live && pl->id == m_livePlaylistId)
+    const bool inLive = pl->id == m_livePlaylistId;
+    if (i == m_live && inLive)
         stopPlayback();
     pl->tracks.remove(i);
+    if (inLive && m_live > i)
+        --m_live; // bài đang phát nằm dưới bài bị xoá -> lùi 1
+    if (m_armed > i)
+        --m_armed;
     if (m_armed >= pl->tracks.size())
         m_armed = pl->tracks.size() - 1;
     refreshAll();
@@ -799,7 +819,9 @@ void AudioPage::moveTrack(int i, int d)
     pl->tracks.swapItemsAt(i, j);
     auto fix = [&](int &v) { if (v == i) v = j; else if (v == j) v = i; };
     fix(m_armed);
-    fix(m_live);
+    if (pl->id == m_livePlaylistId)
+        fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
+    fix(m_listeningKey);
     refreshAll();
 }
 
