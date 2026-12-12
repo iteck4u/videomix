@@ -1,9 +1,15 @@
 name: Build Windows - HTE ProPlayer Audio (Store)
 
-# CHỈ chạy khi bấm "Run workflow" (không tự chạy khi push) để đỡ tốn lượt build.
+# CHỈ chạy khi bấm "Run workflow", hoặc khi đẩy một tag tên audio-build-* (không tự
+# chạy khi push code thường) để đỡ tốn lượt build. Nút "Run workflow" chỉ hiện khi file
+# này có trên nhánh mặc định (master); trước đó build bằng tag: git tag audio-build-N && git push origin audio-build-N
 # Ba ô Identity lấy ở Partner Center > ứng dụng > Product management > Product identity.
-# Để trống = dùng giá trị tạm (gói vẫn tạo được để thử, nhưng KHÔNG nộp Store được).
+# Hoặc lưu 1 lần ở Settings > Secrets and variables > Actions > Variables:
+# MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_DISPLAY_NAME.
+# Để trống cả hai = dùng giá trị tạm (gói vẫn tạo được để thử, nhưng KHÔNG nộp Store được).
 on:
+  push:
+    tags: ['audio-build-*']
   workflow_dispatch:
     inputs:
       identity_name:
@@ -142,10 +148,10 @@ jobs:
       - name: Tạo gói .msix (chưa ký, Store tự ký)
         shell: pwsh
         env:
-          IN_NAME: ${{ inputs.identity_name }}
-          IN_PUB: ${{ inputs.publisher }}
-          IN_PUBDN: ${{ inputs.publisher_display_name }}
-          IN_DN: ${{ inputs.display_name }}
+          IN_NAME: ${{ inputs.identity_name || vars.MSIX_IDENTITY_NAME }}
+          IN_PUB: ${{ inputs.publisher || vars.MSIX_PUBLISHER }}
+          IN_PUBDN: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+          IN_DN: ${{ inputs.display_name || vars.MSIX_DISPLAY_NAME }}
         run: |
           $a = @{ AppDir = "dist/HTEAudio"; OutDir = "dist/msix" }
           if ($env:IN_NAME)  { $a.IdentityName = $env:IN_NAME }
