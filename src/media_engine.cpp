@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <thread>
 
 #include <vlc/vlc.h>
 
@@ -67,13 +68,11 @@ MediaEngine::MediaEngine(QObject *parent, libvlc_instance_t *sharedVlc)
         }
     }
 
-    m_player = libvlc_media_player_new(m_vlc);
+    m_player = createPlayer();
     if (!m_player) {
         fail(QStringLiteral("libvlc_media_player_new() thất bại."));
         return;
     }
-    libvlc_video_set_format_callbacks(m_player, cbSetup, cbCleanup);
-    libvlc_video_set_callbacks(m_player, cbLock, cbUnlock, cbDisplay, this);
 
     m_pollTimer = new QTimer(this);
     m_pollTimer->setInterval(120);
@@ -83,10 +82,15 @@ MediaEngine::MediaEngine(QObject *parent, libvlc_instance_t *sharedVlc)
 MediaEngine::~MediaEngine()
 {
     teardownAudioTap();
+    if (m_player && m_isCapture) {
+        // Nguồn capture: đừng để đóng app bị treo vì dshow.
+        retirePlayerAsync();
+    }
     if (m_player) {
         libvlc_media_player_stop(m_player);
         libvlc_media_player_release(m_player);
     }
+    delete m_sink;
     if (m_vlc && m_ownsVlc)
         libvlc_release(m_vlc);
 }
@@ -96,10 +100,17 @@ MediaEngine::~MediaEngine()
 unsigned MediaEngine::cbSetup(void **opaque, char *chroma, unsigned *width, unsigned *height,
                               unsigned *pitches, unsigned *lines)
 {
-    auto *self = static_cast<MediaEngine *>(*opaque);
+    auto *sink = static_cast<VideoSink *>(*opaque);
     std::memcpy(chroma, "RV32", 4);
+    sink->w = *width;
+    sink->h = *height;
+    pitches[0] = *width * 4;
+    lines[0] = *height;
 
+    MediaEngine *self = sink->eng;
     QMutexLocker lk(&self->m_frameMutex);
+    if (!sink->live.load())
+        return 1;
     self->m_vw = *width;
     self->m_vh = *height;
     self->m_frame0 = QImage(int(*width), int(*height), QImage::Format_RGB32);
@@ -108,30 +119,48 @@ unsigned MediaEngine::cbSetup(void **opaque, char *chroma, unsigned *width, unsi
     self->m_frame1.fill(Qt::black);
     self->m_bufWrite = &self->m_frame0;
     self->m_bufRead = &self->m_frame1;
-
-    pitches[0] = *width * 4;
-    lines[0] = *height;
     return 1;
 }
 
 void MediaEngine::cbCleanup(void *opaque)
 {
-    auto *self = static_cast<MediaEngine *>(opaque);
+    auto *sink = static_cast<VideoSink *>(opaque);
+    if (!sink->live.load())
+        return;
+    MediaEngine *self = sink->eng;
     QMutexLocker lk(&self->m_frameMutex);
-    self->m_vw = self->m_vh = 0;
+    if (sink->live.load())
+        self->m_vw = self->m_vh = 0;
 }
 
 void *MediaEngine::cbLock(void *opaque, void **planes)
 {
-    auto *self = static_cast<MediaEngine *>(opaque);
-    self->m_frameMutex.lock();
-    planes[0] = self->m_bufWrite->bits();
+    auto *sink = static_cast<VideoSink *>(opaque);
+    sink->lockedEng = false;
+    if (sink->live.load()) {
+        MediaEngine *self = sink->eng;
+        self->m_frameMutex.lock();
+        if (sink->live.load()) {
+            sink->lockedEng = true;
+            planes[0] = self->m_bufWrite->bits();
+            return nullptr;
+        }
+        self->m_frameMutex.unlock();
+    }
+    // Player đã bị bỏ: ghi vào buffer giả cho tới khi nó dừng hẳn.
+    if (sink->dummy.width() != int(sink->w) || sink->dummy.height() != int(sink->h))
+        sink->dummy = QImage(int(qMax(1u, sink->w)), int(qMax(1u, sink->h)), QImage::Format_RGB32);
+    planes[0] = sink->dummy.bits();
     return nullptr;
 }
 
 void MediaEngine::cbUnlock(void *opaque, void * /*picture*/, void *const * /*planes*/)
 {
-    auto *self = static_cast<MediaEngine *>(opaque);
+    auto *sink = static_cast<VideoSink *>(opaque);
+    if (!sink->lockedEng)
+        return;
+    sink->lockedEng = false;
+    MediaEngine *self = sink->eng;
     std::swap(self->m_bufRead, self->m_bufWrite);
     self->m_haveFrame = true;
     self->m_frameMutex.unlock();
@@ -139,11 +168,53 @@ void MediaEngine::cbUnlock(void *opaque, void * /*picture*/, void *const * /*pla
 
 void MediaEngine::cbDisplay(void *opaque, void * /*picture*/)
 {
-    auto *self = static_cast<MediaEngine *>(opaque);
-    QMetaObject::invokeMethod(self, "frameReady", Qt::QueuedConnection);
+    auto *sink = static_cast<VideoSink *>(opaque);
+    if (sink->live.load())
+        QMetaObject::invokeMethod(sink->eng, "frameReady", Qt::QueuedConnection);
 }
 
-// ------------------------------------------------------------- control ------
+libvlc_media_player_t *MediaEngine::createPlayer()
+{
+    libvlc_media_player_t *mp = libvlc_media_player_new(m_vlc);
+    if (!mp)
+        return nullptr;
+    m_sink = new VideoSink;
+    m_sink->eng = this;
+    libvlc_video_set_format_callbacks(mp, cbSetup, cbCleanup);
+    libvlc_video_set_callbacks(mp, cbLock, cbUnlock, cbDisplay, m_sink);
+    if (m_outDevSet)
+        libvlc_audio_output_device_set(mp, nullptr, m_outDevId.isEmpty() ? nullptr : m_outDevId.constData());
+    libvlc_audio_set_volume(mp, m_volPct);
+    return mp;
+}
+
+void MediaEngine::retirePlayerAsync()
+{
+    if (!m_player)
+        return;
+    libvlc_media_player_t *old = m_player;
+    VideoSink *oldSink = m_sink;
+    {
+        // Sau khối này callback của player cũ không chạm vào khung của engine nữa.
+        QMutexLocker lk(&m_frameMutex);
+        if (oldSink)
+            oldSink->live.store(false);
+        m_vw = m_vh = 0;
+        m_haveFrame = false;
+    }
+    m_player = nullptr;
+    m_sink = nullptr;
+
+    std::thread([old, oldSink] {
+        libvlc_media_player_stop(old);
+        libvlc_media_player_release(old); // sau release không còn callback nào nữa
+        delete oldSink;
+    }).detach();
+
+    m_player = createPlayer();
+    if (!m_player)
+        fail(QStringLiteral("libvlc_media_player_new() thất bại khi tạo lại player."));
+}
 
 qint64 MediaEngine::probeDurationMs(const QString &filePath, int timeoutMs)
 {
@@ -170,6 +241,12 @@ void MediaEngine::open(const QString &filePath) { open(filePath, -1); }
 
 void MediaEngine::open(const QString &filePath, qint64 startMs)
 {
+    if (m_player && m_isCapture) {
+        // Đang giữ thiết bị dshow: thay media trên player đó cũng phải stop dshow
+        // (có thể treo) -> bỏ player cũ ở thread nền, mở trên player mới.
+        retirePlayerAsync();
+        m_isCapture = false;
+    }
     if (!m_player) {
         fail(QStringLiteral("Media engine chưa khởi tạo được, không thể mở file."));
         return;
@@ -250,6 +327,12 @@ void MediaEngine::teardownAudioTap()
 
 void MediaEngine::openPreview(const QString &filePath, qint64 startMs)
 {
+    if (m_player && m_isCapture) {
+        // Đang giữ thiết bị dshow: thay media trên player đó cũng phải stop dshow
+        // (có thể treo) -> bỏ player cũ ở thread nền, mở trên player mới.
+        retirePlayerAsync();
+        m_isCapture = false;
+    }
     if (!m_player) {
         fail(QStringLiteral("Media engine chưa khởi tạo được."));
         return;
@@ -330,6 +413,12 @@ void MediaEngine::setPreviewAudible(bool on)
 
 void MediaEngine::openCapture(const QString &videoDev, const QString &audioDev)
 {
+    if (m_player && m_isCapture) {
+        // Đang giữ thiết bị dshow: thay media trên player đó cũng phải stop dshow
+        // (có thể treo) -> bỏ player cũ ở thread nền, mở trên player mới.
+        retirePlayerAsync();
+        m_isCapture = false;
+    }
     if (!m_player) {
         fail(QStringLiteral("Media engine chưa khởi tạo được, không thể mở thiết bị."));
         return;
@@ -391,9 +480,13 @@ void MediaEngine::togglePause()
 
 void MediaEngine::stop()
 {
-    if (m_player) {
+    if (m_player && m_isCapture) {
+        // dshow (nhất là thiết bị ảo như NDI Webcam) có thể treo trong stop -> dừng
+        // ở thread nền và dùng player mới, giao diện không bị "Not Responding".
+        retirePlayerAsync();
+    } else if (m_player) {
         libvlc_media_player_stop(m_player);
-        if (m_isCapture || m_previewMode) {
+        if (m_previewMode) {
             // Nhả media hẳn: thiết bị dshow là exclusive; còn khung xem trước thì
             // để engine riêng KHÔNG giữ demuxer/decoder chạy ngầm sau khi đóng ✕.
             libvlc_media_player_set_media(m_player, nullptr);
@@ -459,6 +552,8 @@ QList<QPair<QByteArray, QString>> MediaEngine::outputDevices() const
 
 void MediaEngine::setOutputDevice(const QByteArray &vlcDeviceId)
 {
+    m_outDevId = vlcDeviceId;
+    m_outDevSet = true;
     if (m_player)
         libvlc_audio_output_device_set(m_player, nullptr,
                                        vlcDeviceId.isEmpty() ? nullptr : vlcDeviceId.constData());
@@ -537,8 +632,7 @@ void MediaEngine::poll()
         if (!m_haveFrame && ++m_capNoFrameTicks > 50) {
             m_endEmitted = true;
             m_pollTimer->stop();
-            libvlc_media_player_stop(m_player);
-            libvlc_media_player_set_media(m_player, nullptr);
+            retirePlayerAsync(); // KHÔNG stop dshow trên thread giao diện (NDI Webcam treo ở đây)
             m_isCapture = false;
             fail(QStringLiteral("Thiết bị capture không trả về hình sau 6 giây — kiểm tra dây/đầu vào, "
                                 "hoặc thiết bị đang bị ứng dụng khác chiếm."));

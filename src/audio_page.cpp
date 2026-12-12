@@ -951,6 +951,10 @@ void AudioPage::setGlobalEnd(const QString &v)
 
 void AudioPage::onPageShown()
 {
+    // Mở sẵn card âm thanh khi vào trang ÂM THANH (không mở lúc khởi động app),
+    // để lần bấm phát đầu tiên không phải chờ card.
+    if (m_engine)
+        m_engine->warmUp();
     if (m_live >= 0)
         m_spectrum->setActive(true);
 }

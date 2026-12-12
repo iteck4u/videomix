@@ -9,6 +9,7 @@
 #include "track.h"
 
 #include <QAudioDevice>
+#include <QAudioFormat>
 #include <QByteArray>
 #include <QObject>
 #include <QPair>
@@ -37,6 +38,7 @@ public:
     void stop();
     void seek(qint64 ms);
 
+    void warmUp();                            // mở card (gọi khi vào trang Âm thanh)
     void setMasterVolume(int percent);        // 0..150 (âm lượng chung)
     void setActiveTrack(const Track &t) { m_track = t; }
 
@@ -78,7 +80,9 @@ private:
 
     void applyFadeVolume();
     QAudioDevice resolveDevice(bool *fellBack) const;
-    bool switchOutput(const QAudioDevice &dev);
+    void requestOutput(const QAudioDevice &dev, const QString &noteOnSuccess);
+    void onOutputOpened(int gen, const QAudioDevice &dev, const QAudioFormat &fmt, const QString &err,
+                        const QString &noteOnSuccess);
     void onOutputsChanged();
     void onDeviceFailed(const QString &message);
     void reopenAtCurrentTime();
@@ -95,6 +99,12 @@ private:
     QByteArray m_activeId;             // card đang thật sự phát
     QString m_activeName;
     bool m_outOk = false;
+    bool m_outActive = false;          // trang Âm thanh đã được dùng -> giữ card mở
+    bool m_outBusy = false;            // đang chờ thread ra loa mở card
+    bool m_testNoOutput = false;       // --selftest-audio: không mở card thật
+    int m_openGen = 0;
+    bool m_deferStart = false;         // open() chờ card mở xong mới cho VLC chạy
+    qint64 m_deferStartMs = 0;
     int m_failStreak = 0;
     std::atomic<int> m_vlcRate{48000}; // tần số VLC phải giải mã ra (= tần số card)
 

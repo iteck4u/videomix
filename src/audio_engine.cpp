@@ -37,7 +37,8 @@ AudioEngine::AudioEngine(QObject *parent) : QObject(parent)
 
     m_devices = new QMediaDevices(this);
     connect(m_devices, &QMediaDevices::audioOutputsChanged, this, &AudioEngine::onOutputsChanged);
-    switchOutput(QMediaDevices::defaultAudioOutput());
+    // KHÔNG mở card lúc khởi động: chỉ mở khi trang Âm thanh được dùng (warmUp()/open()).
+    // Ai chỉ dùng trang Video thì phần âm thanh 0.8 không chạy gì cả.
 
     m_fadeTimer = new QTimer(this);
     m_fadeTimer->setInterval(30); // gain được nội suy trên TỪNG MẪU giữa 2 nhịp -> fade mượt
@@ -131,7 +132,30 @@ void AudioEngine::open(const Track &track, qint64 startMs)
     const double v = qBound(0.0, base, 1.5);
     m_bridge.setGain(m_track.fadeInMs > 0 ? 0.0f : float(v * v * v), true);
     m_haveMedia = true;
+    warmUp();
+    if (m_outBusy) {
+        // Card đang mở (lần đầu dùng): chờ biết tần số của card rồi mới cho VLC giải
+        // mã, khỏi phải mở lại bài. Tối đa 1,5 giây rồi phát luôn.
+        m_deferStart = true;
+        m_deferStartMs = startMs;
+        QTimer::singleShot(1500, this, [this]() {
+            if (m_deferStart) {
+                m_deferStart = false;
+                startMedia(m_deferStartMs);
+            }
+        });
+        return;
+    }
+    m_deferStart = false;
     startMedia(startMs);
+}
+
+void AudioEngine::warmUp()
+{
+    if (m_outActive || m_testNoOutput)
+        return;
+    m_outActive = true;
+    requestOutput(resolveDevice(nullptr), QString());
 }
 
 void AudioEngine::play()
@@ -168,10 +192,16 @@ void AudioEngine::stop()
     m_spec.reset();
     m_haveMedia = false;
     m_reopenPending = false;
+    m_deferStart = false;
 }
 
 void AudioEngine::seek(qint64 ms)
 {
+    if (m_deferStart) {
+        m_deferStartMs = qMax<qint64>(0, ms);
+        emit positionChanged(m_deferStartMs, length());
+        return;
+    }
     if (m_reopenPending) {
         m_reopenMs = qMax<qint64>(0, ms);
         emit positionChanged(m_reopenMs, length());
@@ -219,7 +249,12 @@ void AudioEngine::applyFadeVolume()
     m_bridge.setGain(float(amp));
 }
 
-qint64 AudioEngine::time() const { return m_reopenPending ? m_reopenMs : m_main->time(); }
+qint64 AudioEngine::time() const
+{
+    if (m_deferStart)
+        return m_deferStartMs;
+    return m_reopenPending ? m_reopenMs : m_main->time();
+}
 qint64 AudioEngine::length() const { return m_main->length(); }
 bool AudioEngine::isPlaying() const { return m_main->isPlaying(); }
 
@@ -280,35 +315,64 @@ void AudioEngine::setOutputDevice(const QByteArray &deviceId, const QString &nam
     if (fellBack)
         emit notice(QStringLiteral("Không thấy card \"%1\" — tạm phát qua card mặc định. Cắm lại thì app tự chuyển về.")
                         .arg(m_wantedName.isEmpty() ? QString::fromUtf8(m_wantedId) : m_wantedName));
+    if (!m_outActive) // chưa dùng trang Âm thanh: chỉ nhớ lựa chọn
+        return;
     if (m_outOk && d.id() == m_activeId)
         return;
-    switchOutput(d);
+    requestOutput(d, QString());
 }
 
-bool AudioEngine::switchOutput(const QAudioDevice &dev)
+// Mở card trên thread ra loa và KHÔNG chờ: giao diện (và trang Video) không bao giờ
+// bị treo vì Windows/macOS mở card chậm hay kẹt. Kết quả về qua onOutputOpened().
+void AudioEngine::requestOutput(const QAudioDevice &dev, const QString &noteOnSuccess)
 {
-    if (!m_out)
-        return false;
+    if (!m_out || m_testNoOutput || !m_outThread.isRunning())
+        return;
+    const int gen = ++m_openGen;
+    m_outBusy = true;
+    m_outOk = false;
+    AudioOutput *out = m_out;
+    // AudioEngine còn sống suốt lúc lambda chạy: destructor chờ thread ra loa xử lý
+    // xong hàng đợi (xoá m_out bằng BlockingQueued). Lệnh gửi ngược về 'this' bị Qt
+    // tự bỏ nếu AudioEngine đã bị xoá.
+    QMetaObject::invokeMethod(out, [this, out, dev, gen, noteOnSuccess]() {
+        QString err;
+        const QAudioFormat fmt = out->openDevice(dev, &err);
+        QMetaObject::invokeMethod(this, [this, dev, gen, fmt, err, noteOnSuccess]() {
+            onOutputOpened(gen, dev, fmt, err, noteOnSuccess);
+        }, Qt::QueuedConnection);
+    }, Qt::QueuedConnection);
+}
+
+void AudioEngine::onOutputOpened(int gen, const QAudioDevice &dev, const QAudioFormat &fmt, const QString &err,
+                                 const QString &noteOnSuccess)
+{
+    if (gen != m_openGen)
+        return; // đã có yêu cầu mới hơn
+    m_outBusy = false;
     const int oldRate = m_vlcRate.load();
-    QString err;
-    QAudioFormat fmt;
-    if (m_outThread.isRunning())
-        QMetaObject::invokeMethod(m_out, [&]() { fmt = m_out->openDevice(dev, &err); }, Qt::BlockingQueuedConnection);
     if (!fmt.isValid()) {
         m_outOk = false;
         m_activeId.clear();
         m_activeName.clear();
         emit notice(err.isEmpty() ? QStringLiteral("Không mở được card âm thanh.") : err);
-        return false;
+    } else {
+        m_outOk = true;
+        m_activeId = dev.id();
+        m_activeName = dev.description();
+        m_vlcRate.store(fmt.sampleRate());
+        if (!noteOnSuccess.isEmpty())
+            emit notice(noteOnSuccess);
     }
-    m_outOk = true;
-    m_activeId = dev.id();
-    m_activeName = dev.description();
-    m_vlcRate.store(fmt.sampleRate());
+    emit devicesChanged();
+    if (m_deferStart) {
+        m_deferStart = false;
+        startMedia(m_deferStartMs);
+        return;
+    }
     // Card mới khác tần số: VLC phải giải mã lại ở tần số mới -> mở lại đúng vị trí.
-    if (fmt.sampleRate() != oldRate && m_haveMedia)
+    if (m_outOk && fmt.sampleRate() != oldRate && m_haveMedia)
         reopenAtCurrentTime();
-    return true;
 }
 
 void AudioEngine::reopenAtCurrentTime()
@@ -328,6 +392,8 @@ void AudioEngine::reopenAtCurrentTime()
 void AudioEngine::onOutputsChanged()
 {
     emit devicesChanged();
+    if (!m_outActive || m_testNoOutput)
+        return; // chưa dùng trang Âm thanh: không đụng tới card
     bool fellBack = false;
     const QAudioDevice d = resolveDevice(&fellBack);
     if (d.isNull()) {
@@ -335,19 +401,19 @@ void AudioEngine::onOutputsChanged()
             emit notice(QStringLiteral("Không còn card âm thanh nào — tiếng sẽ im cho tới khi cắm card."));
         return;
     }
-    if (m_outOk && d.id() == m_activeId)
+    if (m_outBusy || (m_outOk && d.id() == m_activeId))
         return;
     const bool wasOk = m_outOk;
     m_failStreak = 0;
-    if (!switchOutput(d))
-        return;
+    QString note;
     if (fellBack)
-        emit notice(QStringLiteral("Card \"%1\" bị rút — đang phát qua \"%2\". Cắm lại thì app tự chuyển về.")
-                        .arg(m_wantedName, d.description()));
+        note = QStringLiteral("Card \"%1\" bị rút — đang phát qua \"%2\". Cắm lại thì app tự chuyển về.")
+                   .arg(m_wantedName, d.description());
     else if (!m_wantedId.isEmpty())
-        emit notice(QStringLiteral("Card \"%1\" đã cắm lại — phát qua card này.").arg(d.description()));
+        note = QStringLiteral("Card \"%1\" đã cắm lại — phát qua card này.").arg(d.description());
     else if (wasOk)
-        emit notice(QStringLiteral("Card mặc định của hệ thống đổi sang \"%1\".").arg(d.description()));
+        note = QStringLiteral("Card mặc định của hệ thống đổi sang \"%1\".").arg(d.description());
+    requestOutput(d, note);
 }
 
 void AudioEngine::onDeviceFailed(const QString &message)
@@ -360,11 +426,8 @@ void AudioEngine::onDeviceFailed(const QString &message)
     }
     // Thử mở lại (card vừa rút thì resolveDevice() trả card mặc định).
     QTimer::singleShot(600 * m_failStreak, this, [this]() {
-        if (m_outOk)
+        if (m_outOk || m_outBusy)
             return; // audioOutputsChanged đã xử lý
-        bool fellBack = false;
-        const QAudioDevice d = resolveDevice(&fellBack);
-        if (!switchOutput(d) && !d.isNull() && d.id() != QMediaDevices::defaultAudioOutput().id())
-            switchOutput(QMediaDevices::defaultAudioOutput());
+        requestOutput(resolveDevice(nullptr), QString());
     });
 }

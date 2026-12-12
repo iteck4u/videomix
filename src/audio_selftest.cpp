@@ -51,6 +51,8 @@ struct AudioSelfTestAccess
             QMetaObject::invokeMethod(out, [out]() { out->closeDevice(); }, Qt::BlockingQueuedConnection);
         }
         e.m_outOk = false;
+        e.m_testNoOutput = true;
+        e.m_outBusy = false;
         e.m_vlcRate.store(rate);
         e.m_bridge.configure(rate);
     }
