@@ -23,6 +23,14 @@ Cách dùng mới trên trang Âm thanh:
 - **Card âm thanh:** "Mặc định hệ thống (tên card)" đi theo card mặc định của máy. Chọn card cụ thể thì app nhớ card đó; rút ra thì tạm phát qua mặc định và báo một dòng, cắm lại thì tự quay về.
 - **Lệch phổ:** số ms phổ được lùi lại. Card dây thường để 0. Loa Bluetooth thử 150–250 ms. Số âm nếu phổ chậm hơn tiếng.
 
+## 1b. Sửa treo khi chọn nguồn NDI (bản sau, commit 80aba8a)
+
+- Triệu chứng: GO cue Capture "NDI Webcam Video 1" thì khoảng 6 giây sau app "Not Responding".
+- Nguyên nhân (đọc mã nguồn, chưa thử trên máy thật): thiết bị NDI Webcam không trả hình khi chưa chọn nguồn NDI trong app NDI Webcam. Sau 6 giây không có hình, app dừng nguồn capture ngay trên thread giao diện, và DirectShow của NDI Webcam kẹt trong lệnh dừng nên cả cửa sổ đứng. Phần video/capture này giống hệt nhánh mac-fixes, nên lỗi có từ trước 0.8, không do phần âm thanh mới.
+- Đã sửa trong `src/media_engine.cpp`: dừng/nhả player capture ở thread nền rồi dùng player mới (`retirePlayerAsync()`), áp cho: hết 6 giây không có hình, `stop()`, mở cue khác khi đang giữ capture, và lúc đóng app. Callback hình đi qua `VideoSink` riêng từng player nên player cũ đang dừng không ghi vào khung của engine.
+- Phần âm thanh 0.8 cũng nhẹ hơn: chỉ mở card khi vào trang Âm thanh (`AudioEngine::warmUp()`), và mở card không chờ (`requestOutput()` → `onOutputOpened()`), nên đổi/rút card không làm đứng giao diện.
+- Thiết bị đã kẹt vẫn bị giữ tới khi đóng app; mở lại cùng thiết bị có thể báo lỗi "đang bị chiếm".
+
 ## 2. Đồng bộ về máy
 
 ```

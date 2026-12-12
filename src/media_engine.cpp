@@ -30,6 +30,15 @@ QByteArray resolvePluginPath()
 }
 } // namespace
 
+struct MediaEngine::VideoSink
+{
+    MediaEngine *eng = nullptr;
+    std::atomic<bool> live{true}; // chỉ đổi thành false khi đang giữ eng->m_frameMutex
+    bool lockedEng = false;       // cbLock vừa khoá mutex của engine (thread video)
+    unsigned w = 0, h = 0;
+    QImage dummy;                 // nơi player đã bị bỏ ghi khung vào
+};
+
 libvlc_instance_t *MediaEngine::sharedInstance(QString *errorOut)
 {
     static libvlc_instance_t *s_vlc = nullptr;
@@ -149,7 +158,7 @@ void *MediaEngine::cbLock(void *opaque, void **planes)
     }
     // Player đã bị bỏ: ghi vào buffer giả cho tới khi nó dừng hẳn.
     if (sink->dummy.width() != int(sink->w) || sink->dummy.height() != int(sink->h))
-        sink->dummy = QImage(int(qMax(1u, sink->w)), int(qMax(1u, sink->h)), QImage::Format_RGB32);
+        sink->dummy = QImage(int(qMax<unsigned>(1u, sink->w)), int(qMax<unsigned>(1u, sink->h)), QImage::Format_RGB32);
     planes[0] = sink->dummy.bits();
     return nullptr;
 }
