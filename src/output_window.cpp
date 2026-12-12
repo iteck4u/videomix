@@ -117,11 +117,11 @@ void OutputWindow::setLiveSource(LiveSource next)
     updateYtCover();
 }
 
-void OutputWindow::playCue(const Cue &cue, double xfadeSec)
+void OutputWindow::playCue(const Cue &cue, double xfadeSec, qint64 startMs)
 {
     setLiveSource(cue.isCapture() ? LiveSource::Capture : LiveSource::Video);
     m_stack->setCurrentWidget(m_stage);
-    m_stage->playCue(cue, xfadeSec);
+    m_stage->playCue(cue, xfadeSec, startMs);
 }
 
 void OutputWindow::applyLiveGeometry(const Cue &cue) { m_stage->applyLiveGeometry(cue); }

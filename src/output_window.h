@@ -49,7 +49,7 @@ public:
 
 public slots:
     void showOnScreen(QScreen *screen);
-    void playCue(const Cue &cue, double xfadeSec);
+    void playCue(const Cue &cue, double xfadeSec, qint64 startMs = -1);
     void applyLiveGeometry(const Cue &cue); // cập nhật loop/fit/zoom/pan cho cue đang live — KHÔNG mở lại media
     void stopStage();
     void seek(qint64 ms);

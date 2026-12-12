@@ -71,7 +71,7 @@ VideoStage::VideoStage(libvlc_instance_t *sharedVlc, QWidget *parent)
 MediaEngine *VideoStage::idleEngine() const { return m_activeIsA ? m_engB : m_engA; }
 MediaEngine *VideoStage::liveEngine() const { return m_activeIsA ? m_engA : m_engB; }
 
-void VideoStage::playCue(const Cue &cue, double xfadeSec)
+void VideoStage::playCue(const Cue &cue, double xfadeSec, qint64 startMs)
 {
     ++m_dbgPlayCueCount;
     MediaEngine *outgoing = m_liveValid ? liveEngine() : nullptr;
@@ -99,7 +99,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
     if (cue.isCapture())
         incoming->openCapture(cue.captureVideoDev, cue.captureAudioDev);
     else
-        incoming->open(cue.filePath, cue.inPointMs > 0 ? cue.inPointMs : -1);
+        incoming->open(cue.filePath, startMs >= 0 ? startMs : (cue.inPointMs > 0 ? cue.inPointMs : -1));
     // Card âm thanh đã chọn phải theo cue mới (libVLC reset aout khi nạp media).
     if (!m_audioDevId.isEmpty())
         incoming->setOutputDevice(m_audioDevId);

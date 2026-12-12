@@ -1564,16 +1564,12 @@ void ControlWindow::toggleOutput()
         // chung" (endBehavior rỗng) — phải resolve lại như playCue(), nếu không
         // màn 2 mở giữa chừng 1 cue đang Lặp-theo-mặc-định sẽ KHÔNG lặp.
         c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
-        const qint64 at = m_preview->liveTimeMs();
-        QTimer::singleShot(200, this, [this, c, at]() {
+        QTimer::singleShot(200, this, [this, c]() {
             if (!m_outputOpen)
                 return;
-            m_output->playCue(c, 0);
-            if (at > 800)
-                QTimer::singleShot(250, this, [this, at]() {
-                    if (m_outputOpen)
-                        m_output->seek(at);
-                });
+            // Đọc vị trí preview ĐÚNG LÚC phát và mở màn 2 thẳng ở đó (không phát từ đầu rồi nhảy).
+            const qint64 at = c.isCapture() ? -1 : m_preview->liveTimeMs();
+            m_output->playCue(c, 0, at > 0 ? at : -1);
         });
     }
     setStatus("Màn 2 BẬT — " + m_screenBox->currentText());
