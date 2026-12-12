@@ -3657,6 +3657,13 @@ bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
         if (ke->modifiers() & Qt::ControlModifier)
             return QMainWindow::eventFilter(obj, ev);
 
+        // Shift+Esc: tắt màn 2 (màn 2 không nhận focus nên phím luôn tới đây).
+        if (ke->key() == Qt::Key_Escape && (ke->modifiers() & Qt::ShiftModifier) && m_outputOpen
+            && m_listeningKey < 0) {
+            toggleOutput();
+            return true;
+        }
+
         // Bỏ qua khi đang gõ trong ô nhập text hoặc có hộp thoại modal.
         if (qApp->activeModalWidget() && qApp->activeModalWidget() != this)
             return QMainWindow::eventFilter(obj, ev);

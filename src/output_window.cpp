@@ -16,7 +16,11 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
     : QWidget(parent)
 {
     setWindowTitle("HTE ProPlayer — Màn trình chiếu");
-    setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    // Màn chiếu KHÔNG BAO GIỜ nhận focus bàn phím: phím tắt luôn về cửa sổ điều khiển.
+    setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint
+                   | Qt::WindowDoesNotAcceptFocus);
+    setAttribute(Qt::WA_ShowWithoutActivating);
+    setFocusPolicy(Qt::NoFocus);
 
     QPalette pal = palette();
     pal.setColor(QPalette::Window, Qt::black);
@@ -62,8 +66,7 @@ void OutputWindow::showOnScreen(QScreen *screen)
     } else {
         showFullScreen();
     }
-    raise();
-    activateWindow();
+    raise(); // KHÔNG activateWindow(): giữ focus ở cửa sổ điều khiển
     platform::setPresentationActive(true); // giữ màn hình/máy không ngủ khi chiếu
 }
 
@@ -204,7 +207,8 @@ void OutputWindow::closeOutput()
 
 void OutputWindow::keyPressEvent(QKeyEvent *e)
 {
-    if (e->key() == Qt::Key_Escape) {
+    // Esc trơn KHÔNG đóng màn chiếu nữa (lỡ tay là tắt LED giữa show) -> Shift+Esc.
+    if (e->key() == Qt::Key_Escape && (e->modifiers() & Qt::ShiftModifier)) {
         closeOutput();
         return;
     }
