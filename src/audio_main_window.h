@@ -28,6 +28,7 @@ protected:
     void dragEnterEvent(class QDragEnterEvent *e) override;
     void dropEvent(class QDropEvent *e) override;
     void closeEvent(class QCloseEvent *e) override;
+    void changeEvent(QEvent *e) override;
 
 private:
     void setStatus(const QString &text, bool isError = false);
@@ -41,7 +42,22 @@ private:
     void autoSaveProject();
     void recoverAutoSave();
 
+    // Giấy phép Microsoft Store: dùng thử 7 ngày rồi mua (chỉ bản Store trên
+    // Windows, HTE_STORE_LICENSE). Các bản khác: hàm rỗng, không khoá gì.
+    void checkStoreLicense();
+    void applyStoreLicense(bool packaged, bool queried, bool isActive, bool isTrial,
+                           qint64 expiresUnixMs, const QString &pfn);
+    void openStorePage();
+    void setLocked(bool locked);
+
     AppState *m_state = nullptr;
+    QWidget *m_trialBar = nullptr;
+    QLabel *m_trialLbl = nullptr;
+    QString m_packageFamilyName;
+    bool m_locked = false;
+    bool m_expiredNoticeShown = false;
+    bool m_licenseCheckRunning = false;
+    qint64 m_lastLicenseCheckMs = 0;
     AudioPage *m_audioPage = nullptr;
     QLabel *m_status = nullptr;
     QTimer *m_autoSaveTimer = nullptr;

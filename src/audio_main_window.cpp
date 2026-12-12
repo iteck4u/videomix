@@ -38,7 +38,17 @@
 #include <QUuid>
 #include <QVBoxLayout>
 
+#include <QDesktopServices>
+#include <QHBoxLayout>
+#include <QPointer>
+#include <QThreadPool>
+#include <QUrl>
+
 #include <cmath>
+
+#ifdef HTE_STORE_LICENSE
+#include "store_license.h"
+#endif
 
 #ifndef HTE_APP_VERSION
 #define HTE_APP_VERSION "0.0.0-dev"
@@ -119,6 +129,27 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     auto *v = new QVBoxLayout(central);
     v->setContentsMargins(0, 0, 0, 0);
     v->setSpacing(0);
+
+    // Dải báo dùng thử / hết hạn (chỉ hiện ở bản Microsoft Store đang dùng thử).
+    m_trialBar = new QWidget(central);
+    m_trialBar->setObjectName("trialBar");
+    m_trialBar->setStyleSheet(QStringLiteral(
+        "#trialBar { background: %1; } #trialBar QLabel { color: %2; font-weight: 600; }")
+                                  .arg(theme::hex(theme::C::panel), theme::hex(theme::C::text)));
+    {
+        auto *h = new QHBoxLayout(m_trialBar);
+        h->setContentsMargins(theme::kSp12, theme::kSp4, theme::kSp12, theme::kSp4);
+        h->setSpacing(theme::kSp8);
+        m_trialLbl = new QLabel(m_trialBar);
+        m_trialLbl->setWordWrap(true);
+        h->addWidget(m_trialLbl, 1);
+        auto *buy = new QPushButton(tr("Mua trên Microsoft Store"), m_trialBar);
+        buy->setObjectName("primaryBtn");
+        connect(buy, &QPushButton::clicked, this, &AudioMainWindow::openStorePage);
+        h->addWidget(buy);
+    }
+    m_trialBar->hide();
+    v->addWidget(m_trialBar);
 
     m_audioPage = new AudioPage(m_state, central);
     v->addWidget(m_audioPage, 1);
@@ -201,6 +232,7 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     m_autoSaveTimer->start();
     if (QCoreApplication::arguments().size() == 1)
         QTimer::singleShot(0, this, &AudioMainWindow::recoverAutoSave);
+    QTimer::singleShot(300, this, &AudioMainWindow::checkStoreLicense);
 
     // Màn phóng to mà chưa chọn cỡ giao diện: gợi ý 1 lần ở dòng trạng thái.
     if (!isDiagnosticRun()) {
@@ -228,6 +260,8 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
 
 void AudioMainWindow::addFiles(const QStringList &paths)
 {
+    if (m_locked)
+        return;
     QStringList media;
     for (const QString &p : paths) {
         if (isProjectFile(p))
@@ -440,6 +474,8 @@ bool AudioMainWindow::eventFilter(QObject *obj, QEvent *ev)
                             && (fw->inherits("QLineEdit") || fw->inherits("QTextEdit")
                                 || fw->inherits("QPlainTextEdit") || fw->inherits("QAbstractSpinBox")
                                 || (combo && combo->isEditable()));
+        if (m_locked)
+            return QMainWindow::eventFilter(obj, ev);
         if (!typing && m_audioPage->handleKey(ke))
             return true;
     }
@@ -460,7 +496,7 @@ void AudioMainWindow::dropEvent(QDropEvent *e)
         if (!p.isEmpty())
             paths << p;
     }
-    if (paths.isEmpty())
+    if (paths.isEmpty() || m_locked)
         return;
     addFiles(paths);
     e->acceptProposedAction();
@@ -476,4 +512,109 @@ void AudioMainWindow::closeEvent(QCloseEvent *e)
     }
     autoSaveProject();
     QMainWindow::closeEvent(e);
+}
+
+void AudioMainWindow::changeEvent(QEvent *e)
+{
+    // Quay lại app (vd vừa mua xong trong Microsoft Store) -> hỏi lại giấy phép.
+    if (e->type() == QEvent::ActivationChange && isActiveWindow())
+        checkStoreLicense();
+    QMainWindow::changeEvent(e);
+}
+
+// ------------------------------------------------------- giấy phép Store ---
+
+void AudioMainWindow::checkStoreLicense()
+{
+#ifdef HTE_STORE_LICENSE
+    if (m_licenseCheckRunning)
+        return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (m_lastLicenseCheckMs > 0 && now - m_lastLicenseCheckMs < 5000)
+        return; // không hỏi Store dồn dập mỗi lần bấm qua lại giữa các cửa sổ
+    m_lastLicenseCheckMs = now;
+    m_licenseCheckRunning = true;
+    QPointer<AudioMainWindow> self(this);
+    // GetAppLicenseAsync().get() chặn luồng -> chạy ở luồng nền, trả kết quả về
+    // luồng giao diện qua qApp (luôn sống lâu hơn cửa sổ).
+    QThreadPool::globalInstance()->start([self]() {
+        const storelicense::Info info = storelicense::query();
+        QMetaObject::invokeMethod(
+            qApp,
+            [self, info]() {
+                if (!self)
+                    return;
+                self->m_licenseCheckRunning = false;
+                self->applyStoreLicense(info.packaged, info.queried, info.isActive, info.isTrial,
+                                        qint64(info.expiresUnixMs),
+                                        QString::fromStdWString(info.packageFamilyName));
+            },
+            Qt::QueuedConnection);
+    });
+#endif
+}
+
+void AudioMainWindow::applyStoreLicense(bool packaged, bool queried, bool isActive, bool isTrial,
+                                        qint64 expiresUnixMs, const QString &pfn)
+{
+    m_packageFamilyName = pfn;
+    // Không chạy trong gói MSIX, hỏi Store lỗi, hoặc đã mua: không khoá, ẩn dải báo.
+    if (!packaged || !queried || !isTrial) {
+        m_trialBar->hide();
+        setLocked(false);
+        return;
+    }
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const bool expired = !isActive || (expiresUnixMs > 0 && expiresUnixMs <= now);
+    if (!expired) {
+        const qint64 leftMs = expiresUnixMs > now ? expiresUnixMs - now : 0;
+        const int days = int((leftMs + 86400000 - 1) / 86400000);
+        if (expiresUnixMs > 0)
+            m_trialLbl->setText(tr("Bản dùng thử: còn %n ngày. Mua để dùng tiếp sau khi hết hạn.", nullptr, days));
+        else
+            m_trialLbl->setText(tr("Bản dùng thử. Mua để dùng tiếp sau khi hết hạn."));
+        m_trialBar->show();
+        setLocked(false);
+        return;
+    }
+    m_trialLbl->setText(tr("Đã hết hạn dùng thử. Mua trên Microsoft Store để tiếp tục dùng."));
+    m_trialBar->show();
+    // Đang phát nhạc thì KHÔNG cắt ngang (có thể đang giữa show) — khoá ở lần
+    // kiểm tra sau, khi đã dừng nhạc.
+    if (m_audioPage->isLive())
+        return;
+    setLocked(true);
+    if (!m_expiredNoticeShown) {
+        m_expiredNoticeShown = true;
+        QMessageBox box(QMessageBox::Information, tr("Hết hạn dùng thử"),
+                        tr("7 ngày dùng thử đã hết. Mua %1 trên Microsoft Store để tiếp tục phát nhạc. "
+                           "Danh sách nhạc và dự án của bạn vẫn được giữ nguyên.")
+                            .arg(QStringLiteral(HTE_APP_DISPLAY_NAME)),
+                        QMessageBox::NoButton, this);
+        QPushButton *buy = box.addButton(tr("Mua ngay"), QMessageBox::AcceptRole);
+        box.addButton(tr("Để sau"), QMessageBox::RejectRole);
+        box.exec();
+        if (box.clickedButton() == buy)
+            openStorePage();
+    }
+}
+
+void AudioMainWindow::setLocked(bool locked)
+{
+    if (m_locked == locked)
+        return;
+    m_locked = locked;
+    m_audioPage->setEnabled(!locked);
+}
+
+void AudioMainWindow::openStorePage()
+{
+    // Trang của app trong Microsoft Store, tìm theo Package Family Name (biết
+    // được lúc chạy, không cần ghi cứng Store ID). Mua xong quay lại app ->
+    // changeEvent() hỏi lại giấy phép và tự mở khoá.
+    if (m_packageFamilyName.isEmpty()) {
+        setStatus(tr("Bản này không cài từ Microsoft Store."), true);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl(QStringLiteral("ms-windows-store://pdp/?PFN=") + m_packageFamilyName));
 }

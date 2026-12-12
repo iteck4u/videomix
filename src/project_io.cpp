@@ -113,7 +113,7 @@ Track trackFromJson(const QJsonObject &o, int fileVersion)
 
 } // namespace
 
-QString ProjectIO::save(const AppState &state, const QString &path)
+QByteArray ProjectIO::serialize(const AppState &state)
 {
     QJsonObject root;
     root["app"] = "hai-tu-event";
@@ -150,11 +150,17 @@ QString ProjectIO::save(const AppState &state, const QString &path)
     QJsonObject yt;
     yt["queue"] = ytq;
     root["youtube"] = yt;
+    return QJsonDocument(root).toJson(QJsonDocument::Indented);
+}
 
+QString ProjectIO::save(const AppState &state, const QString &path)
+{
+    // QSaveFile: ghi ra file tạm rồi mới thay file cũ -> mất điện/treo giữa
+    // chừng không làm hỏng file dự án đang có.
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly))
         return QStringLiteral("Không mở được file để ghi: %1").arg(f.errorString());
-    const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    const QByteArray json = serialize(state);
     if (f.write(json) != json.size())
         return QStringLiteral("Ghi file thất bại: %1").arg(f.errorString());
     if (!f.commit())
