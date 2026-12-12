@@ -124,6 +124,8 @@ private:
     void cancelAssignKey();
     bool handleAssignKey(class QKeyEvent *e);
     void setStatus(const QString &text, bool isError = false);
+    bool confirmAction(const QString &title, const QString &text); // hỏi Có/Không (test: luôn Có)
+    bool isAnythingLive() const; // video, màn 2 hoặc nhạc đang chạy
     void autoSaveProject();
     void recoverAutoSave();
     void updateMute();

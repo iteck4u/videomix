@@ -1399,8 +1399,27 @@ void ControlWindow::addCaptureCue()
     setStatus("Đã thêm nguồn Capture: " + vdev + (c.captureAudioDev.isEmpty() ? "" : "  + tiếng"));
 }
 
+bool ControlWindow::confirmAction(const QString &title, const QString &text)
+{
+    if (isDiagnosticRun())
+        return true;
+    return QMessageBox::question(this, title, text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+           == QMessageBox::Yes;
+}
+
+bool ControlWindow::isAnythingLive() const
+{
+    return m_live >= 0 || m_outputOpen || (m_audioPage && m_audioPage->isLive());
+}
+
 void ControlWindow::clearCues()
 {
+    if (!m_state->cues.isEmpty()
+        && !confirmAction("Xóa toàn bộ cue",
+                          QString("Xóa hết %1 cue?%2")
+                              .arg(m_state->cues.size())
+                              .arg(m_live >= 0 ? " Cue đang phát sẽ dừng." : "")))
+        return;
     doStop();
     m_state->cues.clear();
     m_armed = m_live = -1;
@@ -3849,6 +3868,9 @@ void ControlWindow::reloadVideoFromState()
 
 void ControlWindow::newProject()
 {
+    if ((isAnythingLive() || !m_state->cues.isEmpty())
+        && !confirmAction("Dự án mới", "Bỏ danh sách hiện tại để tạo dự án mới?"))
+        return;
     m_state->cues.clear();
     m_state->playlists.clear();
     Playlist pl;
@@ -3972,6 +3994,9 @@ void ControlWindow::openProject()
         "Dự án phát nhạc HTE ProPlayer (*.phatnhac *.json);;Tất cả (*.*)");
     if (path.isEmpty())
         return;
+    if (isAnythingLive()
+        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
+        return;
     const QString err = ProjectIO::load(*m_state, path);
     if (!err.isEmpty()) {
         setStatus(err, true);
@@ -3995,6 +4020,12 @@ void ControlWindow::openProject()
 
 void ControlWindow::closeEvent(QCloseEvent *e)
 {
+    // Chỉ hỏi khi NGƯỜI DÙNG bấm đóng (spontaneous) — close() từ code/test không bị chặn.
+    if (!m_readyToClose && e->spontaneous() && isAnythingLive()
+        && !confirmAction("Thoát HTE ProPlayer", "Đang phát/đang chiếu. Thoát thật không?")) {
+        e->ignore();
+        return;
+    }
     if (!m_readyToClose)
         autoSaveProject();
     // BUG 1 (đóng app mồ côi màn 2): đóng cửa sổ điều khiển KHÔNG tự đóng
