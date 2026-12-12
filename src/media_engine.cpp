@@ -168,6 +168,10 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
     // không ai đặt vậy. Ép vô hạn ở đây (option này bị bỏ qua với media không phải
     // ảnh nên áp dụng chung, khỏi phải biết cue.type ở lớp này).
     libvlc_media_add_option(media, ":image-duration=-1");
+    // Bắt đầu THẲNG ở in-point (không phát vài khung đầu rồi mới nhảy).
+    if (startMs > 0)
+        libvlc_media_add_option(
+            media, QStringLiteral(":start-time=%1").arg(startMs / 1000.0, 0, 'f', 3).toUtf8().constData());
     if (m_audioOnly)
         libvlc_media_add_option(media, ":no-video");
     libvlc_media_player_set_media(m_player, media);
@@ -179,7 +183,7 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
     m_endEmitted = false;
     m_haveFrame = false;
     m_volReapplied = false;
-    m_pendingStartMs = startMs;
+    m_pendingStartMs = -1; // đã dùng :start-time ở trên
     if (libvlc_media_player_play(m_player) != 0) {
         fail(QStringLiteral("Không phát được: %1 (codec không hỗ trợ hoặc file hỏng).").arg(fi.fileName()));
         return;
