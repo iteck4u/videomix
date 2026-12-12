@@ -1327,15 +1327,7 @@ void ControlWindow::probeDurationAsync(const QString &id, const QString &path)
     const QString native = QDir::toNativeSeparators(path);
     QPointer<ControlWindow> self(this);
     QThreadPool::globalInstance()->start([self, id, native]() {
-        libvlc_instance_t *vlc = MediaEngine::sharedInstance();
-        if (!vlc)
-            return;
-        libvlc_media_t *m = libvlc_media_new_path(vlc, native.toUtf8().constData());
-        if (!m)
-            return;
-        libvlc_media_parse(m);
-        const qint64 d = qint64(libvlc_media_get_duration(m));
-        libvlc_media_release(m);
+        const qint64 d = MediaEngine::probeDurationMs(native); // có timeout, không treo thread mãi
         if (d <= 0)
             return;
         QMetaObject::invokeMethod(

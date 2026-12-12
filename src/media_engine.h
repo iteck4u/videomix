@@ -26,6 +26,8 @@ public:
     ~MediaEngine() override;
 
     static libvlc_instance_t *sharedInstance(QString *errorOut = nullptr);
+    // Đo độ dài file (ms), -1 nếu không đo được. CHẶN tới timeoutMs -> chỉ gọi ở thread nền.
+    static qint64 probeDurationMs(const QString &filePath, int timeoutMs = 4000);
 
     bool isValid() const { return m_vlc != nullptr; }
     QString lastError() const { return m_lastError; }

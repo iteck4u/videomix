@@ -44,6 +44,7 @@ signals:
 private:
     Playlist *activePlaylist();
     Playlist *livePlaylist(); // playlist ĐANG PHÁT (nullptr nếu không phát)
+    void probeTrackDurationAsync(const QString &trackId, const QString &path);
     void refreshAll();
     void armTrack(int i);
     void playTrack(int i, Playlist *pl = nullptr); // pl = nullptr -> playlist đang xem

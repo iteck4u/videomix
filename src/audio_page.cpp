@@ -15,6 +15,7 @@
 #include "waveform_widget.h"
 
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -27,10 +28,12 @@
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QLabel>
+#include <QPointer>
 #include <QPushButton>
 #include <QSettings>
 #include <QSlider>
 #include <QSplitter>
+#include <QThreadPool>
 #include <QTime>
 #include <QUuid>
 #include <QVBoxLayout>
@@ -45,19 +48,7 @@ static QString fmtT(qint64 ms)
     return t.hour() > 0 ? t.toString("h:mm:ss") : t.toString("m:ss");
 }
 
-static qint64 probeDuration(const QString &path)
-{
-    libvlc_instance_t *vlc = MediaEngine::sharedInstance();
-    if (!vlc)
-        return -1;
-    libvlc_media_t *m = libvlc_media_new_path(vlc, QDir::toNativeSeparators(path).toUtf8().constData());
-    if (!m)
-        return -1;
-    libvlc_media_parse(m);
-    const libvlc_time_t d = libvlc_media_get_duration(m);
-    libvlc_media_release(m);
-    return d > 0 ? qint64(d) : -1;
-}
+// (probeDuration đồng bộ cũ đã bỏ — xem AudioPage::probeTrackDurationAsync)
 
 // Tên phím để gán/so khớp hotkey. Cho phép GẦN NHƯ cả bàn phím — chỉ chừa phím
 // Cách (phát/tạm dừng) và vài phím điều khiển; bỏ qua tổ hợp có Ctrl/Alt/Meta
@@ -584,8 +575,9 @@ void AudioPage::addFiles(const QStringList &paths)
         t.id = QUuid::createUuid().toString(QUuid::Id128);
         t.filePath = p;
         t.name = QFileInfo(p).fileName();
-        t.durationMs = probeDuration(p);
+        t.durationMs = -1; // đo ở thread nền, điền vào sau (không treo UI)
         pl->tracks.push_back(t);
+        probeTrackDurationAsync(t.id, p);
         ++added;
     }
     if (added && m_armed < 0)
@@ -593,6 +585,28 @@ void AudioPage::addFiles(const QStringList &paths)
     refreshAll();
     if (added)
         emit status(QString("Đã thêm %1 bài.").arg(added), false);
+}
+
+void AudioPage::probeTrackDurationAsync(const QString &trackId, const QString &path)
+{
+    QPointer<AudioPage> self(this);
+    QThreadPool::globalInstance()->start([self, trackId, path]() {
+        const qint64 d = MediaEngine::probeDurationMs(path);
+        if (d <= 0)
+            return;
+        QMetaObject::invokeMethod(
+            QCoreApplication::instance(),
+            [self, trackId, d]() {
+                if (!self)
+                    return;
+                for (Playlist &pl : self->m_state->playlists)
+                    for (Track &tr : pl.tracks)
+                        if (tr.id == trackId)
+                            tr.durationMs = d;
+                self->refreshAll();
+            },
+            Qt::QueuedConnection);
+    });
 }
 
 void AudioPage::reloadFromState()
