@@ -261,14 +261,20 @@ void VideoStage::onLivePosition(qint64 t, qint64 len)
     // Tăng biên lên 400ms (thoải mái hơn cả bước nhảy vị trí quan sát được)
     // để lần cập nhật vị trí GẦN CUỐI CÙNG luôn rơi vào cửa sổ này, đảm bảo
     // seek() luôn thắng cuộc đua trước khi libVLC tự báo Ended.
-    const qint64 outAt = m_liveCue.outPointMs >= 0 ? m_liveCue.outPointMs : len;
-    if (outAt > 0 && t >= outAt - 400) {
+    const bool hasOut = m_liveCue.outPointMs >= 0;
+    const qint64 outAt = hasOut ? m_liveCue.outPointMs : len;
+    if (outAt > 0) {
         if (m_liveCue.loop) {
-            liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
-        } else {
+            // Biên 400ms chỉ cần khi lặp tới HẾT FILE (đua với Ended). Có out-point giữa
+            // file thì không có Ended để đua -> seek đúng lúc tới out-point.
+            const qint64 margin = hasOut ? 0 : 400;
+            if (t >= outAt - margin)
+                liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
+        } else if (hasOut && t >= outAt) {
             signalCueEnded();
             return;
         }
+        // Không lặp + chạy hết file: KHÔNG cắt sớm, để endReached tự báo hết.
     }
     emit positionChanged(t, len);
 }
