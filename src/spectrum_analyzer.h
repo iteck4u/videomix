@@ -1,9 +1,13 @@
-// Nhận PCM S16 (interleaved) từ luồng audio, giữ N mẫu gần nhất, và tính phổ tần
-// bằng KissFFT khi UI cần vẽ. Push chạy trên thread audio -> có khoá.
+// Phổ tần cho trang Âm thanh. Bản 0.8: nhận ĐÚNG các mẫu đang đưa ra card (mono,
+// trước âm lượng) kèm GIỜ chúng sẽ kêu. Khi vẽ, lấy cửa sổ FFT có TÂM tại "mẫu đang
+// kêu lúc này" (trừ thêm độ lệch người dùng chỉnh) -> phổ khớp tiếng, không trôi.
+// pushMono() chạy trên thread ra loa, bars() trên thread UI -> có khoá.
 #pragma once
 
 #include <QMutex>
 #include <QVector>
+
+#include <atomic>
 
 typedef struct kiss_fft_state *kiss_fft_cfg;
 
@@ -13,9 +17,15 @@ public:
     SpectrumAnalyzer();
     ~SpectrumAnalyzer();
 
-    void pushInterleavedS16(const qint16 *samples, int frameCount, int channels);
+    // Đồng hồ đơn điệu (µs) dùng chung giữa nơi đẩy mẫu và nơi vẽ.
+    static qint64 nowUs();
+
+    // heardAtUs = giờ (theo nowUs) mà mẫu đầu tiên của khối sẽ kêu ở loa.
+    void pushMono(const float *samples, int frameCount, qint64 heardAtUs);
     void reset();
-    void setSampleRate(int hz); // để map bin FFT -> Hz đúng (mặc định 44100, khớp AudioEngine)
+    void setSampleRate(int hz); // = tần số card; đổi tần số thì xoá lịch sử
+    // Bù lệch thêm (ms): >0 = phổ chậm lại (loa Bluetooth / card có độ trễ lớn).
+    void setOffsetMs(int ms) { m_offsetUs.store(qint64(ms) * 1000); }
 
     // Trả nBars giá trị 0..1: chia dải theo thang LOG tần số (Hz), nén dB, làm mượt.
     // Gọi trên thread UI.
@@ -26,12 +36,17 @@ public:
     static constexpr double kFMax = 20000.0;
 
 private:
-    static constexpr int N = 4096; // ~93ms @44.1k -> đủ phân giải dải trầm cho thang log
+    static constexpr int N = 4096;       // ~85 ms @48k; tâm cửa sổ đặt đúng "bây giờ"
+    static constexpr int kCap = 1 << 17; // ~2,7 s lịch sử @48k (đủ cho bù lệch tới ±1 s)
     kiss_fft_cfg m_cfg = nullptr;
-    QVector<float> m_ring;   // N mẫu mono mới nhất
-    int m_writePos = 0;
-    bool m_filled = false;
-    int m_sampleRate = 44100;
+    QVector<float> m_ring; // kCap mẫu mono mới nhất
+    quint64 m_wAbs = 0;    // tổng số mẫu đã nhận
+    quint64 m_markAbs = 0; // mốc: mẫu số m_markAbs kêu lúc m_markUs
+    qint64 m_markUs = 0;
+    bool m_hasMark = false;
+    int m_sampleRate = 48000;
+    std::atomic<qint64> m_offsetUs{0};
     QMutex m_mutex;
     QVector<float> m_smooth; // trạng thái làm mượt theo thời gian
+    QVector<float> m_window; // cửa sổ Hann tính sẵn
 };

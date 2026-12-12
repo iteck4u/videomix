@@ -1,6 +1,7 @@
 #include "spectrum_analyzer.h"
 
 #include <QtGlobal>
+#include <chrono>
 #include <cmath>
 
 #include "kiss_fft.h"
@@ -8,8 +9,11 @@
 SpectrumAnalyzer::SpectrumAnalyzer()
 {
     m_cfg = kiss_fft_alloc(N, 0, nullptr, nullptr);
-    m_ring.resize(N);
+    m_ring.resize(kCap);
     m_ring.fill(0.0f);
+    m_window.resize(N);
+    for (int i = 0; i < N; ++i)
+        m_window[i] = 0.5f * (1.0f - std::cos(2.0f * float(M_PI) * i / (N - 1)));
 }
 
 SpectrumAnalyzer::~SpectrumAnalyzer()
@@ -17,54 +21,78 @@ SpectrumAnalyzer::~SpectrumAnalyzer()
     kiss_fft_free(m_cfg);
 }
 
+qint64 SpectrumAnalyzer::nowUs()
+{
+    using namespace std::chrono;
+    return duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
 void SpectrumAnalyzer::reset()
 {
     QMutexLocker lk(&m_mutex);
     m_ring.fill(0.0f);
-    m_writePos = 0;
-    m_filled = false;
+    m_wAbs = 0;
+    m_hasMark = false;
     m_smooth.clear();
 }
 
 void SpectrumAnalyzer::setSampleRate(int hz)
 {
-    if (hz > 0)
-        m_sampleRate = hz;
-}
-
-void SpectrumAnalyzer::pushInterleavedS16(const qint16 *samples, int frameCount, int channels)
-{
-    if (!samples || frameCount <= 0 || channels <= 0)
+    if (hz <= 0)
         return;
     QMutexLocker lk(&m_mutex);
-    for (int f = 0; f < frameCount; ++f) {
-        // trộn về mono
-        int acc = 0;
-        for (int c = 0; c < channels; ++c)
-            acc += samples[f * channels + c];
-        m_ring[m_writePos] = float(acc) / (channels * 32768.0f);
-        if (++m_writePos >= N) {
-            m_writePos = 0;
-            m_filled = true;
-        }
-    }
+    if (hz == m_sampleRate)
+        return;
+    m_sampleRate = hz;
+    m_ring.fill(0.0f);
+    m_wAbs = 0;
+    m_hasMark = false;
+}
+
+void SpectrumAnalyzer::pushMono(const float *samples, int frameCount, qint64 heardAtUs)
+{
+    if (!samples || frameCount <= 0)
+        return;
+    QMutexLocker lk(&m_mutex);
+    m_markAbs = m_wAbs;
+    m_markUs = heardAtUs;
+    m_hasMark = true;
+    for (int f = 0; f < frameCount; ++f)
+        m_ring[int((m_wAbs + quint64(f)) & quint64(kCap - 1))] = samples[f];
+    m_wAbs += quint64(frameCount);
 }
 
 QVector<float> SpectrumAnalyzer::bars(int nBars)
 {
-    QVector<float> in(N);
+    QVector<float> in(N, 0.0f);
+    double sr = 48000;
     {
         QMutexLocker lk(&m_mutex);
-        // đọc ring theo thứ tự thời gian (bắt đầu từ writePos)
-        for (int i = 0; i < N; ++i)
-            in[i] = m_ring[(m_writePos + i) % N];
+        sr = m_sampleRate > 0 ? m_sampleRate : 48000;
+        if (m_hasMark && m_wAbs > 0) {
+            // mẫu đang kêu ĐÚNG LÚC NÀY (đã trừ bù lệch người dùng chỉnh)
+            const qint64 dtUs = nowUs() - m_markUs - m_offsetUs.load();
+            const qint64 target = qint64(m_markAbs) + qint64(double(dtUs) * sr / 1e6);
+            const qint64 newest = qint64(m_wAbs);
+            const qint64 oldest = qMax<qint64>(0, newest - kCap);
+            // Card ngừng kéo mẫu (pause hệ thống / rút card) lâu hơn 1/4 giây -> coi như im.
+            if (target - newest <= qint64(sr / 4)) {
+                qint64 s = target - N / 2; // tâm cửa sổ = bây giờ
+                s = qMin(s, newest - N);
+                s = qMax(s, oldest);
+                for (int i = 0; i < N; ++i) {
+                    const qint64 a = s + i;
+                    if (a >= oldest && a < newest)
+                        in[i] = m_ring[int(quint64(a) & quint64(kCap - 1))];
+                }
+            }
+        }
     }
 
     // cửa sổ Hann
     QVector<kiss_fft_cpx> cin(N), cout(N);
     for (int i = 0; i < N; ++i) {
-        const float w = 0.5f * (1.0f - std::cos(2.0f * float(M_PI) * i / (N - 1)));
-        cin[i].r = in[i] * w;
+        cin[i].r = in[i] * m_window[i];
         cin[i].i = 0.0f;
     }
     kiss_fft(m_cfg, cin.data(), cout.data());
@@ -78,7 +106,6 @@ QVector<float> SpectrumAnalyzer::bars(int nBars)
 
     // Chia dải theo thang LOG TẦN SỐ thực (Hz), không theo chỉ số bin. Mỗi bar =
     // 1 khoảng [f0,f1) tăng theo cấp số nhân từ kFMin tới kFMax (hoặc Nyquist).
-    const double sr = m_sampleRate > 0 ? m_sampleRate : 44100;
     const double fMax = qMin(kFMax, sr * 0.5);
     const double fMin = qMin(kFMin, fMax * 0.5);
     const double ratio = fMax / fMin;
@@ -121,7 +148,8 @@ QVector<float> SpectrumAnalyzer::bars(int nBars)
     for (int b = 0; b < nBars; ++b) {
         const float target = out[b];
         float &s = m_smooth[b];
-        s = target > s ? target : (s * 0.82f + target * 0.18f);
+        // lên tức thì, xuống nhanh hơn bản cũ (0.82 -> 0.70 mỗi khung ~33 ms)
+        s = target > s ? target : (s * 0.70f + target * 0.30f);
         out[b] = s;
     }
     return out;
