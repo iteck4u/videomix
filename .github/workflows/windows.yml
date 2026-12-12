@@ -2,11 +2,23 @@ name: Build Windows
 
 on:
   workflow_dispatch:
+    inputs:
+      edition:
+        description: 'full = HTE ProPlayer đầy đủ, audio = HTE ProPlayer Audio (Microsoft Store)'
+        type: choice
+        options: [full, audio]
+        default: full
   push:
     branches: [master, main, mac-fixes] # audio-0.8: chỉ build khi bấm Run workflow (đỡ tốn lượt macOS)
 
 jobs:
+  # Bản chỉ âm thanh: chạy windows-audio.yml (Identity lấy từ biến kho MSIX_*)
+  audio:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'audio' }}
+    uses: ./.github/workflows/windows-audio.yml
+
   build:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.edition != 'audio' }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4

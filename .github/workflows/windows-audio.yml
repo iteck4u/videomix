@@ -28,6 +28,13 @@ on:
         description: 'Tên app đã giữ chỗ trên Partner Center'
         required: false
         default: 'HTE ProPlayer Audio'
+  # Gọi từ windows.yml (Run workflow > edition = audio) — xem docs/HANDOFF_AUDIO_ONLY.md
+  workflow_call:
+    inputs:
+      identity_name: { type: string, required: false, default: '' }
+      publisher: { type: string, required: false, default: '' }
+      publisher_display_name: { type: string, required: false, default: '' }
+      display_name: { type: string, required: false, default: '' }
 
 jobs:
   build:

@@ -23,10 +23,10 @@ Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_
 ## 2. Build
 
 ### Trên GitHub (khuyên dùng)
-Workflow `.github/workflows/windows-audio.yml` **không tự chạy khi push code**. Có 2 cách chạy:
-- **Đẩy một tag** tên `audio-build-...` lên nhánh muốn build, ví dụ:
-  `git tag audio-build-2 && git push origin audio-build-2` (lần build đầu dùng `audio-build-1`).
-- **Nút Run workflow** (Actions → *Build Windows - HTE ProPlayer Audio (Store)*): GitHub chỉ hiện nút này khi file workflow đã có trên nhánh mặc định `master`. Khi nào gộp nhánh `audio-only` vào `master` thì dùng được.
+Workflow `.github/workflows/windows-audio.yml` **không tự chạy khi push code**. Cách chạy:
+- **Actions → Build Windows → Run workflow**, chọn nhánh `audio-only`, ô **edition = audio**. (edition = full là bản HTE đầy đủ như cũ.)
+- Hoặc đẩy một tag tên `audio-build-...`, ví dụ `git tag audio-build-2 && git push origin audio-build-2`.
+- Khi file workflow đã gộp vào `master`, Actions sẽ có thêm mục riêng *Build Windows - HTE ProPlayer Audio (Store)* với 4 ô nhập Identity.
 
 Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_DISPLAY_NAME`) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó build bằng tag. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
 
@@ -52,7 +52,7 @@ pwsh scripts/make_msix.ps1 -AppDir dist/HTEAudio -OutDir dist -IdentityName "...
 
 Lấy ở **Partner Center > (ứng dụng) > Product management > Product identity**:
 
-| Partner Center ghi | Biến kho GitHub | Ô trong Run workflow | Tham số make_msix.ps1 |
+| Partner Center ghi | Biến kho GitHub | Ô nhập (mục riêng, khi đã gộp vào master) | Tham số make_msix.ps1 |
 |---|---|---|---|
 | Package/Identity/Name | `MSIX_IDENTITY_NAME` | `identity_name` | `-IdentityName` |
 | Package/Identity/Publisher (dạng `CN=XXXXXXXX-...`) | `MSIX_PUBLISHER` | `publisher` | `-Publisher` |
@@ -93,7 +93,7 @@ Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên
 
 1. **Tạo tài khoản nhà phát triển** (anh tự làm): https://storedeveloper.microsoft.com — tài khoản cá nhân. Theo Microsoft, từ tháng 9/2025 tài khoản cá nhân không mất phí đăng ký; kiểm tra lại trên trang lúc đăng ký. Cần xác minh danh tính.
 2. Partner Center > **Apps and games > New product > MSIX or PWA app** > nhập tên → **Reserve product name** (ví dụ "HTE ProPlayer Audio"; nếu bị trùng thì chọn tên khác và nhập tên đó vào ô `display_name`).
-3. **Product management > Product identity**: chép 3 giá trị (mục 3) vào biến kho GitHub, build lại (đẩy tag mới), tải `HTEAudio-msix`.
+3. **Product management > Product identity**: chép 3 giá trị (mục 3) vào biến kho GitHub, build lại (Run workflow, edition = audio), tải `HTEAudio-msix`.
 4. **Start your submission**:
    - **Pricing and availability**: giá 3 USD (2.99), Free trial 7 days (mục 4).
    - **Properties**: Category **Music**. Privacy policy: app không thu thập dữ liệu cá nhân, không gửi gì lên mạng (chỉ hỏi Store về giấy phép); nếu Partner Center vẫn bắt URL thì cần một trang chính sách quyền riêng tư (vd trên Facebook/website Hải Tú Event).
@@ -259,7 +259,7 @@ HTE ProPlayer Audio é um reprodutor de música feito para operadores de eventos
 
 1. Tạo tài khoản Partner Center (cá nhân) và xác minh.
 2. Giữ chỗ tên app, chép 3 giá trị Identity.
-3. Tạo 4 biến kho GitHub với các giá trị đó, build lại (đẩy tag `audio-build-...` mới) → tải file .msix.
+3. Tạo 4 biến kho GitHub với các giá trị đó, build lại (Actions → Build Windows → Run workflow, nhánh `audio-only`, edition = audio) → tải file .msix.
 4. Đặt giá 3 USD (2.99) + dùng thử 7 ngày, Category Music, Age rating, chính sách quyền riêng tư nếu bị hỏi.
 5. Chụp ảnh màn hình, dán nội dung trang Store (mục 7), nhờ người bản xứ xem lại bản dịch nếu được.
 6. Thử bản zip `HTEAudio-Windows-test` trên máy thật trước (lưu / mở / tự lưu / đổi ngôn ngữ / phát nhạc).
