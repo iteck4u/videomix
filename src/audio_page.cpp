@@ -31,7 +31,9 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSlider>
+#include <QSpinBox>
 #include <QSplitter>
 #include <QThreadPool>
 #include <QTime>
@@ -325,6 +327,16 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_deviceBox->setMinimumWidth(100);
     m_deviceBox->setMaximumWidth(300);
     deviceRow->addWidget(m_deviceBox, 1);
+    m_specOffset = new QSpinBox;
+    m_specOffset->setRange(-500, 1000);
+    m_specOffset->setSingleStep(10);
+    m_specOffset->setSuffix(QStringLiteral(" ms"));
+    m_specOffset->setValue(0);
+    m_specOffset->setToolTip(QStringLiteral(
+        "Lệch phổ tần so với tiếng. Phổ chạy TRƯỚC tiếng thì tăng số, chạy SAU thì giảm.\n"
+        "Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–250 ms."));
+    deviceRow->addWidget(new QLabel("Lệch phổ"));
+    deviceRow->addWidget(m_specOffset);
     deviceRow->addStretch(1);
     deviceRow->addWidget(new QLabel("Khi hết bài"));
     m_endNext = new QPushButton("Kế tiếp");
@@ -403,8 +415,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_spectrum->setAnalyzer(m_engine->analyzer());
     m_engine->setMasterVolume(m_vol->value());
 
-    for (const auto &d : m_engine->outputDevices())
-        m_deviceBox->addItem(d.second, d.first);
+    refreshDeviceBox();
+    connect(m_engine, &AudioEngine::devicesChanged, this, &AudioPage::refreshDeviceBox);
+    connect(m_engine, &AudioEngine::notice, this, [this](const QString &m) { emit status(m, true); });
+    connect(m_specOffset, qOverload<int>(&QSpinBox::valueChanged), this,
+            [this](int v) { m_engine->setSpectrumOffsetMs(v); });
 
     connect(m_engine, &AudioEngine::errorOccurred, this,
             [this](const QString &m) { emit status(m, true); });
@@ -468,8 +483,14 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         m_muteBtn->setAccessibleName(m_muteBtn->toolTip());
         m_engine->setMasterVolume(v);
     });
-    connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
-        m_engine->setOutputDevice(m_deviceBox->currentData().toByteArray());
+    connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
+        if (i < 0)
+            return;
+        const QByteArray id = m_deviceBox->itemData(i).toByteArray();
+        // tên sạch (bỏ hậu tố "(không thấy)") để còn nhận lại card khi cắm vào
+        const QString name = m_deviceBox->itemData(i, Qt::UserRole + 1).toString();
+        m_engine->setOutputDevice(id, name);
+        refreshDeviceBox();
     });
 
     connect(m_playlists, &PlaylistPanel::activated, this, [this](const QString &id) {
@@ -859,10 +880,13 @@ void AudioPage::loadAppSettings()
     if (m_defFadeOut && s.contains("defFadeOut"))
         m_defFadeOut->setValue(s.value("defFadeOut").toInt());
     if (m_deviceBox && s.contains("device")) {
-        const int i = m_deviceBox->findData(s.value("device").toByteArray());
-        if (i >= 0)
-            m_deviceBox->setCurrentIndex(i);
+        // Bản <=0.7 lưu id card của VLC. Trên Windows id này thường trùng id của Qt;
+        // không trùng (Mac) thì thử theo tên, không thấy nữa thì về card mặc định.
+        m_engine->setOutputDevice(s.value("device").toByteArray(), s.value("deviceName").toString());
+        refreshDeviceBox();
     }
+    if (m_specOffset && s.contains("specOffsetMs"))
+        m_specOffset->setValue(s.value("specOffsetMs").toInt());
     s.endGroup();
 }
 
@@ -877,9 +901,40 @@ void AudioPage::saveAppSettings()
         s.setValue("defFadeIn", m_defFadeIn->value());
     if (m_defFadeOut)
         s.setValue("defFadeOut", m_defFadeOut->value());
-    if (m_deviceBox)
-        s.setValue("device", m_deviceBox->currentData().toByteArray());
+    if (m_engine) {
+        s.setValue("device", m_engine->wantedDevice());
+        s.setValue("deviceName", m_engine->wantedDeviceName());
+    }
+    if (m_specOffset)
+        s.setValue("specOffsetMs", m_specOffset->value());
     s.endGroup();
+}
+
+void AudioPage::refreshDeviceBox()
+{
+    if (!m_deviceBox || !m_engine)
+        return;
+    const QSignalBlocker block(m_deviceBox);
+    m_deviceBox->clear();
+    for (const auto &d : m_engine->outputDevices()) {
+        m_deviceBox->addItem(d.second, d.first);
+        m_deviceBox->setItemData(m_deviceBox->count() - 1, d.first.isEmpty() ? QString() : d.second,
+                                 Qt::UserRole + 1);
+    }
+    const QByteArray want = m_engine->wantedDevice();
+    int i = m_deviceBox->findData(want);
+    if (i < 0 && !want.isEmpty()) {
+        // card đã chọn đang rút ra: vẫn hiện để người dùng biết, app tạm phát qua mặc định
+        const QString n = m_engine->wantedDeviceName().isEmpty() ? QString::fromUtf8(want)
+                                                                 : m_engine->wantedDeviceName();
+        m_deviceBox->addItem(QStringLiteral("%1 (không thấy)").arg(n), want);
+        m_deviceBox->setItemData(m_deviceBox->count() - 1, m_engine->wantedDeviceName(), Qt::UserRole + 1);
+        i = m_deviceBox->count() - 1;
+    }
+    m_deviceBox->setCurrentIndex(qMax(0, i));
+    m_deviceBox->setToolTip(m_engine->activeDeviceName().isEmpty()
+                                ? QStringLiteral("Chưa mở được card âm thanh nào")
+                                : QStringLiteral("Đang phát qua: %1").arg(m_engine->activeDeviceName()));
 }
 
 void AudioPage::setGlobalEnd(const QString &v)

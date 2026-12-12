@@ -14,6 +14,7 @@ class SpectrumWidget;
 class TrackGridWidget;
 class WaveformWidget;
 class QComboBox;
+class QSpinBox;
 class QKeyEvent;
 class QLabel;
 class QPushButton;
@@ -61,6 +62,7 @@ private:
     bool handleAssignKey(QKeyEvent *e);
     // MỘT hàm seek dùng chung cho waveform + thanh tiến trình (không bao giờ lệch).
     void seekAudio(qint64 ms);
+    void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
 
     AppState *m_state = nullptr;
     AudioEngine *m_engine = nullptr;
@@ -69,6 +71,7 @@ private:
     WaveformWidget *m_wave = nullptr;
     SpectrumWidget *m_spectrum = nullptr;
     QComboBox *m_deviceBox = nullptr;
+    QSpinBox *m_specOffset = nullptr; // bù lệch phổ (ms) cho card có độ trễ lớn (Bluetooth)
     QPushButton *m_prevBtn = nullptr;
     QPushButton *m_playBtn = nullptr;
     QPushButton *m_stopBtn = nullptr;
