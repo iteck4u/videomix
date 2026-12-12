@@ -294,7 +294,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *gridTitle = new QLabel("DANH SÁCH NHẠC");
     gridTitle->setObjectName("sectionLabel");
     // MỘT thanh kéo dùng chung cho 2 việc: nút bên trái đổi qua lại giữa
-    // "Cỡ ô" (bề rộng ô, px) và "Cỡ chữ" (chữ trong ô, %). Tên nút + đơn vị đổi theo
+    // "Cỡ thẻ" (bề rộng thẻ bài, px) và "Cỡ chữ" (chữ trong ô, %). Tên nút + đơn vị đổi theo
     // nên luôn thấy đang chỉnh cái gì. Cỡ chữ chỉ đổi chữ trong danh sách nhạc;
     // Tệp > Cỡ giao diện mới là phóng/thu cả app.
     m_sizeModeBtn = new QPushButton;
@@ -1018,13 +1018,13 @@ void AudioPage::setSizeMode(bool font)
         m_tileSizeSlider->setSingleStep(5);
         m_tileSizeSlider->setPageStep(10);
         m_tileSizeSlider->setValue(m_tileFontPct);
-        m_tileSizeSlider->setToolTip("Kéo để chỉnh cỡ chữ trong ô bài hát (80–160%)");
+        m_tileSizeSlider->setToolTip("Kéo để chỉnh cỡ chữ trong thẻ bài hát (80–160%)");
     } else {
         m_tileSizeSlider->setRange(110, 220);
         m_tileSizeSlider->setSingleStep(1);
         m_tileSizeSlider->setPageStep(10);
         m_tileSizeSlider->setValue(m_tileWidthVal);
-        m_tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to ô bài hát");
+        m_tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to thẻ bài hát");
     }
     updateSizeLabels();
 }
@@ -1032,10 +1032,10 @@ void AudioPage::setSizeMode(bool font)
 void AudioPage::updateSizeLabels()
 {
     if (m_sizeModeBtn) {
-        m_sizeModeBtn->setText(m_sizeModeFont ? QStringLiteral("Aa  Cỡ chữ  ⇄") : QStringLiteral("Cỡ ô  ⇄"));
+        m_sizeModeBtn->setText(m_sizeModeFont ? QStringLiteral("Aa  Cỡ chữ  ⇄") : QStringLiteral("Cỡ thẻ  ⇄"));
         m_sizeModeBtn->setToolTip(m_sizeModeFont
-                                      ? QStringLiteral("Đang chỉnh CỠ CHỮ trong ô. Bấm để chuyển sang chỉnh cỡ ô.")
-                                      : QStringLiteral("Đang chỉnh CỠ Ô. Bấm để chuyển sang chỉnh cỡ chữ."));
+                                      ? QStringLiteral("Đang chỉnh CỠ CHỮ trong thẻ. Bấm để chuyển sang chỉnh cỡ thẻ.")
+                                      : QStringLiteral("Đang chỉnh CỠ THẺ. Bấm để chuyển sang chỉnh cỡ chữ."));
         m_sizeModeBtn->setAccessibleName(m_sizeModeBtn->toolTip());
     }
     if (m_sizeValueLbl)

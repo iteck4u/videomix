@@ -81,12 +81,12 @@ QString helpHtmlAudio()
         "<h3>Thêm nhạc &amp; playlist</h3><ul>"
         "<li>Bấm <b>＋ Thêm nhạc</b> (góc phải lưới), hoặc <b>kéo–thả</b> file nhạc vào.</li>"
         "<li>Cạnh tiêu đề lưới có <b>một thanh kéo dùng chung</b>. Nút bên trái thanh cho biết đang chỉnh gì: "
-        "<b>Cỡ ô ⇄</b> = độ rộng ô (px), <b>Aa Cỡ chữ ⇄</b> = cỡ chữ trong ô (80–160%). "
+        "<b>Cỡ thẻ ⇄</b> = độ rộng thẻ bài (px), <b>Aa Cỡ chữ ⇄</b> = cỡ chữ trong thẻ (80–160%). "
         "Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.</li>"
         "<li>Cột trái là <b>playlist</b>: nút <b>＋ Playlist mới</b>; chuột phải để đổi tên / xóa.</li></ul>"
 
         "<h3>Phát</h3><ul>"
-        "<li><b>Nháy đúp</b> một ô nhạc = phát ngay. <b>Bấm 1 lần</b> = chọn sẵn (viền xanh).</li>"
+        "<li><b>Nháy đúp</b> một thẻ bài = phát ngay. <b>Bấm 1 lần</b> = chọn sẵn (viền xanh).</li>"
         "<li>Phím tắt: <b>chỉ <kbd>Space</kbd></b> = phát / tạm dừng. (Đã bỏ các phím khác để tránh lỗi map phím.)</li>"
         "<li>Các nút điều khiển phát ở cột trái; <b>Khi hết bài</b>: Kế tiếp / Lặp / Dừng (thanh dưới).</li>"
         "<li><b>Card âm thanh</b>: chọn thiết bị ra ở thanh dưới.</li>"
@@ -104,8 +104,8 @@ QString helpHtmlAudio()
         "Máy 1920x1080 để Windows phóng to 150% thì chọn <b>67%</b>; Windows 125% thì chọn <b>80%</b>.</li></ul>"
 
         "<h3>Cắt nhạc / âm lượng / fade</h3><ul>"
-        "<li><b>Chuột phải</b> ô nhạc → <b>⚙ Âm lượng / cắt đoạn / fade</b>.</li>"
+        "<li><b>Chuột phải</b> thẻ bài → <b>⚙ Âm lượng / cắt đoạn / fade</b>.</li>"
         "<li>Trong hộp thoại: kéo <span style='color:#46d6ff'><b>tay nắm xanh = điểm VÀO</b></span>, "
         "<span style='color:#ff8a3d'><b>tay nắm cam = điểm RA</b></span> ngay trên sóng; bấm chỗ khác để nghe thử.</li>"
-        "<li>Ô nhạc đã chỉnh sẽ hiện badge: <b>✂</b> đã cắt · <b>◗</b> có fade · <b>NN%</b> âm lượng riêng.</li></ul>");
+        "<li>Thẻ bài đã chỉnh sẽ hiện badge: <b>✂</b> đã cắt · <b>◗</b> có fade · <b>NN%</b> âm lượng riêng.</li></ul>");
 }

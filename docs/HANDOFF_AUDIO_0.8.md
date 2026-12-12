@@ -33,7 +33,7 @@ Số phiên bản lên **0.8.1** (`HTE_VERSION` trong `CMakeLists.txt`, `install
 
 - Tệp > Cỡ giao diện (60–125%): nhân thêm lên mức Scale của Windows, lưu ở QSettings `ui/scalePercent`, áp khi mở lại app (`QT_SCALE_FACTOR` trong `main.cpp`). Laptop 1920x1080 để Windows 150% (app chỉ còn 1280x720): chọn 67% ≈ 100%. Lần đầu mở trên màn phóng to ≥125% mà cao ≤800 px, thanh trạng thái gợi ý 1 lần (`ui/scaleHintShown`).
 - Thanh âm lượng 0–150% (âm lượng tổng trang Nhạc, âm lượng riêng của bài): vạch đỏ ở 100%, kéo chuột trong ±4% quanh 100% thì dính vào 100%, bấm đúp về 100% (`src/volume_slider.*`). Thanh âm lượng trang Video chỉ tới 100% nên không đổi.
-- DANH SÁCH NHẠC: một thanh kéo dùng chung, nút bên trái đổi qua lại "Cỡ ô ⇄" (110–220 px) và "Aa Cỡ chữ ⇄" (80–160%, chữ tên/loại file/thời lượng trong ô; chữ to thì ô cao thêm). Hướng dẫn (nút ?) đã ghi các mục mới. Cỡ ô và cỡ chữ được nhớ (`audio/tileWidth`, `audio/tileFontPct`). Khác với Tệp > Cỡ giao diện là phóng/thu cả app.
+- DANH SÁCH NHẠC: một thanh kéo dùng chung, nút bên trái đổi qua lại "Cỡ thẻ ⇄" (110–220 px) và "Aa Cỡ chữ ⇄" (80–160%, chữ tên/loại file/thời lượng trong ô; chữ to thì ô cao thêm). Hướng dẫn (nút ?) đã ghi các mục mới. Cỡ thẻ và cỡ chữ được nhớ (`audio/tileWidth`, `audio/tileFontPct`). Khác với Tệp > Cỡ giao diện là phóng/thu cả app.
 
 Muốn máy khác thấy bản cập nhật thì cần đưa số 0.8.1 và gói cài lên server kiểm tra cập nhật (`src/update_checker.cpp`), việc này anh tự làm.
 
