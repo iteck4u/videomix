@@ -85,6 +85,8 @@ public:
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;
+    // Phím tắt màn chiếu toàn hệ thống (Windows WM_HOTKEY), xem handleOutputHotkey().
+    bool nativeEvent(const QByteArray &eventType, void *message, qintptr *result) override;
     void dragEnterEvent(class QDragEnterEvent *e) override;
     void dropEvent(class QDropEvent *e) override;
     void closeEvent(class QCloseEvent *e) override;
@@ -191,6 +193,10 @@ private:
     int m_lastGoIndex = -1;    // debounce GO: cue vừa GO
     qint64 m_lastGoMs = 0;     // ... lúc nào (ms)
     bool m_outputOpen = false;
+    // Ctrl+Shift+0 tắt màn chiếu, Ctrl+Shift+N (1..9) bật/chuyển màn chiếu sang "Màn N"
+    // (đúng số trong ô chọn màn). Bit d = Ctrl+Shift+d đã đăng ký toàn hệ thống.
+    int m_outputHotkeyMask = 0;
+    void handleOutputHotkey(int digit);
     bool m_blackout = false;
     bool m_ytBrowsing = false; // đang mở trang "Duyệt YouTube" -> monitor hiện webview
     bool m_userScrubbing = false;

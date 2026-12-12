@@ -61,4 +61,10 @@ void configureOutputWindow(QWidget *w)
         [win setFrame:scr.frame display:YES];
 }
 
+// macOS: chưa đăng ký phím toàn hệ thống (cần quyền Trợ năng). App tự bắt
+// Ctrl+Shift+0..9 trong cửa sổ của mình (ControlWindow::eventFilter).
+int registerOutputHotkeys(QWidget *) { return 0; }
+void unregisterOutputHotkeys(QWidget *) {}
+int outputHotkeyFromNativeEvent(const QByteArray &, void *) { return -1; }
+
 } // namespace platform

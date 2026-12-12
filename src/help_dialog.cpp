@@ -62,6 +62,9 @@ QString helpHtmlVideo()
         "<h3>Màn chiếu</h3><ul>"
         "<li><b>● SHOW / ○ BLACKOUT</b> (góc trên trái): hiện/che toàn bộ nội dung ra màn chiếu.</li>"
         "<li><b>Màn 2</b>: chọn màn hình ở ô bên phải rồi bấm <b>MÀN 2 : TẮT/BẬT</b> để mở/đóng cửa sổ chiếu toàn màn hình.</li>"
+        "<li>Phím tắt dùng được cả khi cửa sổ chiếu che mất app: <kbd>Ctrl+Shift+0</kbd> tắt màn chiếu, "
+        "<kbd>Ctrl+Shift+1</kbd> / <kbd>Ctrl+Shift+2</kbd>… bật hoặc chuyển màn chiếu sang Màn 1 / Màn 2… "
+        "(đúng số trong ô chọn màn). <kbd>Shift+Esc</kbd> cũng tắt màn chiếu.</li>"
         "<li><b>Chế độ</b>: <i>Vừa khung hình</i> (không cắt) hoặc <i>Lấp đầy &amp; crop</i>.</li></ul>"
 
         "<h3>YouTube</h3><ul>"

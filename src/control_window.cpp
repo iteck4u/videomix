@@ -42,6 +42,7 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include "vi_input.h"
+#include "platform.h"
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QLabel>
@@ -986,6 +987,14 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     setAcceptDrops(true);
 
     qApp->installEventFilter(this);
+    // Phím tắt màn chiếu toàn hệ thống: đăng ký SAU khi cửa sổ đã hiện (có HWND thật).
+    QTimer::singleShot(0, this, [this]() {
+        m_outputHotkeyMask = platform::registerOutputHotkeys(this);
+        if (m_outputHotkeyMask != 0x3FF)
+            logConsole(QStringLiteral("Phím tắt màn chiếu: Ctrl+Shift+0..9 chỉ chạy khi app đang được chọn "
+                                      "(một số tổ hợp đã bị app khác giữ)."),
+                       theme::hex(theme::C::textDim));
+    });
     m_preview->setVolume(m_volume->value());
     setVideoGlobalEnd("next"); // khởi tạo trạng thái checked của 3 nút "Khi hết video"
     m_setSource(0);
@@ -1028,6 +1037,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
 
 ControlWindow::~ControlWindow()
 {
+    platform::unregisterOutputHotkeys(this);
     // BUG: `m_output` cố ý dựng với parent=nullptr (fix cũ cho lỗi minimize
     // control window làm ẩn theo màn 2 — Win32 owned-window: widget con có cờ
     // Qt::Window vẫn bị gán GWL_HWNDPARENT, Windows tự ẩn owned window khi chủ
@@ -3719,10 +3729,90 @@ void ControlWindow::demoOutput(int screenIndex)
 
 // ---------------------------------------------------------------- keys -------
 
+bool ControlWindow::nativeEvent(const QByteArray &eventType, void *message, qintptr *result)
+{
+    const int d = platform::outputHotkeyFromNativeEvent(eventType, message);
+    if (d >= 0) {
+        handleOutputHotkey(d);
+        if (result)
+            *result = 0;
+        return true;
+    }
+    return QMainWindow::nativeEvent(eventType, message, result);
+}
+
+// Ctrl+Shift+0: tắt màn chiếu. Ctrl+Shift+N: bật màn chiếu ở "Màn N" (số trong ô
+// chọn màn), hoặc chuyển sang đó nếu đang chiếu ở màn khác. Lối thoát khi lỡ bật
+// màn chiếu toàn màn hình đè lên chính màn điều khiển.
+void ControlWindow::handleOutputHotkey(int digit)
+{
+    if (!m_output || !m_screenBox)
+        return;
+    if (digit == 0) {
+        if (m_outputOpen)
+            toggleOutput();
+        return;
+    }
+    const auto screens = QGuiApplication::screens();
+    if (digit > screens.size()) {
+        setStatus(QString("Không có Màn %1 (máy đang có %2 màn hình).").arg(digit).arg(screens.size()), true);
+        return;
+    }
+    const QString name = screens[digit - 1]->name();
+    int idx = m_screenBox->findData(name);
+    if (idx < 0) {
+        refreshScreens();
+        idx = m_screenBox->findData(name);
+    }
+    if (idx < 0)
+        return;
+    if (m_outputOpen) {
+        if (m_screenBox->currentIndex() == idx)
+            return; // đang chiếu đúng màn này rồi
+        toggleOutput(); // đóng (closed() -> m_outputOpen = false ngay)
+    }
+    m_screenBox->setCurrentIndex(idx);
+    if (!m_outputOpen)
+        toggleOutput();
+}
+
+// Chữ số d (0..9) của phím Ctrl+Shift+d, -1 nếu không phải. Shift+số cho ra
+// ký hiệu (!@#…) tuỳ bàn phím -> Windows xét mã phím ảo, nơi khác xét cả ký hiệu bàn phím Mỹ.
+static int ctrlShiftDigit(const QKeyEvent *ke)
+{
+    const Qt::KeyboardModifiers m = ke->modifiers() & ~Qt::KeypadModifier;
+    if (m != (Qt::ControlModifier | Qt::ShiftModifier))
+        return -1;
+#ifdef Q_OS_WIN
+    const quint32 vk = ke->nativeVirtualKey();
+    if (vk >= '0' && vk <= '9')
+        return int(vk - '0');
+#endif
+    const int k = ke->key();
+    if (k >= Qt::Key_0 && k <= Qt::Key_9)
+        return k - Qt::Key_0;
+    static const int sym[10] = {Qt::Key_ParenRight, Qt::Key_Exclam, Qt::Key_At, Qt::Key_NumberSign,
+                                Qt::Key_Dollar, Qt::Key_Percent, Qt::Key_AsciiCircum, Qt::Key_Ampersand,
+                                Qt::Key_Asterisk, Qt::Key_ParenLeft};
+    for (int d = 0; d < 10; ++d)
+        if (k == sym[d])
+            return d;
+    return -1;
+}
+
 bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
 {
     if (ev->type() == QEvent::KeyPress) {
         auto *ke = static_cast<QKeyEvent *>(ev);
+
+        // Ctrl+Shift+0..9 (màn chiếu) khi Windows không đăng ký được phím toàn hệ thống.
+        if (!ke->isAutoRepeat()) {
+            const int d = ctrlShiftDigit(ke);
+            if (d >= 0 && !(m_outputHotkeyMask & (1 << d))) {
+                handleOutputHotkey(d);
+                return true;
+            }
+        }
 
         // Có Ctrl -> để phím tắt menu (Ctrl+S/O/N) tự chạy, không nuốt.
         if (ke->modifiers() & Qt::ControlModifier)

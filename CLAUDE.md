@@ -19,6 +19,14 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
 - Bản Audio .exe **không** có mã Store, không dùng thử; vẫn tự kiểm tra cập nhật.
 - Ba bản có tên cài đặt/thư mục dữ liệu riêng, cài cùng máy không đè nhau. Cả ba mở được `.phatnhac` (bên trong file vẫn `"app": "hai-tu-event"` để tương thích, đừng đổi).
 
+## Bản Pro: phím tắt màn chiếu (12/12/2026)
+
+- Lỡ bật màn chiếu toàn màn hình đè lên chính màn điều khiển thì không bấm lại được app (cửa sổ chiếu luôn nằm trên, không nhận focus). Lối thoát:
+  - `Ctrl+Shift+0` tắt màn chiếu; `Ctrl+Shift+1..9` bật hoặc chuyển màn chiếu sang "Màn N" (đúng số trong ô chọn màn); `Shift+Esc` vẫn tắt như cũ.
+  - Windows: đăng ký phím **toàn hệ thống** (`RegisterHotKey`, `platform::registerOutputHotkeys`, nhận ở `ControlWindow::nativeEvent`), chạy cả khi app khác đang được chọn. Tổ hợp nào bị app khác giữ thì app tự bắt trong cửa sổ của mình (`ControlWindow::eventFilter`) và ghi 1 dòng vào log.
+  - macOS: chỉ bắt trong app (⌘⇧0..9; ⌘⇧3/4/5 là phím chụp màn hình của macOS).
+- Chưa build/thử trên Windows. Khi thử: bật màn chiếu ra Màn 1, bấm Ctrl+Shift+0 phải tắt; Ctrl+Shift+2 phải chuyển sang màn 2.
+
 ## Build — CHỈ khi anh Tuấn bảo
 
 - **Không tự build trên GitHub**, không thêm trigger `push` cho workflow: lượt CI để dành cho macOS. Mọi commit kèm `[skip ci]`.
