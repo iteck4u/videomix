@@ -4,6 +4,13 @@
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QProcess>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <QRegularExpression>
 
 #include <cstdlib>
@@ -91,7 +98,14 @@ void WaveformAnalyzer::analyze(const QString &filePath, int buckets, int token)
 
     QProcess proc;
     proc.setProcessChannelMode(QProcess::SeparateChannels);
-    proc.start(ffmpeg, {"-hide_banner", "-v", "error", "-nostdin", "-i", filePath, "-vn",
+#ifdef Q_OS_WIN
+    // Giải mã cả bài để vẽ dạng sóng chạy NHƯỜNG: ưu tiên thấp, 1 luồng -> không giành
+    // CPU với phần đang phát (máy yếu, bài dài).
+    proc.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *args) {
+        args->flags |= BELOW_NORMAL_PRIORITY_CLASS;
+    });
+#endif
+    proc.start(ffmpeg, {"-hide_banner", "-v", "error", "-nostdin", "-threads", "1", "-i", filePath, "-vn",
                         "-ac", "1", "-ar", QString::number(kRate), "-f", "s16le", "-"});
     if (!proc.waitForStarted(5000)) {
         emit failed(token, QCoreApplication::translate("WaveformAnalyzer", "Không chạy được ffmpeg.exe để phân tích waveform."));

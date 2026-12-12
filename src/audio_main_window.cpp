@@ -3,6 +3,8 @@
 // nháp, Cỡ giao diện, Ngôn ngữ, giấy phép Microsoft Store (dùng thử 7 ngày).
 #include "audio_main_window.h"
 
+#include "audio_engine.h"
+
 #include "about_dialog.h"
 #include "app_language.h"
 #include "app_state.h"
@@ -266,6 +268,15 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
         QAction *actUpdate = fileMenu->addAction(tr("Kiểm tra cập nhật…"));
         connect(actUpdate, &QAction::triggered, this, [this]() { m_updater->check(false); });
     }
+    QAction *actAudioLog = fileMenu->addAction(tr("Mở nhật ký âm thanh"));
+    connect(actAudioLog, &QAction::triggered, this, [this]() {
+        const QString path = AudioEngine::logPath();
+        if (!QFileInfo::exists(path)) {
+            setStatus(tr("Chưa có lần hụt tiếng nào được ghi."), false);
+            return;
+        }
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    });
     fileMenu->addSeparator();
     QAction *actQuit = fileMenu->addAction(tr("Thoát"));
     actQuit->setShortcut(QKeySequence::Quit);

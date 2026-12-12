@@ -5,6 +5,8 @@
 
 #include <QStringList>
 #include <QVector>
+#include <QFont>
+#include <QPixmap>
 #include <QWidget>
 
 class SpectrumAnalyzer;
@@ -58,4 +60,14 @@ private:
     float m_needle[2] = {0, 0};
     float m_needleVel[2] = {0, 0};
     void drawVuDial(QPainter &p, const QRectF &r, float pos, const QString &chan);
+    void drawVuFace(QPainter &p, const QRectF &r, const QString &chan);
+    struct VuFaceCache
+    {
+        QPixmap pm;
+        QSizeF size;
+        qreal dpr = 0;
+        QString chan;
+        QFont font;
+    };
+    VuFaceCache m_vuFace[2];
 };

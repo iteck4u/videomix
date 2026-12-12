@@ -295,6 +295,11 @@ else()
     endif()
 endif()
 
+# MMCSS (AvSetMmThreadCharacteristics) cho luồng ra loa
+if(WIN32)
+    target_link_libraries(hai_tu_event PRIVATE avrt)
+endif()
+
 # App chỉ dùng QWebEngineView (widget), không có QML import riêng -> bỏ qua
 # qmlimportscanner (nó không mở được đường dẫn có dấu tiếng Việt / dấu cách).
 set_target_properties(hai_tu_event PROPERTIES QT_QML_MODULE_NO_IMPORT_SCAN ON)

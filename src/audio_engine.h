@@ -59,6 +59,8 @@ public:
     qint64 dbgFadeInMs() const { return m_track.fadeInMs; }   // TẠM: soi fade hiệu dụng engine nhận
     qint64 dbgFadeOutMs() const { return m_track.fadeOutMs; }
     SpectrumAnalyzer *analyzer() { return &m_spec; }
+    // File nhật ký âm thanh: mỗi lần hụt tiếng / phải nhảy canh giờ, độ trôi đồng hồ card.
+    static QString logPath();
 
 signals:
     void positionChanged(qint64 timeMs, qint64 lengthMs);
@@ -113,6 +115,10 @@ private:
     qint64 m_reopenMs = 0;
 
     QTimer *m_fadeTimer = nullptr;
+    QTimer *m_logTimer = nullptr;
+    void flushLog();
+    void writeLog(const QString &line);
+    qint64 m_lastDriftLogMs = 0;
     Track m_track;
     int m_master = 100;
 };

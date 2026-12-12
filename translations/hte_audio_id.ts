@@ -394,6 +394,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Periksa pembaruan…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Buka log audio</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Belum ada suara putus yang tercatat.</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -724,7 +732,8 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Tahan puncak</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tahan puncak</translation>
     </message>
 </context>
 <context>
@@ -751,7 +760,8 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Spektrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Klik &lt;b&gt;SPEKTRUM&lt;/b&gt; untuk memilih gaya. &lt;b&gt;Meter VU&lt;/b&gt; adalah jarum analog seperti meter sungguhan.&lt;/li&gt;&lt;li&gt;Centang &lt;b&gt;Tahan puncak&lt;/b&gt; agar setiap batang punya garis puncak yang tertahan sebentar lalu turun perlahan, sehingga terlihat setinggi apa puncaknya (hanya gaya batang).&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Spektrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Klik &lt;b&gt;SPEKTRUM&lt;/b&gt; untuk memilih gaya. &lt;b&gt;Meter VU&lt;/b&gt; adalah jarum analog seperti meter sungguhan.&lt;/li&gt;&lt;li&gt;Centang &lt;b&gt;Tahan puncak&lt;/b&gt; agar setiap batang punya garis puncak yang tertahan sebentar lalu turun perlahan, sehingga terlihat setinggi apa puncaknya (hanya gaya batang).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

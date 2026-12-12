@@ -397,6 +397,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Check for updates…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Open audio log</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>No audio dropouts have been logged yet.</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -727,7 +735,8 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Peak hold</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Peak hold</translation>
     </message>
 </context>
 <context>
@@ -754,7 +763,8 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Spectrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;SPECTRUM&lt;/b&gt; to choose a style. &lt;b&gt;VU meter&lt;/b&gt; is an analog needle like a real meter.&lt;/li&gt;&lt;li&gt;Tick &lt;b&gt;Peak hold&lt;/b&gt; to give each bar a peak mark that holds for a moment, then falls slowly, so you can see how high the peaks reach (bar styles only).&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Spectrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;SPECTRUM&lt;/b&gt; to choose a style. &lt;b&gt;VU meter&lt;/b&gt; is an analog needle like a real meter.&lt;/li&gt;&lt;li&gt;Tick &lt;b&gt;Peak hold&lt;/b&gt; to give each bar a peak mark that holds for a moment, then falls slowly, so you can see how high the peaks reach (bar styles only).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

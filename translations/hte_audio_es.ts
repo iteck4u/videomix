@@ -397,6 +397,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Buscar actualizaciones…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Abrir registro de audio</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Todavía no se ha registrado ningún corte de sonido.</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -727,7 +735,8 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Retener picos</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Retener picos</translation>
     </message>
 </context>
 <context>
@@ -754,7 +763,8 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Espectro&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Haz clic en &lt;b&gt;ESPECTRO&lt;/b&gt; para elegir el estilo. &lt;b&gt;Vúmetro&lt;/b&gt; es una aguja analógica como la de un medidor real.&lt;/li&gt;&lt;li&gt;Marca &lt;b&gt;Retener picos&lt;/b&gt; para que cada barra tenga una marca de pico que se mantiene un momento y luego baja despacio, y así ver hasta dónde llegan los picos (solo estilos de barras).&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Espectro&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Haz clic en &lt;b&gt;ESPECTRO&lt;/b&gt; para elegir el estilo. &lt;b&gt;Vúmetro&lt;/b&gt; es una aguja analógica como la de un medidor real.&lt;/li&gt;&lt;li&gt;Marca &lt;b&gt;Retener picos&lt;/b&gt; para que cada barra tenga una marca de pico que se mantiene un momento y luego baja despacio, y así ver hasta dónde llegan los picos (solo estilos de barras).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

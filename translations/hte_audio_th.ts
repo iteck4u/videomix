@@ -394,6 +394,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>ตรวจหาการอัปเดต…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>เปิดบันทึกเสียง</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ยังไม่มีการบันทึกเสียงสะดุด</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -724,7 +732,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ค้างค่าสูงสุด</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ค้างค่าสูงสุด</translation>
     </message>
 </context>
 <context>
@@ -751,7 +760,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;สเปกตรัม&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;คลิก &lt;b&gt;สเปกตรัม&lt;/b&gt; เพื่อเลือกรูปแบบ &lt;b&gt;มาตร VU&lt;/b&gt; เป็นเข็มแบบอนาล็อกเหมือนมาตรจริง&lt;/li&gt;&lt;li&gt;ติ๊ก &lt;b&gt;ค้างค่าสูงสุด&lt;/b&gt; เพื่อให้แต่ละแท่งมีขีดค่าสูงสุดค้างไว้ครู่หนึ่งแล้วค่อย ๆ ตกลง จะได้เห็นว่ายอดขึ้นไปถึงไหน (เฉพาะรูปแบบแท่ง)&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;สเปกตรัม&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;คลิก &lt;b&gt;สเปกตรัม&lt;/b&gt; เพื่อเลือกรูปแบบ &lt;b&gt;มาตร VU&lt;/b&gt; เป็นเข็มแบบอนาล็อกเหมือนมาตรจริง&lt;/li&gt;&lt;li&gt;ติ๊ก &lt;b&gt;ค้างค่าสูงสุด&lt;/b&gt; เพื่อให้แต่ละแท่งมีขีดค่าสูงสุดค้างไว้ครู่หนึ่งแล้วค่อย ๆ ตกลง จะได้เห็นว่ายอดขึ้นไปถึงไหน (เฉพาะรูปแบบแท่ง)&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

@@ -236,6 +236,48 @@ void testBridge(Report &r)
         r.check(fading && l[0] <= 1000.5f && firstNonZero(rest) < 0, "A8 tua -> vuot 5 ms roi bo mau cu",
                 QStringLiteral("mau dau %1").arg(double(l[0])));
     }
+    // A9 đồng hồ card nhanh / chậm 0,1 % so với đồng hồ máy, bài 20 phút: bộ bù trôi
+    // phải kéo lệch về 0 êm, KHÔNG được chèn im / bỏ mẫu (trước đây: nhảy mỗi ~4 phút).
+    for (const double drift : {0.001, -0.001}) {
+        b.configure(kRate);
+        b.takeEvents();
+        const int kChunk = 480;
+        const qint64 total = qint64(kRate) * 60 * 20;
+        std::vector<qint16> buf(size_t(kChunk) * 2);
+        qint64 pushed = 0, pulled = 0;
+        double phase = 0.0, maxStep = 0.0, prev = 0.0;
+        bool first = true;
+        std::vector<float> st(size_t(kChunk) * 2);
+        while (pulled < total) {
+            const qint64 tgt = T0 + qint64(double(pulled) * 1e6 / (kRate * (1.0 + drift)));
+            while (T0 + pushed * 1000000 / kRate < tgt + 1000000) { // VLC đưa trước ~1 s theo giờ máy
+                for (int i = 0; i < kChunk; ++i) {
+                    const qint16 v = qint16(std::lround(8000.0 * std::sin(phase)));
+                    phase += 2.0 * 3.14159265358979323846 * 1000.0 / kRate;
+                    buf[size_t(i) * 2] = buf[size_t(i) * 2 + 1] = v;
+                }
+                b.push(buf.data(), kChunk, T0 + pushed * 1000000 / kRate);
+                pushed += kChunk;
+            }
+            b.pull(st.data(), kChunk, tgt, SpectrumAnalyzer::nowUs());
+            for (int i = 0; i < kChunk; ++i) {
+                const double v = double(st[size_t(i) * 2]) * 32768.0;
+                if (!first && pulled > kRate) // bỏ qua giây đầu (vào đoạn)
+                    maxStep = std::max(maxStep, std::fabs(v - prev));
+                prev = v;
+                first = false;
+            }
+            pulled += kChunk;
+        }
+        const auto ev = b.takeEvents();
+        const int ppm = b.driftPpm();
+        const int want = int(std::lround(drift * 1e6));
+        // sin 1 kHz biên độ 8000: chênh 2 mẫu liền nhau tối đa ~1047
+        r.check(ev.isEmpty() && maxStep < 1100.0 && std::abs(ppm - want) < 150,
+                QStringLiteral("A9 card %1 0,1 % -> bu troi em, khong nhay").arg(drift > 0 ? "nhanh" : "cham"),
+                QStringLiteral("su kien %1, buoc lon nhat %2, troi uoc %3 ppm (that %4)")
+                    .arg(ev.size()).arg(maxStep, 0, 'f', 0).arg(ppm).arg(want));
+    }
 }
 
 // ------------------------------------------------------------------ B ------

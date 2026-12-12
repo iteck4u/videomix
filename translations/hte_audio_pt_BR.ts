@@ -397,6 +397,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Verificar atualizações…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Abrir registro de áudio</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Nenhuma falha de áudio foi registrada ainda.</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -727,7 +735,8 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Reter picos</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Reter picos</translation>
     </message>
 </context>
 <context>
@@ -754,7 +763,8 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Espectro&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Clique em &lt;b&gt;ESPECTRO&lt;/b&gt; para escolher o estilo. &lt;b&gt;Medidor VU&lt;/b&gt; é um ponteiro analógico como o de um medidor de verdade.&lt;/li&gt;&lt;li&gt;Marque &lt;b&gt;Reter picos&lt;/b&gt; para que cada barra tenha uma marca de pico que fica um instante e depois desce devagar, para ver até onde os picos chegam (só estilos de barras).&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Espectro&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Clique em &lt;b&gt;ESPECTRO&lt;/b&gt; para escolher o estilo. &lt;b&gt;Medidor VU&lt;/b&gt; é um ponteiro analógico como o de um medidor de verdade.&lt;/li&gt;&lt;li&gt;Marque &lt;b&gt;Reter picos&lt;/b&gt; para que cada barra tenha uma marca de pico que fica um instante e depois desce devagar, para ver até onde os picos chegam (só estilos de barras).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

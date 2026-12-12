@@ -394,6 +394,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>업데이트 확인…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>오디오 로그 열기</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>아직 기록된 소리 끊김이 없습니다.</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -724,7 +732,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>피크 홀드</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>피크 홀드</translation>
     </message>
 </context>
 <context>
@@ -751,7 +760,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;스펙트럼&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;스펙트럼&lt;/b&gt; 을 클릭해 표시 스타일을 고릅니다. &lt;b&gt;VU 미터&lt;/b&gt; 는 실제 미터처럼 움직이는 아날로그 바늘입니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;피크 홀드&lt;/b&gt; 를 체크하면 막대마다 피크 표시가 잠시 머문 뒤 천천히 내려와, 피크가 어디까지 올라갔는지 볼 수 있습니다 (막대형 스타일만).&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;스펙트럼&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;스펙트럼&lt;/b&gt; 을 클릭해 표시 스타일을 고릅니다. &lt;b&gt;VU 미터&lt;/b&gt; 는 실제 미터처럼 움직이는 아날로그 바늘입니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;피크 홀드&lt;/b&gt; 를 체크하면 막대마다 피크 표시가 잠시 머문 뒤 천천히 내려와, 피크가 어디까지 올라갔는지 볼 수 있습니다 (막대형 스타일만).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

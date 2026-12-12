@@ -54,6 +54,20 @@ public:
     // thực sự kêu, để phổ khớp tiếng.
     void pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtUs);
 
+    // ---- nhật ký (thread UI lấy ra định kỳ) ----
+    enum class EventKind { Underrun, ResyncEarly, ResyncLate };
+    struct Event
+    {
+        qint64 wallMs;   // QDateTime::currentMSecsSinceEpoch()
+        EventKind kind;
+        qint64 valueUs;  // lệch (µs) lúc nhảy; 0 với Underrun
+        int fillMs;      // còn bao nhiêu ms trong bộ đệm lúc đó
+    };
+    QVector<Event> takeEvents();
+    // Card chạy nhanh(+)/chậm(-) hơn đồng hồ máy bao nhiêu phần triệu (ước lượng
+    // của bộ bù trôi). Dùng cho nhật ký.
+    int driftPpm() const { return m_driftPpm.load(); }
+
 private:
     struct Chunk
     {
@@ -81,6 +95,21 @@ private:
     std::atomic<float> m_gainTarget{1.0f};
     float m_gainCur = 1.0f;
     QVector<float> m_mono;   // bản mono trước âm lượng, đưa cho phổ
+
+    // Bù trôi đồng hồ card <-> đồng hồ máy (VLC đưa mẫu theo đồng hồ máy, card đọc
+    // theo thạch anh riêng; lệch 100-300 phần triệu là thường -> bài 30 phút trôi
+    // vài trăm ms). Đọc mẫu với bước 1 +- rất nhỏ (nội suy Hermite 4 điểm) để kéo
+    // lệch về 0 từ từ, không bao giờ phải chèn im / bỏ mẫu vì trôi.
+    void ctlUpdateLocked(qint64 dUs, int frames, int rate);
+    void logLocked(EventKind k, qint64 valueUs);
+    double m_frac = 0.0;     // phần lẻ vị trí đọc (0..1) giữa m_rAbs và m_rAbs+1
+    double m_step = 1.0;     // số mẫu nguồn đọc cho mỗi mẫu ra
+    double m_errUs = 0.0;    // lệch đã lọc (µs), >0 = mẫu tới sớm
+    double m_iTerm = 0.0;    // phần tích phân = độ trôi ước lượng (giữ qua các bài)
+    bool m_histOk = false;   // có mẫu trước m_rAbs (cho nội suy)
+    bool m_draining = false; // VLC đã báo hết bài: hết mẫu sau đó không phải "hụt"
+    std::atomic<int> m_driftPpm{0};
+    QVector<Event> m_events;
 };
 
 // QIODevice mà QAudioSink kéo dữ liệu (pull mode). Chạy trên thread ra loa.

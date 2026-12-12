@@ -445,7 +445,33 @@ void SpectrumWidget::paintVu(QPainter &p, int w, int h)
     p.setRenderHint(QPainter::Antialiasing, false);
 }
 
-void SpectrumWidget::drawVuDial(QPainter &p, const QRectF &r, float pos, const QString &chan)
+namespace {
+// Hình học chung của 1 mặt đồng hồ VU (mặt in sẵn và kim phải khớp nhau).
+struct VuGeom
+{
+    QRectF face;
+    double rad, fh, s, R, sweep;
+    QPointF piv;
+    explicit VuGeom(const QRectF &r)
+    {
+        rad = r.height() * 0.06;
+        const double m = qMax(3.0, r.height() * 0.05);
+        face = r.adjusted(m, m, -m, -m);
+        sweep = 47.0 * kPi / 180.0;
+        fh = face.height();
+        piv = QPointF(face.center().x(), face.bottom() + fh * 0.10);
+        R = qMin(face.width() * 0.47 / std::sin(sweep), (piv.y() - face.top()) - fh * 0.22);
+        s = fh / 100.0;
+    }
+    QPointF at(double pp, double rr) const
+    {
+        const double a = -sweep + 2.0 * sweep * pp;
+        return QPointF(piv.x() + rr * std::sin(a), piv.y() - rr * std::cos(a));
+    }
+};
+} // namespace
+
+void SpectrumWidget::drawVuFace(QPainter &p, const QRectF &r, const QString &chan)
 {
     p.save();
     // Vỏ đen
@@ -561,25 +587,57 @@ void SpectrumWidget::drawVuDial(QPainter &p, const QRectF &r, float pos, const Q
                    Qt::AlignLeft | Qt::AlignVCenter, chan);
     }
 
+    p.restore();
+}
+
+void SpectrumWidget::drawVuDial(QPainter &p, const QRectF &r, float pos, const QString &chan)
+{
+    // Mặt đồng hồ (vỏ, thang, chữ) vẽ 1 lần vào ảnh đệm; mỗi khung chỉ vẽ kim + nắp + kính.
+    const QRectF rr(std::round(r.x()), std::round(r.y()), std::round(r.width()), std::round(r.height()));
+    const qreal dpr = devicePixelRatioF();
+    VuFaceCache &c = m_vuFace[chan == QLatin1String("R") ? 1 : 0];
+    if (c.pm.isNull() || c.size != rr.size() || c.dpr != dpr || c.chan != chan || c.font != p.font()) {
+        c.size = rr.size();
+        c.dpr = dpr;
+        c.chan = chan;
+        c.font = p.font();
+        c.pm = QPixmap((rr.size() * dpr).toSize());
+        c.pm.setDevicePixelRatio(dpr);
+        c.pm.fill(Qt::transparent);
+        QPainter q(&c.pm);
+        q.setRenderHint(QPainter::Antialiasing, true);
+        q.setRenderHint(QPainter::TextAntialiasing, true);
+        q.setFont(c.font);
+        drawVuFace(q, QRectF(QPointF(0, 0), rr.size()), chan);
+    }
+    p.drawPixmap(rr.topLeft(), c.pm);
+
+    const VuGeom g(rr);
+    const double s = g.s, R = g.R;
+    p.save();
+    QPainterPath facePath;
+    facePath.addRoundedRect(g.face, g.rad * 0.7, g.rad * 0.7);
+    p.setClipPath(facePath);
+
     // Kim
     const double pn = qBound(-0.02, double(pos), 1.06);
     p.setPen(QPen(QColor(150, 20, 18), qMax(1.2, 1.6 * s), Qt::SolidLine, Qt::RoundCap));
-    p.drawLine(at(pn, R * 0.30), at(pn, R + 6 * s));
+    p.drawLine(g.at(pn, R * 0.30), g.at(pn, R + 6 * s));
 
     // Nắp che trục (nửa tròn tối ở đáy mặt)
     const double cr = R * 0.34;
     p.setPen(Qt::NoPen);
-    QRadialGradient cg(piv, cr);
+    QRadialGradient cg(g.piv, cr);
     cg.setColorAt(0.0, QColor(60, 55, 50));
     cg.setColorAt(1.0, QColor(18, 18, 18));
     p.setBrush(cg);
-    p.drawEllipse(piv, cr, cr);
+    p.drawEllipse(g.piv, cr, cr);
 
     // Ánh kính mờ
-    QLinearGradient gl(face.topLeft(), QPointF(face.left(), face.top() + fh * 0.45));
+    QLinearGradient gl(g.face.topLeft(), QPointF(g.face.left(), g.face.top() + g.fh * 0.45));
     gl.setColorAt(0.0, QColor(255, 255, 255, 60));
     gl.setColorAt(1.0, QColor(255, 255, 255, 0));
-    p.fillRect(QRectF(face.left(), face.top(), fw, fh * 0.45), gl);
+    p.fillRect(QRectF(g.face.left(), g.face.top(), g.face.width(), g.fh * 0.45), gl);
 
     p.restore();
 }

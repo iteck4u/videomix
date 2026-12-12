@@ -3,8 +3,21 @@
 #include "media_engine.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QMediaDevices>
+#include <QStandardPaths>
 #include <QTimer>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <avrt.h>
+#endif
 
 #include <cstring>
 
@@ -34,6 +47,15 @@ AudioEngine::AudioEngine(QObject *parent) : QObject(parent)
     m_outThread.start(QThread::TimeCriticalPriority);
     m_out = new AudioOutput(&m_bridge);
     m_out->moveToThread(&m_outThread);
+#ifdef Q_OS_WIN
+    // Đăng ký luồng ra loa với bộ lập lịch âm thanh của Windows (MMCSS "Pro Audio"):
+    // máy bận / yếu vẫn được chạy đúng nhịp như các app nhạc chuyên dụng.
+    QMetaObject::invokeMethod(m_out, []() {
+        DWORD idx = 0;
+        if (HANDLE h = AvSetMmThreadCharacteristicsW(L"Pro Audio", &idx))
+            AvSetMmThreadPriority(h, AVRT_PRIORITY_HIGH);
+    }, Qt::QueuedConnection);
+#endif
     connect(m_out, &AudioOutput::deviceFailed, this, &AudioEngine::onDeviceFailed, Qt::QueuedConnection);
 
     m_devices = new QMediaDevices(this);
@@ -44,6 +66,71 @@ AudioEngine::AudioEngine(QObject *parent) : QObject(parent)
     m_fadeTimer = new QTimer(this);
     m_fadeTimer->setInterval(30); // gain được nội suy trên TỪNG MẪU giữa 2 nhịp -> fade mượt
     connect(m_fadeTimer, &QTimer::timeout, this, &AudioEngine::applyFadeVolume);
+
+    m_logTimer = new QTimer(this);
+    m_logTimer->setInterval(2000);
+    connect(m_logTimer, &QTimer::timeout, this, &AudioEngine::flushLog);
+    m_logTimer->start();
+}
+
+QString AudioEngine::logPath()
+{
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (dir.isEmpty())
+        dir = QDir::tempPath();
+    return dir + QStringLiteral("/audio-log.txt");
+}
+
+void AudioEngine::writeLog(const QString &line)
+{
+    const QString path = logPath();
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    if (QFileInfo(path).size() > 512 * 1024) { // giữ gọn: đổi sang .old, viết file mới
+        QFile::remove(path + QStringLiteral(".old"));
+        QFile::rename(path, path + QStringLiteral(".old"));
+    }
+    QFile f(path);
+    if (!f.open(QIODevice::Append | QIODevice::Text))
+        return;
+    f.write((QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")) + QStringLiteral("  ")
+             + line + QLatin1Char('\n')).toUtf8());
+}
+
+void AudioEngine::flushLog()
+{
+    if (m_testNoOutput)
+        return;
+    const auto events = m_bridge.takeEvents();
+    const QString song = m_track.name.isEmpty() ? QFileInfo(m_track.filePath).fileName() : m_track.name;
+    for (const PcmBridge::Event &e : events) {
+        QString what;
+        switch (e.kind) {
+        case PcmBridge::EventKind::Underrun:
+            what = QStringLiteral("HỤT TIẾNG: VLC đưa mẫu không kịp (máy bận / đọc file chậm)");
+            break;
+        case PcmBridge::EventKind::ResyncEarly:
+            what = QStringLiteral("NHẢY CANH GIỜ: mẫu tới sớm %1 ms").arg(e.valueUs / 1000);
+            break;
+        case PcmBridge::EventKind::ResyncLate:
+            what = QStringLiteral("NHẢY CANH GIỜ: mẫu tới trễ %1 ms").arg(-e.valueUs / 1000);
+            break;
+        }
+        writeLog(QStringLiteral("%1, đệm còn %2 ms, bài: %3, card: %4, trôi %5 phần triệu, lúc %6")
+                     .arg(what)
+                     .arg(e.fillMs)
+                     .arg(song, m_activeName)
+                     .arg(m_bridge.driftPpm())
+                     .arg(QDateTime::fromMSecsSinceEpoch(e.wallMs).toString(QStringLiteral("HH:mm:ss.zzz"))));
+    }
+    // Độ trôi đồng hồ card: ghi 5 phút một lần khi đang phát (để biết card có lệch nhiều không)
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (m_haveMedia && isPlaying() && now - m_lastDriftLogMs > 5 * 60 * 1000) {
+        if (m_lastDriftLogMs > 0)
+            writeLog(QStringLiteral("Đang phát \"%1\" trên \"%2\": đồng hồ card lệch %3 phần triệu (đã bù)")
+                         .arg(song, m_activeName)
+                         .arg(m_bridge.driftPpm()));
+        m_lastDriftLogMs = now;
+    }
 }
 
 AudioEngine::~AudioEngine()

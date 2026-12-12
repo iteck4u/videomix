@@ -394,6 +394,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>更新を確認…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>オーディオログを開く</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>音切れはまだ記録されていません。</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -724,7 +732,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ピークホールド</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ピークホールド</translation>
     </message>
 </context>
 <context>
@@ -751,7 +760,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;スペクトラム&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;スペクトラム&lt;/b&gt; をクリックして表示スタイルを選びます。&lt;b&gt;VU メーター&lt;/b&gt; は本物のメーターのようなアナログ針です。&lt;/li&gt;&lt;li&gt;&lt;b&gt;ピークホールド&lt;/b&gt; にチェックすると、各バーにピーク線が少しの間残ってからゆっくり下がり、ピークがどこまで届いたか分かります（バー系スタイルのみ）。&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;スペクトラム&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;スペクトラム&lt;/b&gt; をクリックして表示スタイルを選びます。&lt;b&gt;VU メーター&lt;/b&gt; は本物のメーターのようなアナログ針です。&lt;/li&gt;&lt;li&gt;&lt;b&gt;ピークホールド&lt;/b&gt; にチェックすると、各バーにピーク線が少しの間残ってからゆっくり下がり、ピークがどこまで届いたか分かります（バー系スタイルのみ）。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>

@@ -394,6 +394,14 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>检查更新…</translation>
     </message>
+    <message>
+        <source>Mở nhật ký âm thanh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>打开音频日志</translation>
+    </message>
+    <message>
+        <source>Chưa có lần hụt tiếng nào được ghi.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>尚未记录到任何断音。</translation>
+    </message>
 </context>
 <context>
     <name>AudioOutput</name>
@@ -724,7 +732,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>Giữ đỉnh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>峰值保持</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>峰值保持</translation>
     </message>
 </context>
 <context>
@@ -751,7 +760,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     </message>
     <message>
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;频谱&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;点击 &lt;b&gt;频谱&lt;/b&gt; 选择显示样式。&lt;b&gt;VU 表&lt;/b&gt; 是像真实仪表一样的模拟指针。&lt;/li&gt;&lt;li&gt;勾选 &lt;b&gt;峰值保持&lt;/b&gt;，每根柱会有一条峰值线停留片刻后慢慢下落，便于看到峰值到达的位置（仅限柱状样式）。&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;频谱&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;点击 &lt;b&gt;频谱&lt;/b&gt; 选择显示样式。&lt;b&gt;VU 表&lt;/b&gt; 是像真实仪表一样的模拟指针。&lt;/li&gt;&lt;li&gt;勾选 &lt;b&gt;峰值保持&lt;/b&gt;，每根柱会有一条峰值线停留片刻后慢慢下落，便于看到峰值到达的位置（仅限柱状样式）。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
