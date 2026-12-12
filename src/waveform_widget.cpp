@@ -27,7 +27,7 @@ static void wfperf(const QString &line)
 
 WaveformWidget::WaveformWidget(QWidget *parent) : QWidget(parent)
 {
-    setMinimumHeight(90);
+    setMinimumHeight(60); // khu trên trang Âm thanh có thể thu nhỏ còn ~150 px
     setCursor(Qt::PointingHandCursor);
     QPalette pal = palette();
     pal.setColor(QPalette::Window, theme::color(theme::C::bg0));

@@ -19,6 +19,8 @@ class QKeyEvent;
 class QLabel;
 class QPushButton;
 class QSlider;
+class QSplitter;
+class QEvent;
 
 class AudioPage : public QWidget
 {
@@ -37,6 +39,9 @@ public:
     bool isLive() const { return m_live >= 0; } // đang phát nhạc
     void loadAppSettings(); // QSettings nhóm "audio"
     void saveAppSettings();
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *ev) override;
 
 signals:
     void status(const QString &text, bool isError);
@@ -64,8 +69,19 @@ private:
     void seekAudio(qint64 ms);
     void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
 
+    void applyTopCompact(bool compact); // màn nhỏ: thu gọn khu sóng nhạc / phổ / đếm ngược
+    void initTopSplit();                // đặt chiều cao khu trên lần đầu (nhỏ, hoặc theo lần kéo trước)
+
     AppState *m_state = nullptr;
     AudioEngine *m_engine = nullptr;
+    QSplitter *m_vsplit = nullptr;      // kéo được giữa khu trên và danh sách nhạc
+    QWidget *m_topWrap = nullptr;
+    QLabel *m_cdLbl = nullptr;
+    QLabel *m_brandLbl = nullptr;
+    QWidget *m_srKey = nullptr;
+    bool m_topCompact = false;
+    bool m_vsplitInit = false;
+    int m_savedTopH = -1;
     PlaylistPanel *m_playlists = nullptr;
     TrackGridWidget *m_grid = nullptr;
     WaveformWidget *m_wave = nullptr;

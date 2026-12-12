@@ -377,6 +377,9 @@ QLabel#countdown {
     color: @liveText; letter-spacing: 1px; padding: @sp8 0;
     background: @bg2; border: 1px solid @border; border-radius: @rCtrl;
 }
+QLabel#countdown[compact="true"] { font-size: 22px; padding: 2px 0; }
+QSplitter#audioVSplit::handle:vertical { background: @border; margin: 3px 0; }
+QSplitter#audioVSplit::handle:vertical:hover { background: @armed; }
 
 /* Luoi bai nhac - o tile xanh nhan dien */
 QWidget#trackTile {
