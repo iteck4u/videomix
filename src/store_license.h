@@ -23,6 +23,9 @@ struct Info
     std::wstring error;      // mô tả lỗi khi queried == false
 };
 
+// App đang chạy trong gói MSIX (cài từ Store / gói .msix)? Nhanh, gọi ở đâu cũng được.
+bool isPackaged();
+
 // Hỏi Store (CHẶN tới khi xong) — gọi ở luồng nền, KHÔNG gọi ở luồng giao diện.
 Info query();
 

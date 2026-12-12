@@ -33,6 +33,13 @@ static std::wstring currentPackageFamilyName(bool *packaged)
     return std::wstring(buf.data());
 }
 
+bool isPackaged()
+{
+    bool p = false;
+    currentPackageFamilyName(&p);
+    return p;
+}
+
 Info query()
 {
     Info info;

@@ -15,6 +15,7 @@ class AudioPage;
 class QLabel;
 class QMenu;
 class QTimer;
+class UpdateChecker;
 
 class AudioMainWindow : public QMainWindow
 {
@@ -80,4 +81,5 @@ private:
     QString m_backedUpPath;          // đã sao lưu .bak cho file này trong phiên chưa
     QMenu *m_recentMenu = nullptr;
     QTimer *m_titleTimer = nullptr;
+    UpdateChecker *m_updater = nullptr; // null khi cài từ Store (Store tự cập nhật)
 };

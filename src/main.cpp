@@ -78,8 +78,8 @@ private:
 
 #ifdef HTE_AUDIO_ONLY
 // ---------------------------------------------------------------------------
-// Bản chỉ âm thanh: không có QWebEngine/YouTube, không màn chiếu, không kiểm tra
-// cập nhật (bản Store cập nhật qua Microsoft Store). Tên app/thư mục cài đặt
+// Bản chỉ âm thanh: không có QWebEngine/YouTube, không màn chiếu. Kiểm tra cập
+// nhật theo kênh riêng "hte-audio" (tắt khi chạy từ gói Store). Tên app/thư mục cài đặt
 // RIÊNG ("HTE ProPlayer Audio") để chạy song song với bản đầy đủ mà không đè
 // cài đặt / bản tự lưu của nhau.
 int main(int argc, char *argv[])

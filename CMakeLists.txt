@@ -7,7 +7,8 @@ set(HTE_VERSION "0.8.1")
 
 # --- Bản CHỈ ÂM THANH (cho Microsoft Store, sau này Mac App Store) ---
 # cmake -DHTE_AUDIO_ONLY=ON ... -> chỉ có trang Âm thanh: bỏ hướng Video, màn
-# chiếu, capture, xem trước, YouTube (QtWebEngine) và kiểm tra cập nhật.
+# chiếu, capture, xem trước, YouTube (QtWebEngine). Kiểm tra cập nhật dùng kênh
+# riêng "hte-audio"; khi chạy trong gói MSIX (Store) thì tắt, Store tự cập nhật.
 # Tên app + thư mục cài đặt RIÊNG nên chạy song song được với bản đầy đủ.
 # Xem docs/HANDOFF_AUDIO_ONLY.md.
 option(HTE_AUDIO_ONLY "Build bản chỉ âm thanh (không Video/YouTube)" OFF)
@@ -35,7 +36,7 @@ add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
 if(HTE_AUDIO_ONLY)
     # Không cần QtWebEngine (YouTube) -> gói nhỏ hơn nhiều, ít thứ để Store soi.
-    find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Svg)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Svg Network)
 else()
     find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia WebEngineWidgets WebEngineCore WebChannel Network Svg)
 endif()
@@ -138,7 +139,7 @@ set(HTE_COMMON_SOURCES
     src/app_icons.h
 )
 
-# Chỉ bản đầy đủ: hướng Video, màn chiếu, capture, xem trước, YouTube, cập nhật.
+# Chỉ bản đầy đủ: hướng Video, màn chiếu, capture, xem trước, YouTube.
 set(HTE_FULL_SOURCES
     src/mode_select.cpp
     src/mode_select.h
@@ -183,6 +184,8 @@ set(HTE_FULL_SOURCES
 # Chỉ bản âm thanh: cửa sổ chính gọn (chỉ trang Âm thanh).
 set(HTE_AUDIO_SOURCES
     src/app_language.h
+    src/update_checker.cpp
+    src/update_checker.h
     src/audio_main_window.cpp
     src/audio_main_window.h
 )
@@ -279,7 +282,7 @@ endif()
 
 if(HTE_AUDIO_ONLY)
     target_link_libraries(hai_tu_event PRIVATE
-        Qt6::Widgets Qt6::Multimedia Qt6::Svg
+        Qt6::Widgets Qt6::Multimedia Qt6::Svg Qt6::Network
         libvlc kissfft)
 else()
     target_link_libraries(hai_tu_event PRIVATE
@@ -311,6 +314,7 @@ target_compile_definitions(hai_tu_event PRIVATE
 if(HTE_AUDIO_ONLY)
     target_compile_definitions(hai_tu_event PRIVATE
         HTE_AUDIO_ONLY=1
+        HTE_UPDATE_PRODUCT="hte-audio"
         HTE_APP_SETTINGS_NAME="${HTE_DISPLAY_NAME}")
 endif()
 

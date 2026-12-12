@@ -10,6 +10,7 @@
 #include "help_dialog.h"
 #include "project_io.h"
 #include "theme.h"
+#include "update_checker.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -53,6 +54,17 @@
 #ifdef HTE_STORE_LICENSE
 #include "store_license.h"
 #endif
+
+// Cài từ Microsoft Store (gói MSIX): Store tự cập nhật -> tắt kiểm tra cập nhật.
+// Cài bằng HTEAudioSetup.exe / bản giải nén: kiểm tra trên server (kênh "hte-audio").
+static bool installedFromStorePackage()
+{
+#ifdef HTE_STORE_LICENSE
+    return storelicense::isPackaged();
+#else
+    return false;
+#endif
+}
 
 #ifndef HTE_APP_VERSION
 #define HTE_APP_VERSION "0.0.0-dev"
@@ -248,6 +260,12 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
         }
     }
     buildLanguageMenu(fileMenu);
+    if (!installedFromStorePackage()) {
+        m_updater = new UpdateChecker(this);
+        connect(m_updater, &UpdateChecker::statusMessage, this, &AudioMainWindow::setStatus);
+        QAction *actUpdate = fileMenu->addAction(tr("Kiểm tra cập nhật…"));
+        connect(actUpdate, &QAction::triggered, this, [this]() { m_updater->check(false); });
+    }
     fileMenu->addSeparator();
     QAction *actQuit = fileMenu->addAction(tr("Thoát"));
     actQuit->setShortcut(QKeySequence::Quit);
@@ -293,6 +311,8 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     if (QCoreApplication::arguments().size() == 1)
         QTimer::singleShot(0, this, &AudioMainWindow::recoverAutoSave);
     QTimer::singleShot(300, this, &AudioMainWindow::checkStoreLicense);
+    if (m_updater && !isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
+        QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
 
     // Màn phóng to mà chưa chọn cỡ giao diện: gợi ý 1 lần ở dòng trạng thái.
     if (!isDiagnosticRun()) {

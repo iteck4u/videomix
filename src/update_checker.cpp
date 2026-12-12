@@ -1,5 +1,6 @@
 #include "update_checker.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -13,6 +14,15 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <QWidget>
+
+// Kênh cập nhật: bản đầy đủ "hte", bản chỉ âm thanh "hte-audio" (CMake đặt) ->
+// mỗi bản chỉ thấy bản cập nhật của chính nó.
+#ifndef HTE_UPDATE_PRODUCT
+#define HTE_UPDATE_PRODUCT "hte"
+#endif
+#ifndef HTE_APP_DISPLAY_NAME
+#define HTE_APP_DISPLAY_NAME "HTE ProPlayer"
+#endif
 
 namespace {
 // Server LedChase trên router (cùng địa chỉ trong donate.json của LedChase).
@@ -62,15 +72,15 @@ void UpdateChecker::check(bool silent)
     if (m_busy)
         return;
     m_busy = true;
-    QUrl url(serverBase() + "/update/hte/latest");
+    QUrl url(serverBase() + QStringLiteral("/update/" HTE_UPDATE_PRODUCT "/latest"));
     QUrlQuery q;
     q.addQueryItem("platform", platformKey());
     url.setQuery(q);
     QNetworkRequest req(url);
     req.setTransferTimeout(8000);
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("HTE-ProPlayer/" HTE_APP_VERSION));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral(HTE_UPDATE_PRODUCT "/" HTE_APP_VERSION));
     if (!silent)
-        emit statusMessage("Đang kiểm tra cập nhật…", false);
+        emit statusMessage(QCoreApplication::translate("UpdateChecker", "Đang kiểm tra cập nhật…"), false);
 
     QNetworkReply *reply = m_net->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, silent]() {
@@ -81,19 +91,19 @@ void UpdateChecker::check(bool silent)
 
         if (http == 404 || (reply->error() == QNetworkReply::NoError && !o.value("ok").toBool())) {
             if (!silent)
-                emit statusMessage("Đang dùng bản mới nhất (" HTE_APP_VERSION ").", false);
+                emit statusMessage(QCoreApplication::translate("UpdateChecker", "Đang dùng bản mới nhất (%1).").arg(QStringLiteral(HTE_APP_VERSION)), false);
             return;
         }
         if (reply->error() != QNetworkReply::NoError) {
             if (!silent)
-                emit statusMessage("Không kiểm tra được cập nhật: " + reply->errorString(), true);
+                emit statusMessage(QCoreApplication::translate("UpdateChecker", "Không kiểm tra được cập nhật: %1").arg(reply->errorString()), true);
             return; // lúc mở app: không mạng -> im lặng
         }
 
         const QString latest = o.value("version").toString();
         if (compareVersions(latest, QStringLiteral(HTE_APP_VERSION)) <= 0) {
             if (!silent)
-                emit statusMessage("Đang dùng bản mới nhất (" HTE_APP_VERSION ").", false);
+                emit statusMessage(QCoreApplication::translate("UpdateChecker", "Đang dùng bản mới nhất (%1).").arg(QStringLiteral(HTE_APP_VERSION)), false);
             return;
         }
         QSettings st;
@@ -102,26 +112,26 @@ void UpdateChecker::check(bool silent)
 
         const QUrl download(serverBase() + o.value("download").toString());
         const double mb = o.value("size").toDouble() / 1048576.0;
-        QString text = QString("Đã có HTE ProPlayer <b>%1</b> (bạn đang dùng %2).<br>Bản cho máy này: %3, %4 MB.")
-                           .arg(latest.toHtmlEscaped(), QStringLiteral(HTE_APP_VERSION),
+        QString text = QCoreApplication::translate("UpdateChecker", "Đã có %1 <b>%2</b> (bạn đang dùng %3).<br>Bản cho máy này: %4, %5 MB.")
+                           .arg(QStringLiteral(HTE_APP_DISPLAY_NAME), latest.toHtmlEscaped(), QStringLiteral(HTE_APP_VERSION),
                                 platformKey() == QLatin1String("win")         ? QStringLiteral("Windows")
                                 : platformKey() == QLatin1String("mac-arm64") ? QStringLiteral("Mac Apple Silicon")
                                                                               : QStringLiteral("Mac Intel"))
                            .arg(mb, 0, 'f', 1);
         const QString notes = o.value("notes").toString().trimmed();
         if (!notes.isEmpty())
-            text += "<br><br><b>Có gì mới:</b><br>" + notes.toHtmlEscaped().replace('\n', "<br>");
-        emit statusMessage("Có bản cập nhật " + latest + " — Tệp › Kiểm tra cập nhật để tải.", false);
+            text += "<br><br><b>" + QCoreApplication::translate("UpdateChecker", "Có gì mới:") + "</b><br>" + notes.toHtmlEscaped().replace('\n', "<br>");
+        emit statusMessage(QCoreApplication::translate("UpdateChecker", "Có bản cập nhật %1 — Tệp › Kiểm tra cập nhật để tải.").arg(latest), false);
 
         // Hộp KHÔNG chặn (non-modal): đang chạy show vẫn bấm/hotkey bình thường.
-        auto *box = new QMessageBox(QMessageBox::Information, "Có bản cập nhật", text,
+        auto *box = new QMessageBox(QMessageBox::Information, QCoreApplication::translate("UpdateChecker", "Có bản cập nhật"), text,
                                     QMessageBox::NoButton, m_window);
         box->setAttribute(Qt::WA_DeleteOnClose);
         box->setTextFormat(Qt::RichText);
         box->setModal(false);
-        QPushButton *dl = box->addButton("Tải về", QMessageBox::AcceptRole);
-        box->addButton("Để sau", QMessageBox::RejectRole);
-        QPushButton *skip = box->addButton("Bỏ qua bản này", QMessageBox::DestructiveRole);
+        QPushButton *dl = box->addButton(QCoreApplication::translate("UpdateChecker", "Tải về"), QMessageBox::AcceptRole);
+        box->addButton(QCoreApplication::translate("UpdateChecker", "Để sau"), QMessageBox::RejectRole);
+        QPushButton *skip = box->addButton(QCoreApplication::translate("UpdateChecker", "Bỏ qua bản này"), QMessageBox::DestructiveRole);
         box->setDefaultButton(dl);
         connect(box, &QMessageBox::buttonClicked, box, [download, latest, dl, skip](QAbstractButton *b) {
             if (b == dl)

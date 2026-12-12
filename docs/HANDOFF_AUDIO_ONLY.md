@@ -6,7 +6,8 @@ Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_
 ## 1. Bản âm thanh có gì
 
 - Cùng mã nguồn, bật bằng `-DHTE_AUDIO_ONLY=ON`. Mở ra là **trang nhạc luôn**, không có màn chọn hướng.
-- Bỏ: hướng Video, màn chiếu, capture, xem trước, YouTube/QtWebEngine, kiểm tra cập nhật (Store tự cập nhật).
+- Bỏ: hướng Video, màn chiếu, capture, xem trước, YouTube/QtWebEngine.
+- **Kiểm tra cập nhật**: bản cài bằng `HTEAudioSetup.exe` hoặc bản giải nén có Tệp > Kiểm tra cập nhật và tự kiểm 4 giây sau khi mở, trên cùng server với HTE đầy đủ nhưng **kênh riêng `hte-audio`** nên chỉ thấy bản cập nhật của bản âm thanh. Bản cài từ Microsoft Store (chạy trong gói MSIX) tự tắt phần này, Store lo cập nhật. Xem mục 10.
 - Giữ: danh sách phát, phím tắt từng bài, sóng âm, phổ tần (6 kiểu), đếm ngược, chọn thiết bị âm thanh, âm lượng, cắt/fade, Cỡ giao diện.
 - Tên riêng **HTE ProPlayer Audio**, file `HTEAudio.exe`, cài đặt/bản tự lưu riêng → chạy song song với bản đầy đủ được.
 - **Lưu file kỹ hơn**:
@@ -267,3 +268,29 @@ HTE ProPlayer Audio é um reprodutor de música feito para operadores de eventos
 7. Nộp và chờ duyệt.
 
 Bản Mac App Store: để sau (cần tài khoản Apple Developer 99 USD/năm, sandbox, ký; mã đã sẵn tuỳ chọn `HTE_AUDIO_ONLY` + bundle id `com.haituevent.proplayer.audio`).
+
+## 10. Server cập nhật cho bản âm thanh (bản cài .exe)
+
+App hỏi cùng server với HTE đầy đủ (mặc định server LedChase cổng 8793, đổi bằng biến môi trường `HTE_UPDATE_SERVER`), nhưng ở **đường riêng**:
+
+```
+GET <server>/update/hte-audio/latest?platform=win
+```
+
+Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
+
+```json
+{
+  "ok": true,
+  "version": "0.8.2",
+  "download": "/update/hte-audio/files/HTEAudioSetup-0.8.2.exe",
+  "size": 150000000,
+  "notes": "Sửa lỗi ...\nThêm ..."
+}
+```
+
+- `version` lớn hơn bản đang chạy thì app hiện hộp **Tải về / Để sau / Bỏ qua bản này**; "Tải về" mở trình duyệt tới `<server>` + `download`. App không tự tải hay tự cài.
+- `download` là đường dẫn trên cùng server (bắt đầu bằng `/`), `size` tính bằng byte (chỉ để hiện số MB), `notes` xuống dòng bằng `\n`.
+- Trả 404 hoặc `"ok": false` thì app coi như đang dùng bản mới nhất. Mất mạng lúc mở app thì im lặng.
+- Trên server: thêm thư mục/route `hte-audio` song song với `hte`, đặt file `HTEAudioSetup-<phiên bản>.exe` (lấy từ artifact `HTEAudio-Windows-Setup`, đổi tên kèm số phiên bản) và cập nhật JSON mỗi lần ra bản mới. Kênh `hte` của bản đầy đủ để nguyên hoặc ngừng cập nhật tùy anh, bản âm thanh không đọc kênh đó.
+- Mỗi bản mới: tăng `HTE_VERSION` trong `CMakeLists.txt`, số trong `resources/app_audio.rc` và `AppVersion` trong `installer_audio.iss`, build, rồi đưa file lên server. Bản Store nộp gói .msix mới trên Partner Center.
