@@ -34,6 +34,8 @@ public:
     QString testSyncReport();       // TẠM: kiểm tra waveform & thanh tiến trình không lệch
     QString testFadeReport();       // TẠM: kiểm tra ưu tiên fade riêng > fade mặc định
     bool isLive() const { return m_live >= 0; } // đang phát nhạc
+    void loadAppSettings(); // QSettings nhóm "audio"
+    void saveAppSettings();
 
 signals:
     void status(const QString &text, bool isError);

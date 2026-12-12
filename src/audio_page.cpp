@@ -28,6 +28,7 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QPushButton>
+#include <QSettings>
 #include <QSlider>
 #include <QSplitter>
 #include <QTime>
@@ -823,6 +824,43 @@ void AudioPage::moveTrack(int i, int d)
         fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
     fix(m_listeningKey);
     refreshAll();
+}
+
+void AudioPage::loadAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("audio"));
+    const QString ge = s.value("globalEnd").toString();
+    if (ge == "next" || ge == "loop" || ge == "stop")
+        setGlobalEnd(ge);
+    if (m_vol && s.contains("volume"))
+        m_vol->setValue(s.value("volume").toInt());
+    if (m_defFadeIn && s.contains("defFadeIn"))
+        m_defFadeIn->setValue(s.value("defFadeIn").toInt());
+    if (m_defFadeOut && s.contains("defFadeOut"))
+        m_defFadeOut->setValue(s.value("defFadeOut").toInt());
+    if (m_deviceBox && s.contains("device")) {
+        const int i = m_deviceBox->findData(s.value("device").toByteArray());
+        if (i >= 0)
+            m_deviceBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+}
+
+void AudioPage::saveAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("audio"));
+    s.setValue("globalEnd", m_globalEnd);
+    if (m_vol)
+        s.setValue("volume", m_vol->value());
+    if (m_defFadeIn)
+        s.setValue("defFadeIn", m_defFadeIn->value());
+    if (m_defFadeOut)
+        s.setValue("defFadeOut", m_defFadeOut->value());
+    if (m_deviceBox)
+        s.setValue("device", m_deviceBox->currentData().toByteArray());
+    s.endGroup();
 }
 
 void AudioPage::setGlobalEnd(const QString &v)

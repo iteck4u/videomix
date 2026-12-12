@@ -127,6 +127,8 @@ private:
     bool confirmAction(const QString &title, const QString &text); // hỏi Có/Không (test: luôn Có)
     bool isAnythingLive() const; // video, màn 2 hoặc nhạc đang chạy
     void autoSaveProject();
+    void loadAppSettings(); // QSettings: màn chiếu, card âm thanh, crossfade, âm lượng, fit, khi hết video
+    void saveAppSettings();
     void recoverAutoSave();
     void updateMute();
     void setCueDuration(const QString &id, qint64 ms);

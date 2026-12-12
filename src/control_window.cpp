@@ -69,6 +69,7 @@
 #include <QSplitter>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QSignalBlocker>
 #include <QThreadPool>
 #include <QTime>
@@ -969,6 +970,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_setSource(0);
     m_switchPage(0); // bắt đầu ở màn chọn hướng
     rebuildCueList();
+    if (!isDiagnosticRun()) // test/chẩn đoán: chạy với mặc định, không đọc cài đặt người dùng
+        loadAppSettings();
 
     m_autoSaveTimer = new QTimer(this);
     m_autoSaveTimer->setInterval(3 * 60 * 1000);
@@ -3908,10 +3911,67 @@ bool ControlWindow::doSave(const QString &path)
     return true;
 }
 
+void ControlWindow::loadAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("video"));
+    if (s.contains("globalEnd"))
+        setVideoGlobalEnd(s.value("globalEnd").toString());
+    if (m_xfade && s.contains("xfade"))
+        m_xfade->setValue(s.value("xfade").toInt());
+    if (m_volume && s.contains("volume"))
+        m_volume->setValue(s.value("volume").toInt());
+    if (m_modeBox && s.contains("fitMode")) {
+        const int i = s.value("fitMode").toInt();
+        if (i >= 0 && i < m_modeBox->count())
+            m_modeBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+    s.beginGroup(QStringLiteral("output"));
+    if (m_screenBox && s.contains("screen")) {
+        const int i = m_screenBox->findData(s.value("screen").toString());
+        if (i >= 0)
+            m_screenBox->setCurrentIndex(i);
+    }
+    if (m_audioDevBox && s.contains("audioDev")) {
+        const int i = m_audioDevBox->findData(s.value("audioDev").toByteArray());
+        if (i >= 0)
+            m_audioDevBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+    if (m_audioPage)
+        m_audioPage->loadAppSettings();
+}
+
+void ControlWindow::saveAppSettings()
+{
+    if (isDiagnosticRun())
+        return;
+    QSettings s;
+    s.beginGroup(QStringLiteral("video"));
+    s.setValue("globalEnd", m_videoGlobalEnd);
+    if (m_xfade)
+        s.setValue("xfade", m_xfade->value());
+    if (m_volume)
+        s.setValue("volume", m_volume->value());
+    if (m_modeBox)
+        s.setValue("fitMode", m_modeBox->currentIndex());
+    s.endGroup();
+    s.beginGroup(QStringLiteral("output"));
+    if (m_screenBox)
+        s.setValue("screen", m_screenBox->currentData().toString());
+    if (m_audioDevBox)
+        s.setValue("audioDev", m_audioDevBox->currentData().toByteArray());
+    s.endGroup();
+    if (m_audioPage)
+        m_audioPage->saveAppSettings();
+}
+
 void ControlWindow::autoSaveProject()
 {
     if (isDiagnosticRun())
         return; // xem isDiagnosticRun()
+    saveAppSettings();
     const bool toCache = m_projectPath.isEmpty() || isAutoSaveCachePath(m_projectPath);
     if (toCache && !hasProjectContent(*m_state))
         return;
