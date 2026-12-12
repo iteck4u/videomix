@@ -127,6 +127,7 @@ if [ "${SMOKE_TEST:-0}" = "1" ]; then
     if kill -0 "$PID" 2>/dev/null; then
         echo "App vẫn chạy sau 15s -> OK"
         kill "$PID" || true
+        wait "$PID" 2>/dev/null || true
     else
         echo "App THOÁT sớm. Log:"; cat "$TMP/run.log"; exit 1
     fi
@@ -140,5 +141,12 @@ cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 DMG="$OUT/HaiTuEvent-macOS-$ARCH.dmg"
 rm -f "$DMG"
-hdiutil create -volname "Hai Tu Event" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+# hdiutil trên máy build của GitHub hay báo "Resource busy" ngẫu nhiên -> thử lại vài lần
+for i in 1 2 3 4 5; do
+    if hdiutil create -volname "Hai Tu Event" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null; then
+        break
+    fi
+    [ "$i" = 5 ] && { echo "hdiutil thất bại 5 lần"; exit 1; }
+    echo "hdiutil lỗi, thử lại ($i)..."; sleep 10
+done
 echo "XONG: $DMG ($(du -h "$DMG" | cut -f1))"
