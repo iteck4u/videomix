@@ -107,6 +107,23 @@ jobs:
           Write-Host "App vẫn chạy sau 15s -> OK"
           Stop-Process -Id $p.Id -Force
 
+      - name: Tự kiểm tra phần phát tiếng (VLC giải mã -> PcmBridge -> card giả)
+        shell: pwsh
+        run: |
+          $rep = Join-Path $pwd "selftest_audio.txt"
+          $p = Start-Process -FilePath "dist/HaiTuEvent/hai_tu_event.exe" -ArgumentList "--selftest-audio", "`"$rep`"" -PassThru
+          $null = $p.Handle  # giữ handle để đọc được ExitCode
+          if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Tự kiểm tra bị TREO (quá 3 phút)" }
+          if (Test-Path $rep) { Get-Content $rep } else { Write-Host "Không có file báo cáo" }
+          if ($p.ExitCode -ne 0) { throw "Tự kiểm tra phần phát tiếng LỖI (mã $($p.ExitCode))" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-audio-windows
+          path: selftest_audio.txt
+          if-no-files-found: ignore
+
       - name: Inno Setup -> HaiTuEventSetup.exe
         shell: pwsh
         run: |

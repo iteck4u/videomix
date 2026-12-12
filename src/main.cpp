@@ -2,6 +2,7 @@
 // Giai đoạn 2: cửa sổ điều khiển + cửa sổ trình chiếu trên màn hình phụ, đồng bộ
 // lệnh phát bằng Qt signal/slot (cùng tiến trình).
 
+#include "audio_selftest.h"
 #include "control_window.h"
 #include "platform.h"
 #include "theme.h"
@@ -68,6 +69,15 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QApplication::setApplicationName("Hải Tú Event");
     QApplication::setOrganizationName("Hai Tu Event");
+
+    // Tự kiểm tra phần phát tiếng (không mở cửa sổ): --selftest-audio <file-báo-cáo>
+    {
+        const QStringList a = QApplication::arguments();
+        const int i = a.indexOf(QStringLiteral("--selftest-audio"));
+        if (i >= 0)
+            return runAudioSelfTest(i + 1 < a.size() ? a.at(i + 1)
+                                                     : QDir::tempPath() + QStringLiteral("/hte_selftest_audio.txt"));
+    }
 
     platform::disableAppNap();
 

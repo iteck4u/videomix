@@ -25,6 +25,7 @@ class QTimer;
 class AudioEngine : public QObject
 {
     Q_OBJECT
+    friend struct AudioSelfTestAccess; // --selftest-audio (audio_selftest.cpp)
 public:
     explicit AudioEngine(QObject *parent = nullptr);
     ~AudioEngine() override;

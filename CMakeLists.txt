@@ -112,6 +112,7 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/audio_engine.cpp
     src/audio_engine.h
     src/audio_output.cpp
+    src/audio_selftest.cpp src/audio_selftest.h
     src/audio_output.h
     src/spectrum_analyzer.cpp
     src/spectrum_analyzer.h
