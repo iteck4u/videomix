@@ -197,6 +197,10 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
             media, QStringLiteral(":start-time=%1").arg(startMs / 1000.0, 0, 'f', 3).toUtf8().constData());
     if (m_audioOnly)
         libvlc_media_add_option(media, ":no-video");
+    if (m_noAudio) {
+        libvlc_media_add_option(media, ":no-audio");
+        libvlc_media_add_option(media, ":no-spu");
+    }
     libvlc_media_player_set_media(m_player, media);
     libvlc_media_release(media);
     m_currentPath = fi.absoluteFilePath();

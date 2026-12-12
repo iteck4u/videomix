@@ -10,6 +10,7 @@ Thumbnailer::Thumbnailer(libvlc_instance_t *vlc, QObject *parent)
     : QObject(parent)
 {
     m_eng = new MediaEngine(this, vlc);
+    m_eng->setNoAudio(true); // không bao giờ ra loa
     m_eng->setVolume(0);
     m_timer = new QTimer(this);
     m_timer->setSingleShot(true);
