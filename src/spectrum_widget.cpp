@@ -67,6 +67,20 @@ void SpectrumWidget::paintEvent(QPaintEvent *)
         p.drawText(QRect(lx, areaH, 40, labelH), Qt::AlignHCenter | Qt::AlignVCenter, t.txt);
     }
 
+    // ---- logo chìm "HTE ProPlayer" ở nền khung phổ (thay nhãn ở cột nút bên trái,
+    // khu trên kéo nhỏ vẫn thấy logo mà không tốn chỗ) ----
+    {
+        QFont lf(QStringLiteral("Oswald"));
+        lf.setBold(true);
+        lf.setPixelSize(qBound(12, qMin(w / 7, areaH / 3), 44));
+        p.setFont(lf);
+        QColor c = theme::color(theme::C::text);
+        c.setAlphaF(0.10);
+        p.setPen(c);
+        p.drawText(QRect(0, 0, w, areaH), Qt::AlignCenter, QStringLiteral("HTE ProPlayer"));
+        p.setFont(f);
+    }
+
     if (m_bars.isEmpty())
         return;
 

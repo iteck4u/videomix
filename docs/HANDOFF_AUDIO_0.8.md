@@ -29,7 +29,7 @@ Số phiên bản lên **0.8.1** (`HTE_VERSION` trong `CMakeLists.txt`, `install
 
 - Sửa app đứng ("Not Responding") khi GO cue Capture dùng NDI Webcam không có hình (xem mục 1b).
 - Phần âm thanh chỉ mở card khi vào trang Âm thanh, mở card không chặn giao diện.
-- Trang Nhạc: khu sóng nhạc / phổ tần / đếm ngược gọn hơn cho màn laptop nhỏ, có thanh chia kéo lên xuống giữa khu này và DANH SÁCH NHẠC, app nhớ vị trí đã kéo (QSettings `audio/topHeight`). Khi khu trên thấp hơn 215 px, đồng hồ nhỏ lại và ẩn bớt nhãn.
+- Trang Nhạc: khu sóng nhạc / phổ tần / đếm ngược gọn hơn cho màn laptop nhỏ, có thanh chia kéo lên xuống giữa khu này và DANH SÁCH NHẠC, app nhớ vị trí đã kéo (QSettings `audio/topHeight`). Khi khu trên thấp hơn 215 px, đồng hồ nhỏ lại và ẩn bớt nhãn. Chữ "HTE ProPlayer" bỏ khỏi cột nút bên trái, giờ vẽ chìm (mờ 10%) ở nền khung PHỔ TẦN (`SpectrumWidget::paintEvent`).
 
 Muốn máy khác thấy bản cập nhật thì cần đưa số 0.8.1 và gói cài lên server kiểm tra cập nhật (`src/update_checker.cpp`), việc này anh tự làm.
 

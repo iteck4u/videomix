@@ -130,12 +130,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
             [this]() { showHelp(this, "Hướng dẫn — Âm thanh", helpHtmlAudio()); });
     ghostRow->addWidget(helpBtn, 1);
     bcv->addLayout(ghostRow);
-    auto *aBrand = new QLabel("HTE ProPlayer");
-    aBrand->setObjectName("brandMark");
-    aBrand->setAlignment(Qt::AlignCenter);
-    aBrand->setWordWrap(true);
-    bcv->addWidget(aBrand);
-    m_brandLbl = aBrand;
+    // Logo "HTE ProPlayer" giờ nằm chìm trong nền khung PHỔ TẦN (SpectrumWidget).
     auto *tbGrid = new QGridLayout;
     tbGrid->setSpacing(theme::kSp8); // tách rời rõ ràng, không để nút chạm/đè nhau
     m_prevBtn = new QPushButton;
@@ -1003,8 +998,6 @@ void AudioPage::applyTopCompact(bool compact)
         m_cdLbl->setVisible(!compact);
     if (m_srKey)
         m_srKey->setVisible(!compact);
-    if (m_brandLbl)
-        m_brandLbl->setVisible(!compact);
     if (m_countdown) {
         // Đồng hồ nhỏ lại khi khu trên thấp (QSS: QLabel#countdown[compact="true"]).
         m_countdown->setProperty("compact", compact);
