@@ -367,6 +367,7 @@ struct Analysis
     double hz = 0;        // tần số đo được
     float peak = 0;
     int clicks = 0;       // số chỗ nhảy biên độ bất thường (rè / bụp)
+    double firstClickMs = -1;
 };
 
 Analysis analyse(const std::vector<float> &L)
@@ -413,8 +414,11 @@ Analysis analyse(const std::vector<float> &L)
     a.hz = crossings / 2.0 / (a.soundMs / 1000.0);
     // nhảy bậc: với sin 440 Hz biên độ <=0.5, hai mẫu liền nhau lệch tối đa ~0.03
     for (size_t i = s0 + 1; i < s1; ++i)
-        if (std::fabs(L[i] - L[i - 1]) > 0.12f)
+        if (std::fabs(L[i] - L[i - 1]) > 0.12f) {
+            if (a.clicks == 0)
+                a.firstClickMs = double(i) * 1000.0 / kRate;
             ++a.clicks;
+        }
     return a;
 }
 
@@ -472,7 +476,8 @@ QString desc(const RunResult &r)
         .arg(r.an.gapMs)
         .arg(r.an.hz, 0, 'f', 1)
         .arg(double(r.an.peak), 0, 'f', 3)
-        .arg(r.an.clicks);
+        .arg(r.an.clicks)
+        + (r.an.clicks ? QStringLiteral(" (dau tien o %1 ms)").arg(r.an.firstClickMs, 0, 'f', 1) : QString());
 }
 
 void testFullPath(Report &r)

@@ -230,6 +230,7 @@ void PcmBridge::pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtU
                 const qint64 avail = qint64(m_wAbs - m_rAbs);
                 if (m_tailLeft > 0) { // đuôi 5 ms của đoạn vừa bị cắt: phát ngay, nhỏ dần
                     const int n = int(qMin<qint64>(qMin<qint64>(rest, m_tailLeft), avail));
+                    m_fadeInPos = -1; // đuôi chỉ nhỏ dần, không vuốt vào
                     if (n > 0)
                         copy(n, true);
                     m_tailLeft = n > 0 ? m_tailLeft - n : 0;
@@ -246,6 +247,13 @@ void PcmBridge::pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtU
                 const qint64 d = headPtsLocked() - tgt; // >0: tới sớm, <0: trễ
                 const qint64 early = m_locked ? kLockedTolUs : kStartEarlyUs;
                 const qint64 late = m_locked ? kLockedTolUs : kStartLateUs;
+                if (m_locked && (d > early || d < -late)) {
+                    // đang phát liền mà phải chèn im / bỏ bớt: vuốt nhỏ 5 ms trước rồi
+                    // mới sửa, không cắt ngang sóng
+                    m_tailLeft = m_fadeOutLeft = int(qMin<qint64>(declick, avail));
+                    m_locked = false;
+                    continue;
+                }
                 if (d > early) {
                     const int n = int(qBound<qint64>(qint64(1), d * rate / 1000000, qint64(rest)));
                     silence(n);
