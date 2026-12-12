@@ -1007,8 +1007,16 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_autoSaveTimer->setInterval(3 * 60 * 1000);
     connect(m_autoSaveTimer, &QTimer::timeout, this, &ControlWindow::autoSaveProject);
     m_autoSaveTimer->start();
-    if (QCoreApplication::arguments().size() == 1)
+    if (QCoreApplication::arguments().size() == 1) {
+#ifdef Q_OS_MACOS
+        // macOS: file bấm đúp trong Finder tới SAU khi app chạy (QFileOpenEvent) chứ
+        // không qua argv -> chờ 1 chút để biết người dùng có đang mở 1 file không,
+        // tránh hỏi "Khôi phục bản tự lưu" đè lên file họ vừa bấm.
+        QTimer::singleShot(1200, this, &ControlWindow::recoverAutoSave);
+#else
         QTimer::singleShot(0, this, &ControlWindow::recoverAutoSave);
+#endif
+    }
     if (!isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
         QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
     // Màn phóng to (vd 1920x1080 để Windows 150% -> chỉ còn 1280x720 cho app) và
@@ -3636,6 +3644,7 @@ void ControlWindow::openProjectFile(const QString &path)
         addFiles({path}); // file media kéo vào icon app -> thêm cue như kéo-thả
         return;
     }
+    m_skipRecovery = true; // người dùng đang mở 1 file cụ thể
     if (isAnythingLive()
         && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
         return;
@@ -3647,20 +3656,49 @@ void ControlWindow::testOpenProject(const QString &path)
     const QString err = ProjectIO::load(*m_state, path);
     if (!err.isEmpty()) {
         setStatus(err, true);
+        // Trước đây lỗi chỉ hiện ở dòng trạng thái của trang Video — app mở bằng
+        // Finder đang ở màn chọn hướng nên không thấy gì, tưởng app "trống trơn".
+        if (!isDiagnosticRun())
+            QMessageBox::warning(this, "Mở dự án",
+                                 QString("Không mở được dự án\n%1\n\n%2")
+                                     .arg(QDir::toNativeSeparators(path), err));
         return;
     }
-    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
+    const bool fromCache = isAutoSaveCachePath(path);
+    m_projectPath = fromCache ? QString() : path;
     QString cacheError;
-    if (!isAutoSaveCachePath(path)) {
+    if (!fromCache) {
+        m_skipRecovery = true;
         cacheError = clearAutoSaveCache();
     }
+    // File media đã dời chỗ (dự án lưu trên Windows rồi mở trên Mac, chép sang máy
+    // khác...): tìm lại file cùng tên cạnh file dự án.
+    int stillMissing = 0;
+    const int fixed = ProjectIO::relinkMissing(*m_state, m_projectPath, &stillMissing);
     reloadVideoFromState();
     m_audioPage->reloadFromState();
-    setStatus(cacheError.isEmpty()
-                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
-                  : cacheError,
-              !cacheError.isEmpty());
+
+    // Mở xong thì đưa người dùng tới đúng trang có nội dung (trước đây vẫn đứng ở
+    // màn chọn hướng -> nhìn như chưa mở được gì).
+    int tracks = 0;
+    for (const Playlist &pl : m_state->playlists)
+        tracks += pl.tracks.size();
+    const bool hasVideo = !m_state->cues.isEmpty() || !m_state->ytQueue.isEmpty();
+    m_switchPage(hasVideo || tracks == 0 ? 1 : 2);
+
+    QString msg = QString("Đã mở: %1 (%2 cue, %3 playlist, %4 bài)")
+                      .arg(QFileInfo(path).fileName())
+                      .arg(m_state->cues.size())
+                      .arg(m_state->playlists.size())
+                      .arg(tracks);
+    if (fixed > 0)
+        msg += QString(" Đã tìm lại %1 file bị dời chỗ.").arg(fixed);
+    if (stillMissing > 0)
+        msg += QString(" Còn %1 file không tìm thấy (để file media cùng thư mục với file dự án rồi mở lại).")
+                   .arg(stillMissing);
+    if (!cacheError.isEmpty())
+        msg = cacheError;
+    setStatus(msg, stillMissing > 0 || !cacheError.isEmpty());
 }
 
 void ControlWindow::runMuteSelfTest()
@@ -4141,6 +4179,8 @@ void ControlWindow::autoSaveProject()
 
 void ControlWindow::recoverAutoSave()
 {
+    if (m_skipRecovery) // app được mở bằng 1 file dự án -> không hỏi, giữ file đó
+        return;
     const QString path = autoSaveCachePath();
     if (path.isEmpty() || !QFile::exists(path))
         return;
@@ -4156,6 +4196,8 @@ void ControlWindow::recoverAutoSave()
     box.button(QMessageBox::Yes)->setText("Khôi phục");
     box.button(QMessageBox::No)->setText("Bỏ qua");
     const auto answer = QMessageBox::StandardButton(box.exec());
+    if (m_skipRecovery) // trong lúc hộp hỏi đang mở, người dùng đã mở 1 file dự án -> giữ file đó
+        return;
     if (answer != QMessageBox::Yes) {
         const QString cacheError = clearAutoSaveCache();
         setStatus(cacheError.isEmpty() ? "Đã bỏ qua bản cache dự án." : cacheError,
@@ -4201,26 +4243,7 @@ void ControlWindow::openProject()
         "Dự án phát nhạc HTE ProPlayer (*.phatnhac *.json);;Tất cả (*.*)");
     if (path.isEmpty())
         return;
-    if (isAnythingLive()
-        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
-        return;
-    const QString err = ProjectIO::load(*m_state, path);
-    if (!err.isEmpty()) {
-        setStatus(err, true);
-        return;
-    }
-    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
-    QString cacheError;
-    if (!isAutoSaveCachePath(path)) {
-        cacheError = clearAutoSaveCache();
-    }
-    reloadVideoFromState();
-    m_audioPage->reloadFromState();
-    setStatus(cacheError.isEmpty()
-                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
-                  : cacheError,
-              !cacheError.isEmpty());
+    openProjectFile(path); // cùng 1 đường với bấm đúp trong Finder
 }
 
 // ---------------------------------------------------------------- drag/drop -

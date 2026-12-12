@@ -331,8 +331,15 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     connect(m_titleTimer, &QTimer::timeout, this, &AudioMainWindow::updateTitle);
     m_titleTimer->start();
 
-    if (QCoreApplication::arguments().size() == 1)
+    if (QCoreApplication::arguments().size() == 1) {
+#ifdef Q_OS_MACOS
+        // macOS: file bấm đúp trong Finder tới sau khi app chạy (QFileOpenEvent),
+        // không qua argv -> chờ 1 chút rồi mới hỏi khôi phục bản tự lưu.
+        QTimer::singleShot(1200, this, &AudioMainWindow::recoverAutoSave);
+#else
         QTimer::singleShot(0, this, &AudioMainWindow::recoverAutoSave);
+#endif
+    }
     QTimer::singleShot(300, this, &AudioMainWindow::checkStoreLicense);
 #ifndef HTE_NO_UPDATER
     if (m_updater && !isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
@@ -595,7 +602,8 @@ int AudioMainWindow::relinkMissingFiles(const QString &projectPath, int *stillMi
     }
     int fixed = 0;
     for (Track *t : missing) {
-        const QString key = QFileInfo(t->filePath).fileName().toLower();
+        // Hiểu cả đường dẫn Windows ("C:\\Nhac\\a.mp3") khi mở trên Mac.
+        const QString key = ProjectIO::fileNameAnyOs(t->filePath).toLower();
         const QString found = byName.value(key);
         if (!found.isEmpty()) {
             t->filePath = found;
@@ -658,6 +666,7 @@ void AudioMainWindow::openProjectFile(const QString &path)
             m_audioPage->addFiles({path}); // file nhạc mở bằng app -> thêm vào danh sách
         return;
     }
+    m_skipRecovery = true;
     if (m_audioPage->isLive()
         && !confirmAction(tr("Mở dự án"),
                           tr("Đang phát nhạc. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?")))
@@ -777,6 +786,8 @@ void AudioMainWindow::autoSaveProject()
 
 void AudioMainWindow::recoverAutoSave()
 {
+    if (m_skipRecovery) // app được mở bằng 1 file dự án -> không hỏi, giữ file đó
+        return;
     const QString path = autoSaveCachePath();
     if (isDiagnosticRun() || path.isEmpty() || !QFile::exists(path))
         return;
@@ -789,7 +800,10 @@ void AudioMainWindow::recoverAutoSave()
     box.setDefaultButton(QMessageBox::Yes);
     box.button(QMessageBox::Yes)->setText(tr("Khôi phục"));
     box.button(QMessageBox::No)->setText(tr("Bỏ qua"));
-    if (QMessageBox::StandardButton(box.exec()) != QMessageBox::Yes) {
+    const auto answer = QMessageBox::StandardButton(box.exec());
+    if (m_skipRecovery) // trong lúc hộp hỏi đang mở, người dùng đã mở 1 file dự án
+        return;
+    if (answer != QMessageBox::Yes) {
         const QString cacheError = clearAutoSaveCache();
         setStatus(cacheError.isEmpty() ? tr("Đã bỏ qua bản tự lưu.") : cacheError, !cacheError.isEmpty());
         return;

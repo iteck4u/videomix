@@ -126,6 +126,7 @@ set(HTE_COMMON_SOURCES
     src/app_state.h
     src/project_io.cpp
     src/project_io.h
+    src/file_open_app.h
     src/track.h
     src/audio_engine.cpp
     src/audio_engine.h

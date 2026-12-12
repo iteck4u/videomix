@@ -44,6 +44,7 @@ public:
     void testSaveProject(const QString &path);     // tiện test
     void testOpenProject(const QString &path);     // tiện test
     void openProjectFile(const QString &path);     // macOS: bấm đúp file trong Finder (QFileOpenEvent)
+    void skipAutoSaveRecovery() { m_skipRecovery = true; } // mở app bằng 1 file -> không hỏi khôi phục
     void showYoutube(const QString &idOrUrl);      // tiện test hướng YouTube
     void runMuteSelfTest();                        // TẠM: tự kiểm tra bug mute/unmute xem trước
     void runAudioDevSelfTest();                    // TẠM: tự kiểm tra chọn card âm thanh Program
@@ -201,6 +202,7 @@ private:
     bool m_ytBrowsing = false; // đang mở trang "Duyệt YouTube" -> monitor hiện webview
     bool m_userScrubbing = false;
     QString m_projectPath;
+    bool m_skipRecovery = false; // đã mở 1 file dự án (Finder/menu) -> bỏ hỏi khôi phục bản nháp
     class QTimer *m_autoSaveTimer = nullptr;
     class QTimer *m_liveMonitorTimer = nullptr; // B1: bơm khung hình cho Live Monitor khi YouTube live
     bool m_readyToClose = false; // đóng app: chờ xác nhận THẬT tiếng YouTube ở màn 2 đã tắt trước khi cho thoát hẳn
