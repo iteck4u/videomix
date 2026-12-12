@@ -17,6 +17,7 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
+#include <QMediaDevices>
 #include <QMetaObject>
 #include <QStandardPaths>
 #include <QTextStream>
@@ -93,7 +94,7 @@ std::vector<float> pullL(PcmBridge &b, int frames, qint64 targetPts)
 {
     std::vector<float> st(size_t(frames) * 2);
     b.pull(st.data(), frames, targetPts, SpectrumAnalyzer::nowUs());
-    std::vector<float> l(size_t(frames));
+    std::vector<float> l(static_cast<size_t>(frames));
     for (int i = 0; i < frames; ++i)
         l[size_t(i)] = st[size_t(i) * 2] * 32768.0f;
     return l;
@@ -249,7 +250,7 @@ void testSpectrum(Report &r)
     s.setOffsetMs(0);
     const int nBars = 48;
     const int n = kRate / 2; // 0.5 s
-    std::vector<float> sine(size_t(n));
+    std::vector<float> sine(static_cast<size_t>(n));
     for (int i = 0; i < n; ++i)
         sine[size_t(i)] = 0.5f * float(std::sin(2.0 * kPi * 1000.0 * i / kRate));
 
