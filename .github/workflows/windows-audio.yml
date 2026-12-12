@@ -1,0 +1,175 @@
+name: Build Windows - HTE ProPlayer Audio (Store)
+
+# CHỈ chạy khi bấm "Run workflow" (không tự chạy khi push) để đỡ tốn lượt build.
+# Ba ô Identity lấy ở Partner Center > ứng dụng > Product management > Product identity.
+# Để trống = dùng giá trị tạm (gói vẫn tạo được để thử, nhưng KHÔNG nộp Store được).
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: 'Package/Identity/Name (Partner Center)'
+        required: false
+        default: ''
+      publisher:
+        description: 'Package/Identity/Publisher, dạng CN=... (Partner Center)'
+        required: false
+        default: ''
+      publisher_display_name:
+        description: 'Package/Properties/PublisherDisplayName (Partner Center)'
+        required: false
+        default: ''
+      display_name:
+        description: 'Tên app đã giữ chỗ trên Partner Center'
+        required: false
+        default: 'HTE ProPlayer Audio'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Qt 6.8.3
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtmultimedia'
+          cache: true
+
+      - name: Cache VLC + ffmpeg (LGPL)
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            third_party/libvlc/bin
+            third_party/libvlc/lib
+            third_party/libvlc/plugins
+            third_party/ffmpeg
+          key: win-deps-vlc3.0.21-ffmpeg-lgpl-v1
+
+      - name: Tải libVLC 3.0.21 (win64) + ffmpeg bản LGPL
+        if: steps.deps.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tmp = Join-Path $env:RUNNER_TEMP "deps"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Invoke-WebRequest "https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.7z" -OutFile "$tmp\vlc.7z"
+          7z x "$tmp\vlc.7z" "-o$tmp" -y | Out-Null
+          $v = Get-ChildItem $tmp -Directory -Filter "vlc-3.0.21*" | Select-Object -First 1
+          $dst = "third_party/libvlc"
+          New-Item -ItemType Directory -Force "$dst/bin","$dst/lib" | Out-Null
+          Copy-Item "$($v.FullName)\libvlc.dll","$($v.FullName)\libvlccore.dll" "$dst/bin/"
+          if (Test-Path "$($v.FullName)\vlc-cache-gen.exe") { Copy-Item "$($v.FullName)\vlc-cache-gen.exe" "$dst/bin/" }
+          Copy-Item "$($v.FullName)\sdk\lib\libvlc.lib" "$dst/lib/"
+          Copy-Item "$($v.FullName)\plugins" "$dst/plugins" -Recurse
+          # ffmpeg.exe bản LGPL (bán trên Store: tránh bản GPL)
+          New-Item -ItemType Directory -Force "third_party/ffmpeg" | Out-Null
+          try {
+            Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-win64-lgpl-7.1.zip" -OutFile "$tmp\ff.zip"
+          } catch {
+            Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip" -OutFile "$tmp\ff.zip"
+          }
+          Expand-Archive "$tmp\ff.zip" "$tmp\ff" -Force
+          $ff = Get-ChildItem "$tmp\ff" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $ff.FullName "third_party/ffmpeg/ffmpeg.exe"
+
+      - name: Build Release (HTE_AUDIO_ONLY)
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DHTE_AUDIO_ONLY=ON
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure thất bại" }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { throw "Build thất bại" }
+
+      - name: Đóng gói thư mục app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dist = "dist/HTEAudio"
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          Copy-Item "build/Release/HTEAudio.exe" "$dist/"
+          # Có bản dịch Qt (nút OK/Hủy, hộp chọn file) cho 10 ngôn ngữ
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-compiler-runtime --no-system-d3d-compiler --no-opengl-sw --skip-plugin-types position,generic "$dist\HTEAudio.exe"
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt thất bại" }
+          Copy-Item "third_party/libvlc/bin/libvlc.dll","third_party/libvlc/bin/libvlccore.dll" "$dist/"
+          Copy-Item "third_party/libvlc/plugins" "$dist/plugins" -Recurse
+          if (Test-Path "third_party/libvlc/bin/vlc-cache-gen.exe") {
+            & "third_party/libvlc/bin/vlc-cache-gen.exe" (Resolve-Path "$dist/plugins").Path
+          }
+          $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -Recurse -Directory -Filter "Microsoft.VC14*.CRT" -EA SilentlyContinue |
+              Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch 'onecore|debug|Debug' } |
+              Select-Object -Last 1
+          if ($crt) { Copy-Item "$($crt.FullName)\*.dll" "$dist/" -Force }
+          else { Copy-Item "$env:WINDIR\System32\vcruntime140.dll","$env:WINDIR\System32\vcruntime140_1.dll","$env:WINDIR\System32\msvcp140.dll" "$dist/" -Force }
+          foreach ($rt in "vcruntime140.dll","vcruntime140_1.dll","msvcp140.dll") {
+            if (-not (Test-Path "$dist/$rt")) { throw "Thiếu $rt" }
+          }
+          Copy-Item "third_party/ffmpeg/ffmpeg.exe" "$dist/"
+          # Giấy phép nguồn mở đi kèm gói
+          Copy-Item "resources/THIRD_PARTY_NOTICES.txt" "$dist/"
+          New-Item -ItemType Directory -Force "$dist/licenses" | Out-Null
+          Copy-Item "resources/fonts/Inter-OFL.txt","resources/fonts/Oswald-OFL.txt" "$dist/licenses/"
+          Copy-Item "resources/icons/LICENSE.txt" "$dist/licenses/Lucide-ISC.txt"
+          $ffdoc = Get-ChildItem "$env:RUNNER_TEMP\deps\ff" -Recurse -Filter "LICENSE*" -EA SilentlyContinue | Select-Object -First 1
+          if ($ffdoc) { Copy-Item $ffdoc.FullName "$dist/licenses/FFmpeg-LICENSE.txt" }
+          $vlcdir = Get-ChildItem "$env:RUNNER_TEMP\deps" -Directory -Filter "vlc-3.0.21*" -EA SilentlyContinue | Select-Object -First 1
+          if ($vlcdir -and (Test-Path "$($vlcdir.FullName)\COPYING.txt")) { Copy-Item "$($vlcdir.FullName)\COPYING.txt" "$dist/licenses/VLC-COPYING.txt" }
+          Get-ChildItem $dist | Select-Object Name | Format-Table -HideTableHeaders | Out-String | Write-Host
+
+      - name: Chạy thử 15 giây (bắt lỗi thiếu DLL)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist/HTEAudio/HTEAudio.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "App THOÁT sớm (mã $($p.ExitCode))" }
+          Write-Host "App vẫn chạy sau 15s -> OK"
+          Stop-Process -Id $p.Id -Force
+
+      - name: Tự kiểm tra phần phát tiếng
+        shell: pwsh
+        run: |
+          $rep = Join-Path $pwd "selftest_audio.txt"
+          $p = Start-Process -FilePath "dist/HTEAudio/HTEAudio.exe" -ArgumentList "--selftest-audio", "`"$rep`"" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Tự kiểm tra bị TREO (quá 3 phút)" }
+          if (Test-Path $rep) { Get-Content $rep } else { Write-Host "Không có file báo cáo" }
+          if ($p.ExitCode -ne 0) { throw "Tự kiểm tra phần phát tiếng LỖI (mã $($p.ExitCode))" }
+
+      - name: Tạo gói .msix (chưa ký, Store tự ký)
+        shell: pwsh
+        env:
+          IN_NAME: ${{ inputs.identity_name }}
+          IN_PUB: ${{ inputs.publisher }}
+          IN_PUBDN: ${{ inputs.publisher_display_name }}
+          IN_DN: ${{ inputs.display_name }}
+        run: |
+          $a = @{ AppDir = "dist/HTEAudio"; OutDir = "dist/msix" }
+          if ($env:IN_NAME)  { $a.IdentityName = $env:IN_NAME }
+          if ($env:IN_PUB)   { $a.Publisher = $env:IN_PUB }
+          if ($env:IN_PUBDN) { $a.PublisherDisplayName = $env:IN_PUBDN }
+          if ($env:IN_DN)    { $a.DisplayName = $env:IN_DN }
+          & ./scripts/make_msix.ps1 @a
+          if (-not $env:IN_PUB) { Write-Warning "Đang dùng Identity TẠM: gói này để thử, chưa nộp Store được." }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HTEAudio-Windows-test
+          path: dist/HTEAudio
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HTEAudio-msix
+          path: dist/msix/*.msix
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-audio-windows
+          path: selftest_audio.txt
+          if-no-files-found: ignore
