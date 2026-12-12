@@ -29,6 +29,15 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
 
     // Nội dung TĨNH (chỉ hiển thị) — rich-text trong QLabel, cho cuộn vì đoạn dài.
     // Tên công ty giữ nguyên "Hải Tú Event"; tên phần mềm là "HTE ProPlayer".
+#ifdef HTE_STORE_EDITION
+    // Bản Microsoft Store: giới thiệu trung tính, không tên công ty / số điện thoại.
+    auto *body = new QLabel(
+        QStringLiteral("<h3 style='color:#4FD1D9; margin:0 0 6px'>" HTE_APP_DISPLAY_NAME "</h3>")
+        + QCoreApplication::translate("About",
+            "<p style='line-height:150%; color:#c9ccd1'>Trình phát nhạc cho sự kiện và sân khấu: nhiều "
+            "danh sách phát, phím tắt cho từng bài, dạng sóng, phổ tần, fade và đếm ngược thời gian còn lại.</p>"
+            "<p style='line-height:150%; color:#c9ccd1'>Mọi thứ chạy trên máy của bạn, không cần tài khoản.</p>"));
+#else
     auto *body = new QLabel(
         QCoreApplication::translate("About", "<h3 style='color:#FF6A2B; margin:0 0 6px'>Hải Tú Event – Giải Pháp Sự Kiện Trọn Gói "
         "&amp; Phần Mềm Trình Chiếu Chuyên Nghiệp</h3>"
@@ -63,6 +72,7 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
         "<p style='line-height:150%; color:#c9ccd1'>Hotline / Zalo: "
         "<b>0967.497.680 – 0898.578.567</b><br>"
         "Liên hệ Zalo hoặc Facebook để được tư vấn chi tiết.</p>"));
+#endif
     body->setWordWrap(true);
     body->setTextInteractionFlags(Qt::TextBrowserInteraction);
     body->setOpenExternalLinks(true);

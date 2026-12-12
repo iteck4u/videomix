@@ -1,7 +1,21 @@
-# HTE ProPlayer Audio — bản chỉ âm thanh cho Microsoft Store
+# Bản chỉ âm thanh: HTE ProPlayer Audio (.exe) và Music Play Show (Microsoft Store)
 
 Nhánh: `audio-only` (tách từ `audio-0.8`). Phiên bản vẫn **0.8.1** (chưa đổi số).
 Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_AUDIO_ONLY=OFF`, build y như cũ.
+
+## 0. Ba bản tách riêng (12/12/2026)
+
+| Bản | Cờ CMake | Exe | Tên hiển thị | Cập nhật | Dùng thử | Đóng gói |
+|---|---|---|---|---|---|---|
+| Pro (có video) | (mặc định) | `HaiTuEvent.exe` | HTE ProPlayer | online | không | `installer.iss` |
+| Audio .exe | `-DHTE_AUDIO_ONLY=ON` | `HTEAudio.exe` | HTE ProPlayer Audio | online, kênh `hte-audio` | không | `HTEAudioSetup.exe` (`installer_audio.iss`) |
+| Store | `-DHTE_STORE_EDITION=ON` | `MusicPlayShow.exe` | **Music Play Show** | không (Store tự cập nhật) | 7 ngày rồi mua 3 USD | `.msix` (`scripts/make_msix.ps1`) |
+
+- Bản Store tự bật `HTE_AUDIO_ONLY` (cùng giao diện nhạc), thêm `HTE_STORE_EDITION`, `HTE_NO_UPDATER`: **không biên dịch** `update_checker.cpp`; có `store_license_win.cpp` (dùng thử/mua). Bản Audio .exe **không** có mã Store, không có dùng thử.
+- Bản Store không có chữ HTE / Hải Tú: tiêu đề, logo chìm trong khung Phổ tần ("Music Play Show"), hộp Giới thiệu (đoạn mô tả trung tính, không số điện thoại), lọc file "Dự án Music Play Show (*.phatnhac)", thông báo bản quyền, tên file log. Icon riêng **Showlane** (3 vạch danh sách + nút phát, nền xanh ngọc): `resources/icon_store.ico` + `resources/msix/Assets/*.png` (sinh từ ảnh 1024 px). Thông tin exe: `resources/app_store.rc`.
+- Cài đặt/bản tự lưu riêng (`QSettings` tổ chức + tên = "Music Play Show"), nên 3 bản cài cùng máy không đè nhau. Cả 3 đều mở được file `.phatnhac` (định dạng giữ nguyên `"app": "hai-tu-event"` bên trong file để tương thích).
+- CI: **Actions → Build Windows → Run workflow**, nhánh `audio-only`, ô **edition** = `full` / `audio` / `store`. `audio` ra `HTEAudio-Windows-Setup` + `HTEAudio-Windows-test`; `store` ra `MusicPlayShow-msix` + `MusicPlayShow-Windows-test` (không có Setup.exe).
+- Tên "Music Play Show": tra nhanh trên web ngày 12/12 không thấy app trùng đúng tên (có tên gần giống: ShowPlayer Pro, Play On Cue, Go Show Audio). Chưa tra trong Microsoft Store và nhãn hiệu. Anh Tuấn tự giữ tên trên Partner Center; Identity mới của tên này điền vào biến kho `MSIX_IDENTITY_NAME` (và `MSIX_STORE_DISPLAY_NAME` nếu khác "Music Play Show").
 
 ## 1. Bản âm thanh có gì
 
@@ -29,16 +43,17 @@ Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_
 
 ### Trên GitHub (khuyên dùng)
 Workflow `.github/workflows/windows-audio.yml` **không tự chạy khi push code**. Cách chạy:
-- **Actions → Build Windows → Run workflow**, chọn nhánh `audio-only`, ô **edition = audio**. (edition = full là bản HTE đầy đủ như cũ.)
+- **Actions → Build Windows → Run workflow**, chọn nhánh `audio-only`, ô **edition = audio** (bản cài .exe) hoặc **store** (Music Play Show .msix). (edition = full là bản HTE đầy đủ như cũ.)
 - Hoặc đẩy một tag tên `audio-build-...`, ví dụ `git tag audio-build-2 && git push origin audio-build-2`.
-- Khi file workflow đã gộp vào `master`, Actions sẽ có thêm mục riêng *Build Windows - HTE ProPlayer Audio (Store)* với 4 ô nhập Identity.
+- Khi file workflow đã gộp vào `master`, Actions sẽ có thêm mục riêng *Build Windows - Audio (.exe) / Music Play Show (Store)* với ô edition + 4 ô nhập Identity.
 
-Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_DISPLAY_NAME`) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó chỉ việc Run workflow. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
+Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_STORE_DISPLAY_NAME`; biến cũ `MSIX_DISPLAY_NAME` không còn dùng) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó chỉ việc Run workflow. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
 
 Kết quả (Artifacts):
 - `HTEAudio-Windows-test`: thư mục app, chạy thẳng `HTEAudio.exe` để thử (không khoá dùng thử).
 - `HTEAudio-Windows-Setup`: `HTEAudioSetup.exe`, bộ cài để thử trên máy (Start menu, lối tắt Desktop, gỡ trong Settings > Apps). Cài riêng thư mục, chạy song song với HTE đầy đủ; không qua Store nên không khoá dùng thử. Mã: `installer_audio.iss`.
-- `HTEAudio-msix`: `HTEProPlayerAudio_0.8.1.0_x64.msix` **chưa ký** — đúng loại để nộp Store, Store tự ký.
+- `MusicPlayShow-msix` (chỉ edition = store): `MusicPlayShow_0.8.1.0_x64.msix` **chưa ký** — đúng loại để nộp Store, Store tự ký.
+- `MusicPlayShow-Windows-test` (chỉ edition = store): thư mục app bản Store, chạy thẳng `MusicPlayShow.exe` (ngoài gói MSIX thì không khoá dùng thử).
 - `selftest-audio-windows`: báo cáo tự kiểm tra phần phát tiếng.
 
 Workflow dùng ffmpeg bản **LGPL** (BtbN) thay cho bản GPL của bản đầy đủ, vì bản này đem bán.
@@ -51,8 +66,9 @@ cmake --build build-audio --config Release
 Cần Qt có module Multimedia + Linguist Tools, Windows 10/11 SDK (C++/WinRT có sẵn trong SDK), libVLC 3.0.21 và ffmpeg.exe trong `third_party/` như bản đầy đủ.
 Đóng gói .msix: chép thư mục app (như bước "Đóng gói thư mục app" trong workflow) rồi
 ```
-pwsh scripts/make_msix.ps1 -AppDir dist/HTEAudio -OutDir dist -IdentityName "..." -Publisher "CN=..." -PublisherDisplayName "..."
+pwsh scripts/make_msix.ps1 -AppDir dist/MusicPlayShow -OutDir dist -IdentityName "..." -Publisher "CN=..." -PublisherDisplayName "..."
 ```
+Bản Store build bằng `-DHTE_STORE_EDITION=ON` (thay cho `-DHTE_AUDIO_ONLY=ON`).
 
 ## 3. Ba giá trị Identity — điền ở đâu
 
@@ -90,7 +106,7 @@ Gói chưa ký không cài bằng cách nhấp đúp được. Cách thử:
 1. Windows Settings > System > For developers > bật **Developer Mode**.
 2. Đổi đuôi `.msix` thành `.zip`, giải nén ra một thư mục.
 3. PowerShell trong thư mục đó: `Add-AppxPackage -Register .\AppxManifest.xml`
-4. Mở "HTE ProPlayer Audio" từ Start. Gỡ: Settings > Apps.
+4. Mở "Music Play Show" từ Start. Gỡ: Settings > Apps.
 
 (Cách này không kiểm tra được dùng thử/mua — app chạy như bản đã mua hoặc không khoá.)
 Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên file .msix để bắt lỗi trước khi nộp.
@@ -98,8 +114,8 @@ Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên
 ## 6. Các bước nộp lên Microsoft Store
 
 1. **Tạo tài khoản nhà phát triển** (anh tự làm): https://storedeveloper.microsoft.com — tài khoản cá nhân. Theo Microsoft, từ tháng 9/2025 tài khoản cá nhân không mất phí đăng ký; kiểm tra lại trên trang lúc đăng ký. Cần xác minh danh tính.
-2. Partner Center > **Apps and games > New product > MSIX or PWA app** > nhập tên → **Reserve product name** (ví dụ "HTE ProPlayer Audio"; nếu bị trùng thì chọn tên khác và nhập tên đó vào ô `display_name`).
-3. **Product management > Product identity**: chép 3 giá trị (mục 3) vào biến kho GitHub, build lại (Run workflow, edition = audio), tải `HTEAudio-msix`.
+2. Partner Center > **Apps and games > New product > MSIX or PWA app** > nhập tên → **Reserve product name** (ví dụ "Music Play Show"; nếu bị trùng thì chọn tên khác và nhập tên đó vào ô `display_name`).
+3. **Product management > Product identity**: chép 3 giá trị (mục 3) vào biến kho GitHub, build lại (Run workflow, edition = store), tải `MusicPlayShow-msix`.
 4. **Start your submission**:
    - **Pricing and availability**: giá 3 USD (2.99), Free trial 7 days (mục 4).
    - **Properties**: Category **Music**. Privacy policy: app không thu thập dữ liệu cá nhân, không gửi gì lên mạng (chỉ hỏi Store về giấy phép); nếu Partner Center vẫn bắt URL thì cần một trang chính sách quyền riêng tư (vd trên Facebook/website Hải Tú Event).
@@ -115,10 +131,10 @@ Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên
 ⚠️ Máy dịch — nên nhờ người bản xứ đọc lại trước khi đăng. Ngôn ngữ khai báo trong gói: vi-VN, en-US, th-TH, zh-CN, zh-TW, id-ID, ja-JP, ko-KR, es-ES, pt-BR.
 
 ### Tiếng Việt (vi-VN)
-**Tên:** HTE ProPlayer Audio
+**Tên:** Music Play Show
 **Mô tả ngắn:** Phát nhạc cho sự kiện: danh sách phát, phím tắt từng bài, sóng âm và đếm ngược.
 **Mô tả:**
-HTE ProPlayer Audio là phần mềm phát nhạc cho người làm sự kiện, đám cưới, hội nghị và sân khấu. Mỗi bài là một thẻ lớn, bấm đúp là phát ngay, gán phím tắt riêng để bật đúng bài đúng lúc. Thấy rõ sóng âm, phổ tần và thời gian còn lại để không bị bất ngờ khi bài hết.
+Music Play Show là phần mềm phát nhạc cho người làm sự kiện, đám cưới, hội nghị và sân khấu. Mỗi bài là một thẻ lớn, bấm đúp là phát ngay, gán phím tắt riêng để bật đúng bài đúng lúc. Thấy rõ sóng âm, phổ tần và thời gian còn lại để không bị bất ngờ khi bài hết.
 **Tính năng:**
 - Nhiều danh sách phát, kéo thả file nhạc vào là xong
 - Phím tắt riêng cho từng bài, Space để phát / tạm dừng
@@ -129,10 +145,10 @@ HTE ProPlayer Audio là phần mềm phát nhạc cho người làm sự kiện,
 - Dùng thử miễn phí 7 ngày
 
 ### English (en-US)
-**Name:** HTE ProPlayer Audio
+**Name:** Music Play Show
 **Short description:** Music playback for live events: playlists, per-track hotkeys, waveform and countdown.
 **Description:**
-HTE ProPlayer Audio is a music player built for event, wedding, conference and stage operators. Every track is a big card: double-click to play, or give it its own hotkey to fire the right song at the right moment. The waveform, spectrum and countdown show exactly how much time is left, so a track never ends by surprise.
+Music Play Show is a music player built for event, wedding, conference and stage operators. Every track is a big card: double-click to play, or give it its own hotkey to fire the right song at the right moment. The waveform, spectrum and countdown show exactly how much time is left, so a track never ends by surprise.
 **Features:**
 - Multiple playlists, just drag and drop your music files
 - A hotkey for each track, Space to play / pause
@@ -143,10 +159,10 @@ HTE ProPlayer Audio is a music player built for event, wedding, conference and s
 - 7-day free trial
 
 ### ไทย (th-TH)
-**ชื่อ:** HTE ProPlayer Audio
+**ชื่อ:** Music Play Show
 **คำอธิบายสั้น:** เล่นเพลงสำหรับงานอีเวนต์: เพลย์ลิสต์ ปุ่มลัดแต่ละเพลง รูปคลื่นเสียง และนับถอยหลัง
 **คำอธิบาย:**
-HTE ProPlayer Audio คือโปรแกรมเล่นเพลงสำหรับผู้ควบคุมงานอีเวนต์ งานแต่งงาน งานประชุม และเวที แต่ละเพลงเป็นการ์ดขนาดใหญ่ ดับเบิลคลิกเพื่อเล่นทันที หรือกำหนดปุ่มลัดเฉพาะเพื่อเปิดเพลงที่ใช่ในเวลาที่ใช่ รูปคลื่นเสียง สเปกตรัม และการนับถอยหลังบอกเวลาที่เหลืออย่างชัดเจน
+Music Play Show คือโปรแกรมเล่นเพลงสำหรับผู้ควบคุมงานอีเวนต์ งานแต่งงาน งานประชุม และเวที แต่ละเพลงเป็นการ์ดขนาดใหญ่ ดับเบิลคลิกเพื่อเล่นทันที หรือกำหนดปุ่มลัดเฉพาะเพื่อเปิดเพลงที่ใช่ในเวลาที่ใช่ รูปคลื่นเสียง สเปกตรัม และการนับถอยหลังบอกเวลาที่เหลืออย่างชัดเจน
 **คุณสมบัติ:**
 - หลายเพลย์ลิสต์ ลากไฟล์เพลงมาวางได้เลย
 - ปุ่มลัดสำหรับแต่ละเพลง กด Space เพื่อเล่น / หยุดชั่วคราว
@@ -157,10 +173,10 @@ HTE ProPlayer Audio คือโปรแกรมเล่นเพลงสำ
 - ทดลองใช้ฟรี 7 วัน
 
 ### 简体中文 (zh-CN)
-**名称：** HTE ProPlayer Audio
+**名称：** Music Play Show
 **简短描述：** 活动现场音乐播放：播放列表、每首曲目快捷键、波形与倒计时。
 **描述：**
-HTE ProPlayer Audio 是为活动、婚礼、会议和舞台控台人员打造的音乐播放软件。每首曲目都是一张大卡片，双击即可播放，也可为其设置专属快捷键，在正确的时刻播放正确的音乐。波形、频谱和倒计时清楚显示剩余时间，曲目结束不再措手不及。
+Music Play Show 是为活动、婚礼、会议和舞台控台人员打造的音乐播放软件。每首曲目都是一张大卡片，双击即可播放，也可为其设置专属快捷键，在正确的时刻播放正确的音乐。波形、频谱和倒计时清楚显示剩余时间，曲目结束不再措手不及。
 **功能：**
 - 多个播放列表，直接拖放音乐文件
 - 每首曲目专属快捷键，空格键播放 / 暂停
@@ -171,10 +187,10 @@ HTE ProPlayer Audio 是为活动、婚礼、会议和舞台控台人员打造的
 - 7 天免费试用
 
 ### 繁體中文 (zh-TW)
-**名稱：** HTE ProPlayer Audio
+**名稱：** Music Play Show
 **簡短描述：** 活動現場音樂播放：播放清單、每首曲目快速鍵、波形與倒數計時。
 **描述：**
-HTE ProPlayer Audio 是為活動、婚禮、會議和舞台控台人員打造的音樂播放軟體。每首曲目都是一張大卡片，按兩下即可播放，也可為其設定專屬快速鍵，在正確的時刻播放正確的音樂。波形、頻譜和倒數計時清楚顯示剩餘時間，曲目結束不再措手不及。
+Music Play Show 是為活動、婚禮、會議和舞台控台人員打造的音樂播放軟體。每首曲目都是一張大卡片，按兩下即可播放，也可為其設定專屬快速鍵，在正確的時刻播放正確的音樂。波形、頻譜和倒數計時清楚顯示剩餘時間，曲目結束不再措手不及。
 **功能：**
 - 多個播放清單，直接拖放音樂檔案
 - 每首曲目專屬快速鍵，空白鍵播放 / 暫停
@@ -185,10 +201,10 @@ HTE ProPlayer Audio 是為活動、婚禮、會議和舞台控台人員打造的
 - 7 天免費試用
 
 ### Bahasa Indonesia (id-ID)
-**Nama:** HTE ProPlayer Audio
+**Nama:** Music Play Show
 **Deskripsi singkat:** Pemutar musik untuk acara: daftar putar, tombol pintas per lagu, gelombang suara, dan hitung mundur.
 **Deskripsi:**
-HTE ProPlayer Audio adalah pemutar musik untuk operator acara, pernikahan, konferensi, dan panggung. Setiap lagu tampil sebagai kartu besar: klik dua kali untuk memutar, atau beri tombol pintas sendiri agar lagu yang tepat diputar pada saat yang tepat. Gelombang suara, spektrum, dan hitung mundur menunjukkan sisa waktu dengan jelas.
+Music Play Show adalah pemutar musik untuk operator acara, pernikahan, konferensi, dan panggung. Setiap lagu tampil sebagai kartu besar: klik dua kali untuk memutar, atau beri tombol pintas sendiri agar lagu yang tepat diputar pada saat yang tepat. Gelombang suara, spektrum, dan hitung mundur menunjukkan sisa waktu dengan jelas.
 **Fitur:**
 - Banyak daftar putar, cukup seret dan lepas file musik
 - Tombol pintas untuk setiap lagu, Space untuk putar / jeda
@@ -199,10 +215,10 @@ HTE ProPlayer Audio adalah pemutar musik untuk operator acara, pernikahan, konfe
 - Uji coba gratis 7 hari
 
 ### 日本語 (ja-JP)
-**名前：** HTE ProPlayer Audio
+**名前：** Music Play Show
 **短い説明：** イベント向け音楽再生：プレイリスト、曲ごとのショートカット、波形、カウントダウン。
 **説明：**
-HTE ProPlayer Audio は、イベント、結婚式、会議、ステージのオペレーター向けの音楽プレーヤーです。各曲は大きなカードで表示され、ダブルクリックですぐ再生。曲ごとに専用ショートカットキーを割り当てれば、正しい曲を正しいタイミングで流せます。波形、スペクトラム、カウントダウンで残り時間がひと目でわかります。
+Music Play Show は、イベント、結婚式、会議、ステージのオペレーター向けの音楽プレーヤーです。各曲は大きなカードで表示され、ダブルクリックですぐ再生。曲ごとに専用ショートカットキーを割り当てれば、正しい曲を正しいタイミングで流せます。波形、スペクトラム、カウントダウンで残り時間がひと目でわかります。
 **機能：**
 - 複数のプレイリスト、音楽ファイルをドラッグ＆ドロップするだけ
 - 曲ごとのショートカットキー、スペースキーで再生 / 一時停止
@@ -213,10 +229,10 @@ HTE ProPlayer Audio は、イベント、結婚式、会議、ステージのオ
 - 7 日間の無料体験版
 
 ### 한국어 (ko-KR)
-**이름:** HTE ProPlayer Audio
+**이름:** Music Play Show
 **짧은 설명:** 행사용 음악 재생: 재생 목록, 곡별 단축키, 파형, 카운트다운.
 **설명:**
-HTE ProPlayer Audio는 행사, 결혼식, 컨퍼런스, 무대 오퍼레이터를 위한 음악 재생 프로그램입니다. 각 곡은 큰 카드로 표시되며, 두 번 클릭하면 바로 재생되고, 곡마다 단축키를 지정해 알맞은 순간에 알맞은 곡을 틀 수 있습니다. 파형, 스펙트럼, 카운트다운으로 남은 시간을 한눈에 확인합니다.
+Music Play Show는 행사, 결혼식, 컨퍼런스, 무대 오퍼레이터를 위한 음악 재생 프로그램입니다. 각 곡은 큰 카드로 표시되며, 두 번 클릭하면 바로 재생되고, 곡마다 단축키를 지정해 알맞은 순간에 알맞은 곡을 틀 수 있습니다. 파형, 스펙트럼, 카운트다운으로 남은 시간을 한눈에 확인합니다.
 **기능:**
 - 여러 재생 목록, 음악 파일을 끌어다 놓기만 하면 끝
 - 곡별 단축키, 스페이스로 재생 / 일시 정지
@@ -227,10 +243,10 @@ HTE ProPlayer Audio는 행사, 결혼식, 컨퍼런스, 무대 오퍼레이터�
 - 7일 무료 체험
 
 ### Español (es-ES)
-**Nombre:** HTE ProPlayer Audio
+**Nombre:** Music Play Show
 **Descripción breve:** Reproducción de música para eventos: listas, atajos por pista, forma de onda y cuenta atrás.
 **Descripción:**
-HTE ProPlayer Audio es un reproductor de música pensado para técnicos de eventos, bodas, conferencias y escenarios. Cada pista es una tarjeta grande: doble clic para reproducir, o asígnale su propio atajo de teclado para lanzar la canción justa en el momento justo. La forma de onda, el espectro y la cuenta atrás muestran el tiempo restante, para que ninguna pista termine por sorpresa.
+Music Play Show es un reproductor de música pensado para técnicos de eventos, bodas, conferencias y escenarios. Cada pista es una tarjeta grande: doble clic para reproducir, o asígnale su propio atajo de teclado para lanzar la canción justa en el momento justo. La forma de onda, el espectro y la cuenta atrás muestran el tiempo restante, para que ninguna pista termine por sorpresa.
 **Características:**
 - Varias listas de reproducción, solo arrastra y suelta tus archivos
 - Un atajo por pista, Espacio para reproducir / pausar
@@ -241,10 +257,10 @@ HTE ProPlayer Audio es un reproductor de música pensado para técnicos de event
 - Prueba gratuita de 7 días
 
 ### Português (Brasil) (pt-BR)
-**Nome:** HTE ProPlayer Audio
+**Nome:** Music Play Show
 **Descrição curta:** Reprodução de música para eventos: playlists, atalhos por faixa, forma de onda e contagem regressiva.
 **Descrição:**
-HTE ProPlayer Audio é um reprodutor de música feito para operadores de eventos, casamentos, conferências e palcos. Cada faixa é um cartão grande: clique duas vezes para tocar, ou dê a ela seu próprio atalho de teclado para soltar a música certa na hora certa. A forma de onda, o espectro e a contagem regressiva mostram o tempo restante, para nenhuma faixa acabar de surpresa.
+Music Play Show é um reprodutor de música feito para operadores de eventos, casamentos, conferências e palcos. Cada faixa é um cartão grande: clique duas vezes para tocar, ou dê a ela seu próprio atalho de teclado para soltar a música certa na hora certa. A forma de onda, o espectro e a contagem regressiva mostram o tempo restante, para nenhuma faixa acabar de surpresa.
 **Recursos:**
 - Várias playlists, basta arrastar e soltar os arquivos de música
 - Um atalho para cada faixa, Espaço para tocar / pausar

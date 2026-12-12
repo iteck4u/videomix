@@ -22,6 +22,10 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Cerrar</translation>
     </message>
+    <message>
+        <source>&lt;p style='line-height:150%; color:#c9ccd1'&gt;Trình phát nhạc cho sự kiện và sân khấu: nhiều danh sách phát, phím tắt cho từng bài, dạng sóng, phổ tần, fade và đếm ngược thời gian còn lại.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Mọi thứ chạy trên máy của bạn, không cần tài khoản.&lt;/p&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;p style='line-height:150%; color:#c9ccd1'&gt;Reproductor de música para eventos y escenarios: varias listas de reproducción, un atajo de teclado para cada pista, forma de onda, espectro, fundidos y cuenta atrás del tiempo restante.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Todo funciona en tu ordenador, sin necesidad de cuenta.&lt;/p&gt;</translation>
+    </message>
 </context>
 <context>
     <name>AudioEngine</name>
@@ -399,11 +403,17 @@
     </message>
     <message>
         <source>Mở nhật ký âm thanh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Abrir registro de audio</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Abrir registro de audio</translation>
     </message>
     <message>
         <source>Chưa có lần hụt tiếng nào được ghi.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Todavía no se ha registrado ningún corte de sonido.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Todavía no se ha registrado ningún corte de sonido.</translation>
+    </message>
+    <message>
+        <source>Dự án %1 (*.phatnhac)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Proyecto de %1 (*.phatnhac)</translation>
     </message>
 </context>
 <context>
@@ -823,9 +833,8 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translation>El archivo no tiene formato de proyecto.</translation>
     </message>
     <message>
-        <source>Đây không phải file dự án HTE ProPlayer.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
-        <translation>Este no es un archivo de proyecto de HTE ProPlayer.</translation>
+        <source>Đây không phải file dự án %1.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Este no es un archivo de proyecto de %1.</translation>
     </message>
 </context>
 <context>

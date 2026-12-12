@@ -12,7 +12,9 @@
 #include "help_dialog.h"
 #include "project_io.h"
 #include "theme.h"
+#ifndef HTE_NO_UPDATER
 #include "update_checker.h"
+#endif
 
 #include <QAction>
 #include <QActionGroup>
@@ -59,6 +61,8 @@
 
 // Cài từ Microsoft Store (gói MSIX): Store tự cập nhật -> tắt kiểm tra cập nhật.
 // Cài bằng HTEAudioSetup.exe / bản giải nén: kiểm tra trên server (kênh "hte-audio").
+// Bản Store (HTE_STORE_EDITION) không có mã kiểm tra cập nhật (HTE_NO_UPDATER).
+#ifndef HTE_NO_UPDATER
 static bool installedFromStorePackage()
 {
 #ifdef HTE_STORE_LICENSE
@@ -67,12 +71,16 @@ static bool installedFromStorePackage()
     return false;
 #endif
 }
+#endif
 
 #ifndef HTE_APP_VERSION
 #define HTE_APP_VERSION "0.0.0-dev"
 #endif
 #ifndef HTE_APP_DISPLAY_NAME
 #define HTE_APP_DISPLAY_NAME "HTE ProPlayer Audio"
+#endif
+#ifndef HTE_PROJECT_BRAND
+#define HTE_PROJECT_BRAND "HTE ProPlayer"
 #endif
 
 namespace {
@@ -145,7 +153,9 @@ bool isProjectFile(const QString &path)
 
 QString projectFilter()
 {
-    return trw("Dự án HTE ProPlayer (*.phatnhac)");
+    // Bản Store: "Dự án Music Play Show (*.phatnhac)"
+    return QCoreApplication::translate("AudioMainWindow", "Dự án %1 (*.phatnhac)")
+        .arg(QStringLiteral(HTE_PROJECT_BRAND));
 }
 
 QString defaultProjectDir()
@@ -262,12 +272,14 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
         }
     }
     buildLanguageMenu(fileMenu);
+#ifndef HTE_NO_UPDATER
     if (!installedFromStorePackage()) {
         m_updater = new UpdateChecker(this);
         connect(m_updater, &UpdateChecker::statusMessage, this, &AudioMainWindow::setStatus);
         QAction *actUpdate = fileMenu->addAction(tr("Kiểm tra cập nhật…"));
         connect(actUpdate, &QAction::triggered, this, [this]() { m_updater->check(false); });
     }
+#endif
     QAction *actAudioLog = fileMenu->addAction(tr("Mở nhật ký âm thanh"));
     connect(actAudioLog, &QAction::triggered, this, [this]() {
         const QString path = AudioEngine::logPath();
@@ -322,8 +334,10 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     if (QCoreApplication::arguments().size() == 1)
         QTimer::singleShot(0, this, &AudioMainWindow::recoverAutoSave);
     QTimer::singleShot(300, this, &AudioMainWindow::checkStoreLicense);
+#ifndef HTE_NO_UPDATER
     if (m_updater && !isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
         QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
+#endif
 
     // Màn phóng to mà chưa chọn cỡ giao diện: gợi ý 1 lần ở dòng trạng thái.
     if (!isDiagnosticRun()) {

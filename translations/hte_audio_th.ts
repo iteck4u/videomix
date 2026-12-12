@@ -22,6 +22,10 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>ปิด</translation>
     </message>
+    <message>
+        <source>&lt;p style='line-height:150%; color:#c9ccd1'&gt;Trình phát nhạc cho sự kiện và sân khấu: nhiều danh sách phát, phím tắt cho từng bài, dạng sóng, phổ tần, fade và đếm ngược thời gian còn lại.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Mọi thứ chạy trên máy của bạn, không cần tài khoản.&lt;/p&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;p style='line-height:150%; color:#c9ccd1'&gt;เครื่องเล่นเพลงสำหรับงานอีเวนต์และเวที: หลายเพลย์ลิสต์ ปุ่มลัดสำหรับทุกเพลง รูปคลื่นเสียง สเปกตรัม เฟด และนับถอยหลังเวลาที่เหลือ&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;ทุกอย่างทำงานบนคอมพิวเตอร์ของคุณ ไม่ต้องมีบัญชี&lt;/p&gt;</translation>
+    </message>
 </context>
 <context>
     <name>AudioEngine</name>
@@ -396,11 +400,17 @@
     </message>
     <message>
         <source>Mở nhật ký âm thanh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>เปิดบันทึกเสียง</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เปิดบันทึกเสียง</translation>
     </message>
     <message>
         <source>Chưa có lần hụt tiếng nào được ghi.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ยังไม่มีการบันทึกเสียงสะดุด</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ยังไม่มีการบันทึกเสียงสะดุด</translation>
+    </message>
+    <message>
+        <source>Dự án %1 (*.phatnhac)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>โปรเจกต์ %1 (*.phatnhac)</translation>
     </message>
 </context>
 <context>
@@ -820,9 +830,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translation>ไฟล์ไม่ใช่รูปแบบโปรเจกต์</translation>
     </message>
     <message>
-        <source>Đây không phải file dự án HTE ProPlayer.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
-        <translation>นี่ไม่ใช่ไฟล์โปรเจกต์ของ HTE ProPlayer</translation>
+        <source>Đây không phải file dự án %1.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ไฟล์นี้ไม่ใช่ไฟล์โปรเจกต์ %1</translation>
     </message>
 </context>
 <context>

@@ -31,7 +31,11 @@ static void logLine(const QString &s)
     // luôn ghi được cho user hiện tại, kể cả bản cài per-machine.
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dir);
+#ifdef HTE_STORE_EDITION
+    QFile f(dir + "/debug.log");
+#else
     QFile f(dir + "/haitu-debug.log");
+#endif
     if (f.open(QIODevice::Append | QIODevice::Text)) {
         QTextStream(&f) << QDateTime::currentDateTime().toString("hh:mm:ss.zzz")
                         << "  " << s << '\n';

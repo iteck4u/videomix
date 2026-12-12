@@ -22,6 +22,10 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>关闭</translation>
     </message>
+    <message>
+        <source>&lt;p style='line-height:150%; color:#c9ccd1'&gt;Trình phát nhạc cho sự kiện và sân khấu: nhiều danh sách phát, phím tắt cho từng bài, dạng sóng, phổ tần, fade và đếm ngược thời gian còn lại.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Mọi thứ chạy trên máy của bạn, không cần tài khoản.&lt;/p&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;p style='line-height:150%; color:#c9ccd1'&gt;面向活动和舞台的音乐播放器：多个播放列表、每首曲目的快捷键、波形、频谱、淡入淡出以及剩余时间倒计时。&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;一切都在你的电脑上运行，无需账户。&lt;/p&gt;</translation>
+    </message>
 </context>
 <context>
     <name>AudioEngine</name>
@@ -396,11 +400,17 @@
     </message>
     <message>
         <source>Mở nhật ký âm thanh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>打开音频日志</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>打开音频日志</translation>
     </message>
     <message>
         <source>Chưa có lần hụt tiếng nào được ghi.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>尚未记录到任何断音。</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>尚未记录到任何断音。</translation>
+    </message>
+    <message>
+        <source>Dự án %1 (*.phatnhac)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 项目 (*.phatnhac)</translation>
     </message>
 </context>
 <context>
@@ -820,9 +830,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translation>文件不是项目格式。</translation>
     </message>
     <message>
-        <source>Đây không phải file dự án HTE ProPlayer.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
-        <translation>这不是 HTE ProPlayer 项目文件。</translation>
+        <source>Đây không phải file dự án %1.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>这不是 %1 项目文件。</translation>
     </message>
 </context>
 <context>

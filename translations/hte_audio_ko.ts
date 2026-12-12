@@ -22,6 +22,10 @@
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>닫기</translation>
     </message>
+    <message>
+        <source>&lt;p style='line-height:150%; color:#c9ccd1'&gt;Trình phát nhạc cho sự kiện và sân khấu: nhiều danh sách phát, phím tắt cho từng bài, dạng sóng, phổ tần, fade và đếm ngược thời gian còn lại.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Mọi thứ chạy trên máy của bạn, không cần tài khoản.&lt;/p&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;p style='line-height:150%; color:#c9ccd1'&gt;행사와 무대를 위한 음악 플레이어: 여러 재생 목록, 곡마다 단축키, 파형, 스펙트럼, 페이드, 남은 시간 카운트다운.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;모든 것이 내 컴퓨터에서 실행되며 계정이 필요 없습니다.&lt;/p&gt;</translation>
+    </message>
 </context>
 <context>
     <name>AudioEngine</name>
@@ -396,11 +400,17 @@
     </message>
     <message>
         <source>Mở nhật ký âm thanh</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>오디오 로그 열기</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>오디오 로그 열기</translation>
     </message>
     <message>
         <source>Chưa có lần hụt tiếng nào được ghi.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>아직 기록된 소리 끊김이 없습니다.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>아직 기록된 소리 끊김이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Dự án %1 (*.phatnhac)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 프로젝트 (*.phatnhac)</translation>
     </message>
 </context>
 <context>
@@ -820,9 +830,8 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translation>프로젝트 형식의 파일이 아닙니다.</translation>
     </message>
     <message>
-        <source>Đây không phải file dự án HTE ProPlayer.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
-        <translation>HTE ProPlayer 프로젝트 파일이 아닙니다.</translation>
+        <source>Đây không phải file dự án %1.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 프로젝트 파일이 아닙니다.</translation>
     </message>
 </context>
 <context>

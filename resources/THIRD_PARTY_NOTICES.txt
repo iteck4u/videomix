@@ -1,7 +1,7 @@
-HTE ProPlayer Audio — Third-party software notices
-====================================================
+Third-party software notices
+============================
 
-HTE ProPlayer Audio uses the following open-source components. Each one keeps
+This program uses the following open-source components. Each one keeps
 its own license. Libraries under the (L)GPL are linked dynamically: they ship as
 separate files (DLLs / plugins) next to the program, so you may replace them
 with your own builds of the same version.

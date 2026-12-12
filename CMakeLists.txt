@@ -11,13 +11,36 @@ set(HTE_VERSION "0.8.1")
 # riêng "hte-audio"; khi chạy trong gói MSIX (Store) thì tắt, Store tự cập nhật.
 # Tên app + thư mục cài đặt RIÊNG nên chạy song song được với bản đầy đủ.
 # Xem docs/HANDOFF_AUDIO_ONLY.md.
+#
+# BA BẢN TÁCH RIÊNG, không lẫn nhau:
+#   1. Pro (mặc định)                -> HTE ProPlayer, có Video/YouTube.     HaiTuEvent.exe
+#   2. -DHTE_AUDIO_ONLY=ON            -> HTE ProPlayer Audio, bản cài .exe,
+#                                        tự kiểm tra cập nhật (kênh hte-audio). HTEAudio.exe
+#   3. -DHTE_STORE_EDITION=ON         -> Music Play Show, CHỈ để đóng gói .msix lên
+#                                        Microsoft Store: dùng thử 7 ngày, KHÔNG có
+#                                        kiểm tra cập nhật, không tên/logo Hải Tú.   MusicPlayShow.exe
+# Bản Store là bản chỉ âm thanh (tự bật HTE_AUDIO_ONLY), nhưng tên, icon, thư mục
+# cài đặt và exe riêng nên cài cùng máy với 2 bản kia không đè nhau.
 option(HTE_AUDIO_ONLY "Build bản chỉ âm thanh (không Video/YouTube)" OFF)
-set(HTE_AUDIO_APP_NAME "HTE ProPlayer Audio" CACHE STRING "Tên hiển thị của bản chỉ âm thanh")
-if(HTE_AUDIO_ONLY)
+option(HTE_STORE_EDITION "Build bản Microsoft Store (Music Play Show)" OFF)
+set(HTE_AUDIO_APP_NAME "HTE ProPlayer Audio" CACHE STRING "Tên hiển thị của bản chỉ âm thanh (.exe)")
+set(HTE_STORE_APP_NAME "Music Play Show" CACHE STRING "Tên hiển thị của bản Microsoft Store")
+if(HTE_STORE_EDITION)
+    set(HTE_AUDIO_ONLY ON)
+endif()
+if(HTE_STORE_EDITION)
+    set(HTE_DISPLAY_NAME "${HTE_STORE_APP_NAME}")
+    set(HTE_PROJECT_BRAND "${HTE_STORE_APP_NAME}")
+    set(HTE_EXE_NAME "MusicPlayShow")
+    message(STATUS "Build bản MICROSOFT STORE: ${HTE_DISPLAY_NAME} ${HTE_VERSION}")
+elseif(HTE_AUDIO_ONLY)
     set(HTE_DISPLAY_NAME "${HTE_AUDIO_APP_NAME}")
-    message(STATUS "Build bản CHỈ ÂM THANH: ${HTE_DISPLAY_NAME} ${HTE_VERSION}")
+    set(HTE_PROJECT_BRAND "HTE ProPlayer")
+    set(HTE_EXE_NAME "HTEAudio")
+    message(STATUS "Build bản CHỈ ÂM THANH (.exe): ${HTE_DISPLAY_NAME} ${HTE_VERSION}")
 else()
     set(HTE_DISPLAY_NAME "HTE ProPlayer")
+    set(HTE_PROJECT_BRAND "HTE ProPlayer")
 endif()
 
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
@@ -184,11 +207,13 @@ set(HTE_FULL_SOURCES
 # Chỉ bản âm thanh: cửa sổ chính gọn (chỉ trang Âm thanh).
 set(HTE_AUDIO_SOURCES
     src/app_language.h
-    src/update_checker.cpp
-    src/update_checker.h
     src/audio_main_window.cpp
     src/audio_main_window.h
 )
+# Bản Store: Store tự cập nhật -> không có mã kiểm tra cập nhật trong exe.
+if(NOT HTE_STORE_EDITION)
+    list(APPEND HTE_AUDIO_SOURCES src/update_checker.cpp src/update_checker.h)
+endif()
 
 if(HTE_AUDIO_ONLY)
     qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
@@ -218,8 +243,8 @@ if(HTE_AUDIO_ONLY)
         LUPDATE_OPTIONS -no-obsolete -locations none)
 
     # Microsoft Store: dùng thử 7 ngày rồi mua (Windows.Services.Store, C++/WinRT
-    # có sẵn trong Windows SDK). Chỉ có tác dụng khi app chạy từ gói MSIX của Store.
-    if(WIN32)
+    # có sẵn trong Windows SDK). CHỈ bản Store; bản .exe không có mã này.
+    if(WIN32 AND HTE_STORE_EDITION)
         option(HTE_STORE_LICENSE "Kiểm tra giấy phép Microsoft Store (dùng thử / đã mua)" ON)
         if(HTE_STORE_LICENSE)
             target_sources(hai_tu_event PRIVATE src/store_license.h src/store_license_win.cpp)
@@ -233,7 +258,11 @@ endif()
 
 # Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
 if(WIN32)
-    if(HTE_AUDIO_ONLY)
+    if(HTE_STORE_EDITION)
+        # icon + tên riêng (resources/icon_store.ico), exe MusicPlayShow.exe
+        target_sources(hai_tu_event PRIVATE resources/app_store.rc)
+        set_target_properties(hai_tu_event PROPERTIES OUTPUT_NAME "${HTE_EXE_NAME}")
+    elseif(HTE_AUDIO_ONLY)
         target_sources(hai_tu_event PRIVATE resources/app_audio.rc)
         # hai_tu_event.exe -> HTEAudio.exe (khác tên với bản đầy đủ)
         set_target_properties(hai_tu_event PROPERTIES OUTPUT_NAME "HTEAudio")
@@ -271,7 +300,13 @@ if(APPLE)
         # libvlc*.dylib nằm trong Contents/MacOS/lib (plugins VLC tự tìm ../lib)
         BUILD_RPATH "@executable_path/lib;${LIBVLC_DIR}/lib"
         INSTALL_RPATH "@executable_path/lib")
-    if(HTE_AUDIO_ONLY)
+    if(HTE_STORE_EDITION)
+        # Chưa làm bản Mac App Store; đặt sẵn tên + bundle id riêng.
+        set_target_properties(hai_tu_event PROPERTIES
+            OUTPUT_NAME "${HTE_EXE_NAME}"
+            MACOSX_BUNDLE_BUNDLE_NAME "${HTE_DISPLAY_NAME}"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "com.musicplayshow.player")
+    elseif(HTE_AUDIO_ONLY)
         # Bản âm thanh trên Mac: tên + bundle id riêng (chưa làm bản Mac App Store).
         set_target_properties(hai_tu_event PROPERTIES
             OUTPUT_NAME "HTEAudio"
@@ -314,9 +349,18 @@ endif()
 target_compile_definitions(hai_tu_event PRIVATE
     HTE_APP_VERSION="${HTE_VERSION}"
     HTE_APP_DISPLAY_NAME="${HTE_DISPLAY_NAME}"
+    HTE_PROJECT_BRAND="${HTE_PROJECT_BRAND}"
     HAITU_VLC_PLUGIN_PATH="${LIBVLC_DIR}/plugins"
     HAITU_FFMPEG_PATH="${_ffmpeg_path}")
-if(HTE_AUDIO_ONLY)
+if(HTE_STORE_EDITION)
+    # Thư mục cài đặt/tự lưu riêng: .../Music Play Show/Music Play Show
+    target_compile_definitions(hai_tu_event PRIVATE
+        HTE_AUDIO_ONLY=1
+        HTE_STORE_EDITION=1
+        HTE_NO_UPDATER=1
+        HTE_APP_SETTINGS_NAME="${HTE_DISPLAY_NAME}"
+        HTE_APP_ORG_NAME="${HTE_DISPLAY_NAME}")
+elseif(HTE_AUDIO_ONLY)
     target_compile_definitions(hai_tu_event PRIVATE
         HTE_AUDIO_ONLY=1
         HTE_UPDATE_PRODUCT="hte-audio"

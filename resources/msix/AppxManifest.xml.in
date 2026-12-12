@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  MSIX manifest for HTE ProPlayer Audio (Microsoft Store).
+  MSIX manifest for the Microsoft Store edition (Music Play Show, HTE_STORE_EDITION).
   The @...@ values are filled in by scripts/make_msix.ps1 from the values in
   Partner Center (Product identity page). See docs/HANDOFF_AUDIO_ONLY.md.
 -->
@@ -39,7 +39,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="HTEAudio" Executable="HTEAudio.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="@APP_ID@" Executable="@EXECUTABLE@" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="@DISPLAY_NAME@"
         Description="Music player for events: playlists, hotkeys, waveform, spectrum and countdown."
@@ -53,7 +53,7 @@
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="phatnhac">
-            <uap:DisplayName>HTE ProPlayer project</uap:DisplayName>
+            <uap:DisplayName>@DISPLAY_NAME@ project</uap:DisplayName>
             <uap:Logo>Assets\StoreLogo.png</uap:Logo>
             <uap:SupportedFileTypes>
               <uap:FileType>.phatnhac</uap:FileType>

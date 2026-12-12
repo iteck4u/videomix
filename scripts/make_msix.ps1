@@ -1,11 +1,12 @@
-# Đóng gói bản HTE ProPlayer Audio thành .msix CHƯA KÝ để nộp lên Microsoft Store.
+# Đóng gói bản Microsoft Store (Music Play Show, build -DHTE_STORE_EDITION=ON) thành
+# .msix CHƯA KÝ để nộp lên Microsoft Store.
 # Microsoft Store tự ký gói khi duyệt, nên không cần chứng chỉ.
 #
 # Ví dụ:
-#   pwsh scripts/make_msix.ps1 -AppDir dist/HTEAudio -OutDir dist `
-#       -IdentityName "12345HaiTuEvent.HTEProPlayerAudio" `
+#   pwsh scripts/make_msix.ps1 -AppDir dist/MusicPlayShow -OutDir dist `
+#       -IdentityName "12345XXXX.MusicPlayShow" `
 #       -Publisher "CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" `
-#       -PublisherDisplayName "Hai Tu Event"
+#       -PublisherDisplayName "<tên nhà phát hành trên Partner Center>"
 #
 # Ba giá trị Identity lấy ở Partner Center > ứng dụng > Product management >
 # Product identity (Package/Identity/Name, Package/Identity/Publisher,
@@ -13,10 +14,11 @@
 param(
     [Parameter(Mandatory = $true)][string]$AppDir,
     [string]$OutDir = "dist",
-    [string]$IdentityName = "HaiTuEvent.HTEProPlayerAudio",
-    [string]$Publisher = "CN=HaiTuEvent-PLACEHOLDER",
-    [string]$PublisherDisplayName = "Hai Tu Event",
-    [string]$DisplayName = "HTE ProPlayer Audio",
+    [string]$IdentityName = "MusicPlayShow.PLACEHOLDER",
+    [string]$Publisher = "CN=PLACEHOLDER",
+    [string]$PublisherDisplayName = "Music Play Show",
+    [string]$DisplayName = "Music Play Show",
+    [string]$Exe = "MusicPlayShow.exe",
     [string]$Version = ""
 )
 $ErrorActionPreference = "Stop"
@@ -32,7 +34,8 @@ if (-not $Version) {
 }
 Write-Host "MSIX: $DisplayName $Version  ($IdentityName / $Publisher)"
 
-if (-not (Test-Path (Join-Path $AppDir "HTEAudio.exe"))) { throw "Không thấy HTEAudio.exe trong $AppDir" }
+if (-not (Test-Path (Join-Path $AppDir $Exe))) { throw "Không thấy $Exe trong $AppDir" }
+$appId = ([IO.Path]::GetFileNameWithoutExtension($Exe)) -replace '[^A-Za-z0-9]', ''
 
 # Tìm makeappx / makepri trong Windows SDK (bản mới nhất)
 $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
@@ -56,6 +59,8 @@ $manifest = $manifest.Replace("@PUBLISHER@", (XmlEsc $Publisher))
 $manifest = $manifest.Replace("@PUBLISHER_DISPLAY_NAME@", (XmlEsc $PublisherDisplayName))
 $manifest = $manifest.Replace("@DISPLAY_NAME@", (XmlEsc $DisplayName))
 $manifest = $manifest.Replace("@VERSION@", $Version)
+$manifest = $manifest.Replace("@EXECUTABLE@", (XmlEsc $Exe))
+$manifest = $manifest.Replace("@APP_ID@", $appId)
 if ($manifest -match '@[A-Z_]+@') { throw "Manifest còn chỗ chưa điền: $($Matches[0])" }
 [IO.File]::WriteAllText((Join-Path $stage "AppxManifest.xml"), $manifest, (New-Object Text.UTF8Encoding($false)))
 
@@ -73,7 +78,9 @@ try {
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $safeVer = $Version
-$out = Join-Path (Resolve-Path $OutDir) "HTEProPlayerAudio_${safeVer}_x64.msix"
+$safeName = ($DisplayName -replace '[^A-Za-z0-9]', '')
+if (-not $safeName) { $safeName = $appId }
+$out = Join-Path (Resolve-Path $OutDir) "${safeName}_${safeVer}_x64.msix"
 & $makeappx pack /o /h SHA256 /d $stage /p $out | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "makeappx pack thất bại ($LASTEXITCODE)" }
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue

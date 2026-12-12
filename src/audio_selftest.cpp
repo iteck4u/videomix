@@ -34,6 +34,9 @@
 
 #include <vlc/vlc.h>
 
+#ifndef HTE_APP_DISPLAY_NAME
+#define HTE_APP_DISPLAY_NAME "HTE ProPlayer"
+#endif
 #ifndef HTE_APP_VERSION
 #define HTE_APP_VERSION "0.0.0-dev"
 #endif
@@ -609,7 +612,7 @@ void testFullPath(Report &r)
 int runAudioSelfTest(const QString &reportPath)
 {
     Report r;
-    r.lines << QStringLiteral("HTE ProPlayer %1 - tu kiem tra phan phat tieng").arg(QString::fromUtf8(HTE_APP_VERSION));
+    r.lines << QStringLiteral("%1 %2 - tu kiem tra phan phat tieng").arg(QString::fromUtf8(HTE_APP_DISPLAY_NAME), QString::fromUtf8(HTE_APP_VERSION));
     QElapsedTimer total;
     total.start();
     testBridge(r);

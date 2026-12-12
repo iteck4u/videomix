@@ -1,0 +1,30 @@
+#include <windows.h>
+
+// Bản MICROSOFT STORE (HTE_STORE_EDITION). Phiên bản đổi cùng lúc với app.rc.
+// Biểu tượng ứng dụng (Explorer / thanh taskbar).
+IDI_ICON1 ICON "icon_store.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,8,1,0
+ PRODUCTVERSION 0,8,1,0
+ FILEOS VOS__WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040a04b0"
+        BEGIN
+            VALUE "CompanyName",      "Music Play Show"
+            VALUE "FileDescription",  "Music Play Show"
+            VALUE "FileVersion",      "0.8.1.0"
+            VALUE "InternalName",     "MusicPlayShow"
+            VALUE "OriginalFilename", "MusicPlayShow.exe"
+            VALUE "ProductName",      "Music Play Show"
+            VALUE "ProductVersion",   "0.8.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x40a, 1200
+    END
+END

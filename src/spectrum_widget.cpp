@@ -150,7 +150,8 @@ void SpectrumWidget::setActive(bool on)
 
 void SpectrumWidget::drawLogo(QPainter &p, const QRect &r, int px, qreal alpha)
 {
-    // logo chìm "HTE ProPlayer" (khu trên kéo nhỏ vẫn thấy logo mà không tốn chỗ)
+    // logo chìm "HTE ProPlayer" (khu trên kéo nhỏ vẫn thấy logo mà không tốn chỗ).
+    // Bản Store: chữ "Music Play Show", không có HTE.
     const QFont old = p.font();
     QFont lf(QStringLiteral("Oswald"));
     lf.setBold(true);
@@ -159,8 +160,13 @@ void SpectrumWidget::drawLogo(QPainter &p, const QRect &r, int px, qreal alpha)
     QColor c = theme::color(theme::C::text);
     c.setAlphaF(float(alpha));
     p.setPen(c);
+#ifdef HTE_STORE_EDITION
+    p.drawText(r, Qt::AlignCenter, m_style == Circle ? QStringLiteral("Music\nPlay Show")
+                                                     : QStringLiteral("Music Play Show"));
+#else
     p.drawText(r, Qt::AlignCenter, m_style == Circle ? QStringLiteral("HTE\nProPlayer")
                                                      : QStringLiteral("HTE ProPlayer"));
+#endif
     p.setFont(old);
 }
 

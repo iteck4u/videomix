@@ -1,0 +1,55 @@
+# CLAUDE.md — ghi chú cho Claude Code (repo videomix / HTE ProPlayer)
+
+App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằng tiếng Việt, ngắn gọn.
+
+## Ba bản tách riêng, KHÔNG lẫn nhau (quyết định 12/12/2026)
+
+| Bản | Cờ CMake | Exe | Tên hiển thị | Cập nhật | Dùng thử | Đóng gói |
+|---|---|---|---|---|---|---|
+| **Pro** (có video, YouTube, màn chiếu) | (mặc định) | `HaiTuEvent.exe` | HTE ProPlayer | online | không | `installer.iss` |
+| **Audio .exe** | `-DHTE_AUDIO_ONLY=ON` | `HTEAudio.exe` | HTE ProPlayer Audio | online, kênh `hte-audio` | không | `installer_audio.iss` → `HTEAudioSetup.exe` |
+| **Store** | `-DHTE_STORE_EDITION=ON` | `MusicPlayShow.exe` | **Music Play Show** | không (Store tự cập nhật) | 7 ngày rồi mua (3 USD) | `scripts/make_msix.ps1` → `.msix` chưa ký |
+
+- Anh tập trung vào bản âm thanh. Bản Pro (video) không đẩy cập nhật cho người dùng nữa, nhưng vẫn giữ build được.
+- Bản Store = bản âm thanh + `HTE_STORE_EDITION` + `HTE_NO_UPDATER`:
+  - không biên dịch `update_checker.cpp`;
+  - có `store_license_win.cpp` (C++/WinRT, `/std:c++20`), chỉ khoá khi chạy trong gói MSIX;
+  - **không có chữ HTE / Hải Tú** ở bất kỳ chỗ nào người dùng thấy (tiêu đề, logo chìm trong khung Phổ tần, Giới thiệu, lọc file, thông báo bản quyền). Thêm chuỗi mới thì giữ quy tắc này: dùng `HTE_APP_DISPLAY_NAME` / `HTE_PROJECT_BRAND` hoặc `#ifdef HTE_STORE_EDITION`.
+  - Icon riêng "Showlane" (3 vạch danh sách + nút phát, nền xanh ngọc): `resources/icon_store.ico`, `resources/msix/Assets/*.png`, `resources/app_store.rc`.
+- Bản Audio .exe **không** có mã Store, không dùng thử; vẫn tự kiểm tra cập nhật.
+- Ba bản có tên cài đặt/thư mục dữ liệu riêng, cài cùng máy không đè nhau. Cả ba mở được `.phatnhac` (bên trong file vẫn `"app": "hai-tu-event"` để tương thích, đừng đổi).
+
+## Build — CHỈ khi anh Tuấn bảo
+
+- **Không tự build trên GitHub**, không thêm trigger `push` cho workflow: lượt CI để dành cho macOS. Mọi commit kèm `[skip ci]`.
+- Khi anh bảo build: Actions → **Build Windows** → Run workflow, nhánh `audio-only`, ô **edition** = `full` / `audio` / `store`.
+  - `audio` → artifact `HTEAudio-Windows-Setup` (HTEAudioSetup.exe) + `HTEAudio-Windows-test`.
+  - `store` → artifact `MusicPlayShow-msix` + `MusicPlayShow-Windows-test`.
+  - Identity của gói Store lấy từ biến kho `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_STORE_DISPLAY_NAME` (trống = "Music Play Show").
+- Trên máy Windows:
+  ```
+  cmake -S . -B build-audio -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=<Qt>\msvc2022_64 -DHTE_AUDIO_ONLY=ON
+  cmake -S . -B build-store -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=<Qt>\msvc2022_64 -DHTE_STORE_EDITION=ON
+  ```
+- Tự kiểm tra phần phát tiếng: `HTEAudio.exe --selftest-audio <file-báo-cáo>` (A1–A9, B, C phải OK).
+
+## Phiên bản
+
+- Giữ **0.8.1** cho mọi bản build thử. Không đổi số khi build thử.
+- Chỉ lên **0.8.2** khi anh đã thử xong và mọi bản sửa đã vào. Khi đổi: `CMakeLists.txt` (`HTE_VERSION`), `resources/app.rc`, `resources/app_audio.rc`, `resources/app_store.rc`, `installer.iss`, `installer_audio.iss`.
+
+## Nhánh và giới hạn
+
+- Làm trên nhánh `audio-only`. **Không đẩy** lên `audio-0.8`, `master`, `mac-fixes`.
+- Không đụng khoá ký số, secret, mật khẩu. Không ghi chúng vào repo.
+- Tạo tài khoản Partner Center, giữ tên "Music Play Show", nộp Store, mua bán: anh Tuấn tự làm.
+
+## Dịch giao diện (bản âm thanh + Store)
+
+- Chuỗi gốc tiếng Việt; bản dịch ở `translations/hte_audio_*.ts` (9 ngôn ngữ, máy dịch, có ghi chú cần người bản xứ xem lại).
+- Thêm chuỗi mới: `cmake --build <build> --target update_translations`, rồi điền bản dịch, không để `type="unfinished"`.
+- Khi chạy lupdate tay nhớ đưa cả `src/update_checker.cpp/.h` vào danh sách nguồn (bản Store không biên dịch chúng nhưng bản Audio .exe cần chuỗi dịch của chúng).
+
+## Tài liệu chi tiết
+
+- `docs/HANDOFF_AUDIO_ONLY.md`: bản âm thanh + Store (mục 0 là ba bản), Identity, nộp Store, mô tả Store 10 ngôn ngữ.

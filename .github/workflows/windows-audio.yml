@@ -1,17 +1,23 @@
-name: Build Windows - HTE ProPlayer Audio (Store)
+name: Build Windows - Audio (.exe) / Music Play Show (Store)
 
 # CHỈ chạy khi bấm "Run workflow", hoặc khi đẩy một tag tên audio-build-* (không tự
 # chạy khi push code thường) để đỡ tốn lượt build. Nút "Run workflow" chỉ hiện khi file
 # này có trên nhánh mặc định (master); trước đó build bằng tag: git tag audio-build-N && git push origin audio-build-N
 # Ba ô Identity lấy ở Partner Center > ứng dụng > Product management > Product identity.
 # Hoặc lưu 1 lần ở Settings > Secrets and variables > Actions > Variables:
-# MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_DISPLAY_NAME.
+# MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_STORE_DISPLAY_NAME
+# (bỏ trống MSIX_STORE_DISPLAY_NAME = dùng "Music Play Show"). Gói .msix chỉ tạo ở edition = store.
 # Để trống cả hai = dùng giá trị tạm (gói vẫn tạo được để thử, nhưng KHÔNG nộp Store được).
 on:
   push:
     tags: ['audio-build-*']
   workflow_dispatch:
     inputs:
+      edition:
+        description: 'audio = HTE ProPlayer Audio (bản cài .exe, cập nhật online) · store = Music Play Show (.msix cho Microsoft Store)'
+        type: choice
+        options: [audio, store]
+        default: audio
       identity_name:
         description: 'Package/Identity/Name (Partner Center)'
         required: false
@@ -25,12 +31,13 @@ on:
         required: false
         default: ''
       display_name:
-        description: 'Tên app đã giữ chỗ trên Partner Center'
+        description: 'Tên app đã giữ chỗ trên Partner Center (chỉ bản store)'
         required: false
-        default: 'HTE ProPlayer Audio'
+        default: ''
   # Gọi từ windows.yml (Run workflow > edition = audio) — xem docs/HANDOFF_AUDIO_ONLY.md
   workflow_call:
     inputs:
+      edition: { type: string, required: false, default: 'audio' }
       identity_name: { type: string, required: false, default: '' }
       publisher: { type: string, required: false, default: '' }
       publisher_display_name: { type: string, required: false, default: '' }
@@ -39,6 +46,11 @@ on:
 jobs:
   build:
     runs-on: windows-2022
+    env:
+      # audio = HTEAudio.exe + HTEAudioSetup.exe (cập nhật online, không dùng thử)
+      # store = MusicPlayShow.exe -> .msix (dùng thử 7 ngày, không cập nhật online)
+      EDITION: ${{ inputs.edition == 'store' && 'store' || 'audio' }}
+      APP_EXE: ${{ inputs.edition == 'store' && 'MusicPlayShow' || 'HTEAudio' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -90,10 +102,11 @@ jobs:
           $ff = Get-ChildItem "$tmp\ff" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
           Copy-Item $ff.FullName "third_party/ffmpeg/ffmpeg.exe"
 
-      - name: Build Release (HTE_AUDIO_ONLY)
+      - name: Build Release (${{ env.EDITION }})
         shell: pwsh
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DHTE_AUDIO_ONLY=ON
+          $flag = if ($env:EDITION -eq 'store') { "-DHTE_STORE_EDITION=ON" } else { "-DHTE_AUDIO_ONLY=ON" }
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" $flag
           if ($LASTEXITCODE -ne 0) { throw "CMake configure thất bại" }
           cmake --build build --config Release --parallel
           if ($LASTEXITCODE -ne 0) { throw "Build thất bại" }
@@ -102,11 +115,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $dist = "dist/HTEAudio"
+          $dist = "dist/$env:APP_EXE"
           New-Item -ItemType Directory -Force $dist | Out-Null
-          Copy-Item "build/Release/HTEAudio.exe" "$dist/"
+          Copy-Item "build/Release/$env:APP_EXE.exe" "$dist/"
           # Có bản dịch Qt (nút OK/Hủy, hộp chọn file) cho 10 ngôn ngữ
-          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-compiler-runtime --no-system-d3d-compiler --no-opengl-sw --skip-plugin-types position,generic "$dist\HTEAudio.exe"
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-compiler-runtime --no-system-d3d-compiler --no-opengl-sw --skip-plugin-types position,generic "$dist\$env:APP_EXE.exe"
           if ($LASTEXITCODE -ne 0) { throw "windeployqt thất bại" }
           Copy-Item "third_party/libvlc/bin/libvlc.dll","third_party/libvlc/bin/libvlccore.dll" "$dist/"
           Copy-Item "third_party/libvlc/plugins" "$dist/plugins" -Recurse
@@ -136,7 +149,7 @@ jobs:
       - name: Chạy thử 15 giây (bắt lỗi thiếu DLL)
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "dist/HTEAudio/HTEAudio.exe" -PassThru
+          $p = Start-Process -FilePath "dist/$env:APP_EXE/$env:APP_EXE.exe" -PassThru
           Start-Sleep -Seconds 15
           if ($p.HasExited) { throw "App THOÁT sớm (mã $($p.ExitCode))" }
           Write-Host "App vẫn chạy sau 15s -> OK"
@@ -146,21 +159,22 @@ jobs:
         shell: pwsh
         run: |
           $rep = Join-Path $pwd "selftest_audio.txt"
-          $p = Start-Process -FilePath "dist/HTEAudio/HTEAudio.exe" -ArgumentList "--selftest-audio", "`"$rep`"" -PassThru
+          $p = Start-Process -FilePath "dist/$env:APP_EXE/$env:APP_EXE.exe" -ArgumentList "--selftest-audio", "`"$rep`"" -PassThru
           $null = $p.Handle
           if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Tự kiểm tra bị TREO (quá 3 phút)" }
           if (Test-Path $rep) { Get-Content $rep } else { Write-Host "Không có file báo cáo" }
           if ($p.ExitCode -ne 0) { throw "Tự kiểm tra phần phát tiếng LỖI (mã $($p.ExitCode))" }
 
-      - name: Tạo gói .msix (chưa ký, Store tự ký)
+      - name: Tạo gói .msix (chưa ký, Store tự ký) - chỉ bản store
+        if: ${{ env.EDITION == 'store' }}
         shell: pwsh
         env:
           IN_NAME: ${{ inputs.identity_name || vars.MSIX_IDENTITY_NAME }}
           IN_PUB: ${{ inputs.publisher || vars.MSIX_PUBLISHER }}
           IN_PUBDN: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME }}
-          IN_DN: ${{ inputs.display_name || vars.MSIX_DISPLAY_NAME }}
+          IN_DN: ${{ inputs.display_name || vars.MSIX_STORE_DISPLAY_NAME || 'Music Play Show' }}
         run: |
-          $a = @{ AppDir = "dist/HTEAudio"; OutDir = "dist/msix" }
+          $a = @{ AppDir = "dist/$env:APP_EXE"; OutDir = "dist/msix"; Exe = "$env:APP_EXE.exe" }
           if ($env:IN_NAME)  { $a.IdentityName = $env:IN_NAME }
           if ($env:IN_PUB)   { $a.Publisher = $env:IN_PUB }
           if ($env:IN_PUBDN) { $a.PublisherDisplayName = $env:IN_PUBDN }
@@ -168,7 +182,8 @@ jobs:
           & ./scripts/make_msix.ps1 @a
           if (-not $env:IN_PUB) { Write-Warning "Đang dùng Identity TẠM: gói này để thử, chưa nộp Store được." }
 
-      - name: Inno Setup -> HTEAudioSetup.exe (bản cài để thử, không qua Store)
+      - name: Inno Setup -> HTEAudioSetup.exe (bản Audio .exe, cập nhật online)
+        if: ${{ env.EDITION == 'audio' }}
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress | Out-Null
@@ -176,6 +191,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC thất bại" }
 
       - uses: actions/upload-artifact@v4
+        if: ${{ env.EDITION == 'audio' }}
         with:
           name: HTEAudio-Windows-Setup
           path: dist/HTEAudioSetup.exe
@@ -183,13 +199,14 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: HTEAudio-Windows-test
-          path: dist/HTEAudio
+          name: ${{ env.APP_EXE }}-Windows-test
+          path: dist/${{ env.APP_EXE }}
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
+        if: ${{ env.EDITION == 'store' }}
         with:
-          name: HTEAudio-msix
+          name: MusicPlayShow-msix
           path: dist/msix/*.msix
           if-no-files-found: error
 

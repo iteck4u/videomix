@@ -9,6 +9,10 @@
 #include <QJsonObject>
 #include <QSaveFile>
 
+#ifndef HTE_PROJECT_BRAND
+#define HTE_PROJECT_BRAND "HTE ProPlayer"
+#endif
+
 namespace {
 
 QJsonObject cueToJson(const Cue &c)
@@ -184,7 +188,8 @@ QString ProjectIO::load(AppState &state, const QString &path)
 
     const QJsonObject root = doc.object();
     if (root["app"].toString() != "hai-tu-event")
-        return QCoreApplication::translate("ProjectIO", "Đây không phải file dự án HTE ProPlayer.");
+        return QCoreApplication::translate("ProjectIO", "Đây không phải file dự án %1.")
+            .arg(QStringLiteral(HTE_PROJECT_BRAND));
     const int fileVersion = root["version"].toInt(1);
 
     state.cues.clear();
