@@ -1,0 +1,78 @@
+# HTE ProPlayer 0.8: phổ khớp tiếng (nhánh `audio-0.8`)
+
+Nhánh `audio-0.8` tách từ `mac-fixes`. `master` và `mac-fixes` không bị đụng.
+
+> **Chưa thử trên card âm thanh thật.** Mã đã build qua CI cho Mac (Intel, Apple silicon) và Windows, Windows có chạy thử 15 giây trên máy CI (máy đó không có card âm thanh thật). Chưa ai nghe thử. Đừng dùng cho show trước khi đi hết danh sách thử ở mục 4.
+
+## 1. Đã đổi gì
+
+| Commit | Nội dung |
+|---|---|
+| Âm thanh 1/5 | Thêm `src/audio_output.*`: đường ra loa riêng bằng QAudioSink (thread riêng, đệm 120 ms) và bộ đệm `PcmBridge` canh mẫu theo giờ VLC yêu cầu |
+| Âm thanh 2/5 | `spectrum_analyzer.*`: phổ lấy đúng đoạn mẫu đang kêu (FFT 4096, tâm cửa sổ = bây giờ − Lệch phổ), cột rơi nhanh hơn |
+| Âm thanh 3/5 | `audio_engine.*`: bỏ VLC thứ hai dùng để vẽ phổ. Còn một VLC chỉ giải mã; âm lượng và fade nhân trên từng mẫu (giữ đường cong cũ); tự chuyển card khi rút/cắm |
+| Âm thanh 4/5 | `audio_page.*`: danh sách card mới (có "Mặc định hệ thống"), ô **Lệch phổ** (ms), lưu card theo id + tên |
+| Âm thanh 5/5 | Lên **0.8.0** (một chỗ `HTE_VERSION` trong `CMakeLists.txt`, cộng `installer.iss` và `resources/app.rc`), CI chạy trên nhánh này |
+| Tài liệu | `docs/AUDIO_ENGINE_RESEARCH.md` (các app khác làm thế nào, có hơn VLC không), file này |
+
+Không đổi: video, YouTube, định dạng `.phatnhac`, chế độ xem trước.
+
+Cách dùng mới trên trang Âm thanh:
+
+- **Card âm thanh:** "Mặc định hệ thống (tên card)" đi theo card mặc định của máy. Chọn card cụ thể thì app nhớ card đó; rút ra thì tạm phát qua mặc định và báo một dòng, cắm lại thì tự quay về.
+- **Lệch phổ:** số ms phổ được lùi lại. Card dây thường để 0. Loa Bluetooth thử 150–250 ms. Số âm nếu phổ chậm hơn tiếng.
+
+## 2. Đồng bộ về máy
+
+```
+git fetch origin
+git switch audio-0.8
+git pull
+```
+
+Muốn quay lại bản trước: `git switch mac-fixes`.
+
+## 3. Bản build ở đâu
+
+GitHub → iteck4u/videomix → Actions → chọn lần chạy mới nhất của nhánh `audio-0.8`:
+
+- **Build macOS** → `HaiTuEvent-macOS-arm64` (Apple silicon), `HaiTuEvent-macOS-x86_64` (Intel)
+- **Build Windows** → `HaiTuEvent-Windows-Setup`
+
+Máy đang chạy 0.7.0 chỉ thấy bản 0.8 khi anh đưa file lên máy chủ cập nhật như mọi lần.
+
+## 4. Danh sách thử trên card thật
+
+Đánh dấu từng dòng, ghi lại card nào, máy nào.
+
+**Cơ bản**
+- [ ] Phát một bài: tiếng ra, phổ nhảy đúng nhịp (nhìn trống kick)
+- [ ] Pause rồi phát tiếp: không "bụp", không mất đoạn
+- [ ] Tua nhiều lần liên tục: tiếng theo kịp, không kẹt
+- [ ] Hết bài: đuôi bài không bị cụt, bài sau vào đúng
+- [ ] In-point / out-point, fade-in / fade-out như bản cũ
+- [ ] Âm lượng chung và từng bài to/nhỏ như bản 0.7 (so cùng một bài)
+- [ ] Âm lượng trên 100%: Windows to hơn như cũ, Mac giữ ở mức 100% như cũ
+
+**Card**
+- [ ] Card USB (mixer, sound card ngoài)
+- [ ] Loa Bluetooth: chỉnh Lệch phổ tới khi khớp, ghi lại số ms
+- [ ] Card đặt 44,1 kHz và card đặt 48 kHz
+- [ ] Đổi card trong lúc đang phát (tiếng phải tiếp đúng chỗ)
+- [ ] Rút card USB khi đang phát: app chuyển sang mặc định, báo một dòng, không crash
+- [ ] Cắm lại: app tự quay về card đó
+- [ ] Đổi card mặc định trong Windows/macOS khi đang chọn "Mặc định hệ thống"
+- [ ] Mở file show cũ: card đã lưu ở 0.7 được nhận lại theo tên (trên Mac có thể phải chọn lại một lần)
+
+**Show**
+- [ ] Chạy liên tục ít nhất 2 tiếng: phổ vẫn khớp, tiếng không rè
+- [ ] Video nặng + YouTube cùng lúc: tiếng không rè, CPU không tăng nhiều so với 0.7
+- [ ] Cửa sổ ra màn LED mở: không bị tiếng đôi
+
+Gặp lỗi thì ghi: bước nào, card nào, máy nào, có thông báo gì trên trang Âm thanh.
+
+## 5. Còn giới hạn
+
+- VLC 3 chỉ đưa mẫu 16-bit cho app, nên đường ra là 16-bit (đủ cho loa show).
+- Độ trễ ra loa khoảng 120 ms cộng độ trễ của card; phổ đã được lùi bằng con số này. Bluetooth thì máy không đo được, phải dùng ô Lệch phổ.
+- Không có ASIO; Windows dùng WASAPI qua Qt.
