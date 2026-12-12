@@ -634,7 +634,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
             c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
             m_preview->applyLiveGeometry(c);
             if (m_outputOpen)
-                m_output->playCue(c, 0);
+                m_output->applyLiveGeometry(c);
         }
     });
     // Thanh điều khiển DUY NHẤT: khi đang ở tab YouTube thì các nút này lái hàng
