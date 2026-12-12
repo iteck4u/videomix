@@ -48,6 +48,7 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QActionGroup>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPlainTextEdit>
@@ -958,7 +959,26 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_updater = new UpdateChecker(this);
     connect(m_updater, &UpdateChecker::statusMessage, this,
             [this](const QString &t, bool err) { setStatus(t, err); });
+    // Cỡ giao diện: lưu % rồi áp ở lần mở app sau (QT_SCALE_FACTOR, xem main.cpp).
     fileMenu->addSeparator();
+    {
+        QMenu *scaleMenu = fileMenu->addMenu("Cỡ giao diện");
+        const int cur = QSettings().value(QStringLiteral("ui/scalePercent"), 100).toInt();
+        auto *grp = new QActionGroup(scaleMenu);
+        grp->setExclusive(true);
+        for (int pct : {70, 80, 90, 100, 110, 125}) {
+            QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral("100% (theo Windows)")
+                                                         : QStringLiteral("%1%").arg(pct));
+            a->setCheckable(true);
+            a->setChecked(pct == cur);
+            grp->addAction(a);
+            connect(a, &QAction::triggered, this, [this, pct]() {
+                QSettings().setValue(QStringLiteral("ui/scalePercent"), pct);
+                QMessageBox::information(this, "Cỡ giao diện",
+                                         QStringLiteral("Đã chọn cỡ %1%. Đóng rồi mở lại app để áp dụng.").arg(pct));
+            });
+        }
+    }
     QAction *actUpdate = fileMenu->addAction("Kiểm tra cập nhật…");
     connect(actUpdate, &QAction::triggered, this, [this]() { m_updater->check(false); });
 
