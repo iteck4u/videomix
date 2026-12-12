@@ -32,6 +32,7 @@ Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biế
 
 Kết quả (Artifacts):
 - `HTEAudio-Windows-test`: thư mục app, chạy thẳng `HTEAudio.exe` để thử (không khoá dùng thử).
+- `HTEAudio-Windows-Setup`: `HTEAudioSetup.exe`, bộ cài để thử trên máy (Start menu, lối tắt Desktop, gỡ trong Settings > Apps). Cài riêng thư mục, chạy song song với HTE đầy đủ; không qua Store nên không khoá dùng thử. Mã: `installer_audio.iss`.
 - `HTEAudio-msix`: `HTEProPlayerAudio_0.8.1.0_x64.msix` **chưa ký** — đúng loại để nộp Store, Store tự ký.
 - `selftest-audio-windows`: báo cáo tự kiểm tra phần phát tiếng.
 

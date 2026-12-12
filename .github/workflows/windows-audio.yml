@@ -168,6 +168,19 @@ jobs:
           & ./scripts/make_msix.ps1 @a
           if (-not $env:IN_PUB) { Write-Warning "Đang dùng Identity TẠM: gói này để thử, chưa nộp Store được." }
 
+      - name: Inno Setup -> HTEAudioSetup.exe (bản cài để thử, không qua Store)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer_audio.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC thất bại" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HTEAudio-Windows-Setup
+          path: dist/HTEAudioSetup.exe
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@v4
         with:
           name: HTEAudio-Windows-test
