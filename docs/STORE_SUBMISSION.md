@@ -185,6 +185,16 @@ Muốn ảnh nổi hơn: thêm một dòng chữ ngắn phía trên mỗi ảnh 
 
 ---
 
+### Ảnh đã làm (12/12/2026)
+
+Trong `docs/store_screenshots/` (1920×1080, ảnh gốc giữ nguyên cỡ, không phóng to), mỗi ảnh có bản `en_` và `vi_`:
+
+1. `*_1_hotkeys.png`: màn chính, phím tắt từng bài, đồng hồ VU, đếm ngược.
+2. `*_2_trim_fade.png`: hộp Volume & trim (cắt đầu/cuối, fade, âm lượng).
+3. `*_3_spectrum_rename.png`: phổ tần dạng cột có giữ đỉnh, hộp đổi tên.
+
+Còn thiếu so với 6 ảnh gợi ý: nhiều danh sách phát (có tên theo chương trình) và menu chọn thiết bị âm thanh. Ảnh hiện dùng tên file thử (`1 (2).mp3`, `fgf`) và tên danh sách tiếng Việt trong giao diện tiếng Anh; nên chụp lại với tên bài và danh sách gọn. Dựng lại ảnh: sửa đường dẫn ảnh gốc trong `scripts/make_store_screenshots.py` rồi chạy `python3 scripts/make_store_screenshots.py <thư mục ra>` (cần Pillow).
+
 ## Phần D. Sau khi lên Store
 
 - Đánh giá sao giúp app lên cao trong kết quả tìm kiếm. Nhờ vài người đã dùng thật vào chấm và viết nhận xét thật (không chấm hộ, không đổi quà lấy đánh giá, Store cấm).
