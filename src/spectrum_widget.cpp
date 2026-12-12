@@ -7,6 +7,8 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPolygonF>
+#include <QRadialGradient>
 #include <QTimer>
 
 #include <cmath>
@@ -32,12 +34,16 @@ QColor barColor(double v)
     return v < 0.6 ? mix(lo, mid, v / 0.6) : mix(mid, hi, (v - 0.6) / 0.4);
 }
 
-// RMS 0..1 -> 0..1 trên thang -48..0 dBFS
-float vuScale(float rms)
-{
-    const float db = 20.0f * std::log10(rms + 1e-6f);
-    return qBound(0.0f, (db + 48.0f) / 48.0f, 1.0f);
-}
+// Đồng hồ VU analog: 0 VU = -18 dBFS RMS (mức chuẩn phổ biến của âm thanh số).
+// Kim lệch tỉ lệ với ĐIỆN ÁP (như VU thật): hết thang = +3 VU (141%), nên 0 VU ở ~71%.
+constexpr float kVuRefRms = 0.12589f;   // 10^(-18/20)
+constexpr float kVuFull = 1.41254f;     // +3 dB
+float vuTarget(float rms) { return (rms / kVuRefRms) / kVuFull; }
+double vuPosOfDb(double vu) { return std::pow(10.0, vu / 20.0) / kVuFull; }
+
+// Giữ đỉnh (kiểu dạng cột): giữ ~0.6 s rồi rơi chậm hơn cột chính.
+constexpr int kPeakHoldTicks = 18;      // x 33 ms
+constexpr float kPeakFall = 0.007f;     // mỗi khung (~4,7 s rơi hết thang)
 
 } // namespace
 
@@ -67,7 +73,18 @@ void SpectrumWidget::setStyle(int s)
         return;
     m_style = s;
     m_peaks.clear();
-    m_vu[0] = m_vu[1] = m_vuPeak[0] = m_vuPeak[1] = 0;
+    m_peakHoldTicks.clear();
+    m_needle[0] = m_needle[1] = m_needleVel[0] = m_needleVel[1] = 0;
+    update();
+}
+
+void SpectrumWidget::setPeakHold(bool on)
+{
+    if (on == m_peakHold)
+        return;
+    m_peakHold = on;
+    m_peaks.clear();
+    m_peakHoldTicks.clear();
     update();
 }
 
@@ -78,21 +95,39 @@ void SpectrumWidget::tick()
             // VU không cần FFT -> nhẹ hơn
             float lr[2];
             m_analyzer->levels(lr[0], lr[1]);
+            // Kim = khối lượng + lò xo + giảm chấn (wn 13.5 rad/s, zeta 0.78):
+            // lên/xuống ~300 ms tới 99%, vọt quá ~1% như cơ cấu VU thật.
+            constexpr float wn = 13.5f, zeta = 0.78f;
+            constexpr int sub = 4;
+            const float dt = float(m_timer->interval()) / 1000.0f / sub;
             for (int c = 0; c < 2; ++c) {
-                const float v = vuScale(lr[c]);
-                if (v > m_vu[c])
-                    m_vu[c] += (v - m_vu[c]) * 0.6f; // lên nhanh
-                else
-                    m_vu[c] = qMax(v, m_vu[c] - 0.025f); // xuống chậm
-                m_vuPeak[c] = qMax(m_vu[c], m_vuPeak[c] - 0.006f);
+                const float target = qMin(vuTarget(lr[c]), 1.15f);
+                for (int k = 0; k < sub; ++k) {
+                    const float a = wn * wn * (target - m_needle[c]) - 2.0f * zeta * wn * m_needleVel[c];
+                    m_needleVel[c] += a * dt;
+                    m_needle[c] += m_needleVel[c] * dt;
+                }
+                // chốt chặn cơ khí hai đầu thang
+                if (m_needle[c] < -0.02f) { m_needle[c] = -0.02f; m_needleVel[c] = qMax(0.0f, m_needleVel[c]); }
+                if (m_needle[c] > 1.06f) { m_needle[c] = 1.06f; m_needleVel[c] = qMin(0.0f, m_needleVel[c]); }
             }
         } else {
             m_bars = m_analyzer->bars(m_nBars);
-            if (m_style == Led) {
-                if (m_peaks.size() != m_bars.size())
+            if (m_peakHold) {
+                if (m_peaks.size() != m_bars.size()) {
                     m_peaks = QVector<float>(m_bars.size(), 0.0f);
-                for (int i = 0; i < m_bars.size(); ++i)
-                    m_peaks[i] = qMax(m_bars[i], m_peaks[i] - 0.012f); // đỉnh rơi chậm
+                    m_peakHoldTicks = QVector<int>(m_bars.size(), 0);
+                }
+                for (int i = 0; i < m_bars.size(); ++i) {
+                    if (m_bars[i] >= m_peaks[i]) {
+                        m_peaks[i] = m_bars[i];
+                        m_peakHoldTicks[i] = kPeakHoldTicks;
+                    } else if (m_peakHoldTicks[i] > 0) {
+                        --m_peakHoldTicks[i];
+                    } else {
+                        m_peaks[i] = qMax(m_bars[i], m_peaks[i] - kPeakFall);
+                    }
+                }
             }
         }
     }
@@ -107,7 +142,8 @@ void SpectrumWidget::setActive(bool on)
         m_timer->stop();
         m_bars.clear();
         m_peaks.clear();
-        m_vu[0] = m_vu[1] = m_vuPeak[0] = m_vuPeak[1] = 0;
+        m_peakHoldTicks.clear();
+        m_needle[0] = m_needle[1] = m_needleVel[0] = m_needleVel[1] = 0;
         update();
     }
 }
@@ -168,7 +204,6 @@ void SpectrumWidget::paintEvent(QPaintEvent *)
         paintCircle(p, w, h);
         return;
     case Vu:
-        drawLogo(p, rect(), qBound(12, qMin(w / 7, h / 3), 44));
         paintVu(p, w, h);
         return;
     default:
@@ -206,6 +241,15 @@ void SpectrumWidget::paintBars(QPainter &p, int w, int areaH)
         const double x = i * bw;
         p.drawRoundedRect(QRectF(x + 1, areaH - bh, bw - 2, bh), 2, 2);
     }
+    if (m_peakHold && m_peaks.size() == n) {
+        p.setBrush(theme::color(theme::C::specPeak));
+        for (int i = 0; i < n; ++i) {
+            if (m_peaks[i] < 0.01f)
+                continue;
+            const double y = areaH - 2 - m_peaks[i] * (areaH - 4);
+            p.drawRect(QRectF(i * bw + 1, y, bw - 2, 2));
+        }
+    }
 }
 
 // ---- Cột LED: cột chia ô vuông (xanh -> vàng -> đỏ), vạch đỉnh rơi chậm ----
@@ -237,7 +281,7 @@ void SpectrumWidget::paintLed(QPainter &p, int w, int areaH)
         p.drawLine(0, y, w, y);
     }
     // vạch đỉnh
-    if (m_peaks.size() == n) {
+    if (m_peakHold && m_peaks.size() == n) {
         p.setPen(Qt::NoPen);
         p.setBrush(theme::color(theme::C::specPeak));
         for (int i = 0; i < n; ++i) {
@@ -289,6 +333,17 @@ void SpectrumWidget::paintCurve(QPainter &p, int w, int areaH)
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(theme::color(theme::C::specPeak), 2.0));
     p.drawPath(line);
+    if (m_peakHold && m_peaks.size() == n) {
+        // đường đỉnh: nét mảnh đứt quãng phía trên đường chính
+        QPolygonF pk;
+        pk.reserve(n);
+        for (int i = 0; i < n; ++i)
+            pk << QPointF((i + 0.5) * bw, areaH - 1 - m_peaks[i] * (areaH - 3));
+        QColor c = theme::color(theme::C::specPeak);
+        c.setAlphaF(0.85f);
+        p.setPen(QPen(c, 1.2, Qt::DashLine));
+        p.drawPolyline(pk);
+    }
     p.setRenderHint(QPainter::Antialiasing, false);
 }
 
@@ -309,6 +364,16 @@ void SpectrumWidget::paintMirror(QPainter &p, int w, int areaH)
     for (int i = 0; i < n; ++i) {
         const double bh = qMax(1.0, m_bars[i] * (mid - 1));
         p.drawRect(QRectF(i * bw + 1, mid - bh, bw - 2, 2 * bh));
+    }
+    if (m_peakHold && m_peaks.size() == n) {
+        p.setBrush(theme::color(theme::C::specPeak));
+        for (int i = 0; i < n; ++i) {
+            if (m_peaks[i] < 0.01f)
+                continue;
+            const double ph = m_peaks[i] * (mid - 1);
+            p.drawRect(QRectF(i * bw + 1, mid - ph - 1, bw - 2, 2));
+            p.drawRect(QRectF(i * bw + 1, mid + ph - 1, bw - 2, 2));
+        }
     }
     p.setPen(theme::color(theme::C::borderStrong));
     p.drawLine(0, int(mid), w, int(mid));
@@ -340,64 +405,181 @@ void SpectrumWidget::paintCircle(QPainter &p, int w, int h)
             const double l = qMax(1.5, v * len);
             p.setPen(QPen(barColor(v), pw, Qt::SolidLine, Qt::FlatCap));
             p.drawLine(QPointF(cx + ca * r0, cy + sa * r0), QPointF(cx + ca * (r0 + l), cy + sa * (r0 + l)));
+            if (m_peakHold && m_peaks.size() == n && m_peaks[i] > 0.01f) {
+                const double pl = qMax(2.0, m_peaks[i] * len);
+                p.setPen(QPen(theme::color(theme::C::specPeak), pw, Qt::SolidLine, Qt::FlatCap));
+                p.drawLine(QPointF(cx + ca * (r0 + pl - 2), cy + sa * (r0 + pl - 2)),
+                           QPointF(cx + ca * (r0 + pl), cy + sa * (r0 + pl)));
+            }
         }
     }
     p.setRenderHint(QPainter::Antialiasing, false);
 }
 
-// ---- Đồng hồ VU: 2 thanh L/R theo dB, vạch đỉnh ----
+// ---- Đồng hồ VU kim analog (mặt vàng kem, thang -20..+3 VU, vùng đỏ trên 0) ----
+// Khung rộng: 2 đồng hồ L / R cạnh nhau. Khung hẹp: 1 đồng hồ (trung bình 2 kênh).
 void SpectrumWidget::paintVu(QPainter &p, int w, int h)
 {
-    const int labelH = theme::kFsSmall + 4;
-    const int nameW = 16;
-    const int left = nameW + 4, right = w - 8;
-    const int mw = qMax(20, right - left);
-    const int gap = 6;
-    const int bh = qBound(6, (h - labelH - gap - 8) / 2, 34);
-    const int top = qMax(2, (h - labelH - (2 * bh + gap)) / 2);
+    const double aspect = 1.45; // rộng / cao của 1 mặt đồng hồ
+    const bool two = w >= h * aspect * 1.6;
+    const int n = two ? 2 : 1;
+    const double gap = two ? qMax(6.0, w * 0.02) : 0.0;
+    const double cellW = (w - gap * (n - 1)) / n;
+    double dw = qMin(cellW, h * aspect);
+    double dh = dw / aspect;
+    if (dh > h) {
+        dh = h;
+        dw = dh * aspect;
+    }
+    const double totalW = n * dw + gap * (n - 1);
+    double x = (w - totalW) / 2.0;
+    const double y = (h - dh) / 2.0;
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setRenderHint(QPainter::TextAntialiasing, true);
+    if (two) {
+        drawVuDial(p, QRectF(x, y, dw, dh), m_needle[0], QStringLiteral("L"));
+        drawVuDial(p, QRectF(x + dw + gap, y, dw, dh), m_needle[1], QStringLiteral("R"));
+    } else {
+        drawVuDial(p, QRectF(x, y, dw, dh), 0.5f * (m_needle[0] + m_needle[1]), QString());
+    }
+    p.setRenderHint(QPainter::Antialiasing, false);
+}
 
-    auto xOf = [&](double db) { return left + int(mw * qBound(0.0, (db + 48.0) / 48.0, 1.0)); };
+void SpectrumWidget::drawVuDial(QPainter &p, const QRectF &r, float pos, const QString &chan)
+{
+    p.save();
+    // Vỏ đen
+    const double rad = r.height() * 0.06;
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(22, 22, 22));
+    p.drawRoundedRect(r, rad, rad);
 
-    QLinearGradient g(left, 0, left + mw, 0);
-    g.setColorAt(0.0, theme::color(theme::C::successFill));
-    g.setColorAt(0.70, theme::color(theme::C::success));
-    g.setColorAt(0.82, theme::color(theme::C::warn));   // ~ -9 dB
-    g.setColorAt(0.94, theme::color(theme::C::live));   // ~ -3 dB
-    g.setColorAt(1.0, theme::color(theme::C::live));
+    // Mặt đồng hồ vàng kem
+    const double m = qMax(3.0, r.height() * 0.05);
+    const QRectF face = r.adjusted(m, m, -m, -m);
+    QLinearGradient fg(face.topLeft(), face.bottomLeft());
+    fg.setColorAt(0.0, QColor(246, 240, 190));
+    fg.setColorAt(1.0, QColor(228, 218, 140));
+    QPainterPath facePath;
+    facePath.addRoundedRect(face, rad * 0.7, rad * 0.7);
+    p.fillPath(facePath, fg);
+    p.setClipPath(facePath);
 
-    static const char *names[2] = {"L", "R"};
-    for (int c = 0; c < 2; ++c) {
-        const int y = top + c * (bh + gap);
-        p.setPen(theme::color(theme::C::textDim));
-        p.drawText(QRect(0, y, nameW, bh), Qt::AlignRight | Qt::AlignVCenter, QString::fromLatin1(names[c]));
-        p.fillRect(QRect(left, y, mw, bh), theme::color(theme::C::bg2));
-        const int lw = int(mw * m_vu[c]);
-        if (lw > 0)
-            p.fillRect(QRect(left, y, lw, bh), g);
-        if (m_vuPeak[c] > 0.01f) {
-            const int px = left + qMin(mw - 2, int(mw * m_vuPeak[c]));
-            p.fillRect(QRect(px, y, 2, bh), theme::color(theme::C::specPeak));
+    // Hình học: trục kim nằm dưới mép dưới mặt, cung quét ±47°
+    const double sweep = 47.0 * kPi / 180.0;
+    const double fw = face.width(), fh = face.height();
+    const QPointF piv(face.center().x(), face.bottom() + fh * 0.10);
+    const double R = qMin(fw * 0.47 / std::sin(sweep), (piv.y() - face.top()) - fh * 0.22);
+    auto ang = [&](double pp) { return -sweep + 2.0 * sweep * pp; };
+    auto at = [&](double pp, double rr) {
+        const double a = ang(pp);
+        return QPointF(piv.x() + rr * std::sin(a), piv.y() - rr * std::cos(a));
+    };
+    auto arcPath = [&](double p0, double p1, double rr) {
+        QPainterPath path;
+        const int steps = 40;
+        for (int i = 0; i <= steps; ++i) {
+            const QPointF q = at(p0 + (p1 - p0) * i / steps, rr);
+            if (i == 0)
+                path.moveTo(q);
+            else
+                path.lineTo(q);
         }
-    }
-    // khe dọc chia ô kiểu đèn (1 nét nền mỗi 5 px)
-    p.setPen(theme::color(theme::C::bg0));
-    const int yb = top + 2 * bh + gap;
-    for (int x = left + 4; x < left + mw; x += 5)
-        p.drawLine(x, top, x, yb);
-    p.fillRect(QRect(left, top + bh, mw, gap), theme::color(theme::C::bg0));
+        return path;
+    };
 
-    // thang dB
-    struct T { int db; const char *txt; };
-    static const T ticks[] = {{-40, "-40"}, {-30, "-30"}, {-20, "-20"}, {-10, "-10"},
-                              {-6, "-6"},   {-3, "-3"},   {0, "0"}};
-    p.setPen(theme::color(theme::C::textDim));
-    int lastRight = -1000;
-    for (const auto &t : ticks) {
-        const int x = xOf(t.db);
-        const int lx = qBound(0, x - 14, w - 28);
-        if (lx < lastRight + 2)
-            continue; // khung hẹp: bỏ nhãn chen nhau
-        p.drawText(QRect(lx, yb + 2, 28, labelH), Qt::AlignHCenter | Qt::AlignTop, QString::fromLatin1(t.txt));
-        lastRight = lx + 28;
+    const QColor ink(25, 22, 18);
+    const QColor red(200, 28, 22);
+    const double s = fh / 100.0; // đơn vị theo cỡ mặt
+    const double p0 = vuPosOfDb(-20.0), pZero = vuPosOfDb(0.0);
+
+    // Cung thang: đen tới 0 VU, đỏ dày từ 0 tới +3
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink, qMax(1.0, 1.4 * s), Qt::SolidLine, Qt::FlatCap));
+    p.drawPath(arcPath(p0, pZero, R));
+    p.setPen(QPen(red, qMax(2.0, 4.5 * s), Qt::SolidLine, Qt::FlatCap));
+    p.drawPath(arcPath(pZero, 1.0, R + 1.5 * s));
+
+    // Vạch chia + số VU phía trên cung
+    struct Tk { double vu; const char *txt; bool major; };
+    static const Tk ticks[] = {{-20, "-20", true}, {-10, "10", true}, {-7, "7", true}, {-5, "5", true},
+                               {-4, nullptr, false}, {-3, "3", true}, {-2, "2", true}, {-1, "1", true},
+                               {0, "0", true}, {0.5, nullptr, false}, {1, "1", true}, {1.5, nullptr, false},
+                               {2, "2", true}, {2.5, nullptr, false}, {3, "3+", true}};
+    QFont f = p.font();
+    f.setPixelSize(qMax(7, int(10.5 * s)));
+    f.setBold(true);
+    p.setFont(f);
+    const bool roomy = fh >= 70;
+    for (const Tk &t : ticks) {
+        const double pp = vuPosOfDb(t.vu);
+        const bool hot = t.vu >= 0;
+        const double len = (t.major ? 7.0 : 4.0) * s;
+        p.setPen(QPen(hot ? red : ink, qMax(1.0, (t.major ? 1.4 : 1.0) * s)));
+        p.drawLine(at(pp, R), at(pp, R + len));
+        if (!t.txt)
+            continue;
+        if (!roomy && (t.vu == -7 || t.vu == -2 || t.vu == -1 || t.vu == 1 || t.vu == 2))
+            continue; // mặt nhỏ: bớt số cho khỏi dính
+        const QPointF c = at(pp, R + len + 7.5 * s);
+        const QRectF tr(c.x() - 14 * s, c.y() - 7 * s, 28 * s, 14 * s);
+        p.setPen(hot ? red : ink);
+        p.drawText(tr, Qt::AlignCenter, QString::fromLatin1(t.txt));
     }
+
+    // Thang phần trăm dưới cung: chấm + số
+    f.setBold(false);
+    f.setPixelSize(qMax(6, int(8.5 * s)));
+    p.setFont(f);
+    const double rp = R - 9.0 * s;
+    for (int pc = 0; pc <= 100; pc += 20) {
+        const double pp = (pc / 100.0) / kVuFull;
+        p.setPen(Qt::NoPen);
+        p.setBrush(ink);
+        if (pc > 0)
+            p.drawEllipse(at(pp, R - 3.5 * s), 1.3 * s, 1.3 * s);
+        if (pc == 0 || (!roomy && (pc == 20 || pc == 60)))
+            continue;
+        const QPointF c = at(pp, rp - 3 * s);
+        p.setPen(ink);
+        p.drawText(QRectF(c.x() - 15 * s, c.y() - 6 * s, 30 * s, 12 * s), Qt::AlignCenter,
+                   pc == 100 ? QStringLiteral("100%") : QString::number(pc));
+    }
+
+    // Chữ VU (+ kênh L/R)
+    f.setBold(false);
+    f.setPixelSize(qMax(9, int(17 * s)));
+    p.setFont(f);
+    p.setPen(ink);
+    const QPointF vc(piv.x(), piv.y() - R * 0.55);
+    p.drawText(QRectF(vc.x() - 30 * s, vc.y() - 11 * s, 60 * s, 22 * s), Qt::AlignCenter, QStringLiteral("VU"));
+    if (!chan.isEmpty()) {
+        f.setPixelSize(qMax(8, int(11 * s)));
+        f.setBold(true);
+        p.setFont(f);
+        p.drawText(QRectF(face.left() + 6 * s, face.bottom() - 18 * s, 20 * s, 14 * s),
+                   Qt::AlignLeft | Qt::AlignVCenter, chan);
+    }
+
+    // Kim
+    const double pn = qBound(-0.02, double(pos), 1.06);
+    p.setPen(QPen(QColor(150, 20, 18), qMax(1.2, 1.6 * s), Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(at(pn, R * 0.30), at(pn, R + 6 * s));
+
+    // Nắp che trục (nửa tròn tối ở đáy mặt)
+    const double cr = R * 0.34;
+    p.setPen(Qt::NoPen);
+    QRadialGradient cg(piv, cr);
+    cg.setColorAt(0.0, QColor(60, 55, 50));
+    cg.setColorAt(1.0, QColor(18, 18, 18));
+    p.setBrush(cg);
+    p.drawEllipse(piv, cr, cr);
+
+    // Ánh kính mờ
+    QLinearGradient gl(face.topLeft(), QPointF(face.left(), face.top() + fh * 0.45));
+    gl.setColorAt(0.0, QColor(255, 255, 255, 60));
+    gl.setColorAt(1.0, QColor(255, 255, 255, 0));
+    p.fillRect(QRectF(face.left(), face.top(), fw, fh * 0.45), gl);
+
+    p.restore();
 }

@@ -26,6 +26,11 @@ public:
     int style() const { return m_style; }
     static QStringList styleNames();
 
+    // Giữ đỉnh cho các kiểu dạng cột (digital): mỗi dải có vạch đỉnh giữ một lúc
+    // rồi rơi chậm hơn cột chính. Không áp cho đồng hồ VU (kim analog).
+    void setPeakHold(bool on);
+    bool peakHold() const { return m_peakHold; }
+
 protected:
     void paintEvent(QPaintEvent *) override;
 
@@ -43,10 +48,14 @@ private:
     SpectrumAnalyzer *m_analyzer = nullptr;
     QTimer *m_timer = nullptr;
     QVector<float> m_bars;
-    QVector<float> m_peaks; // giữ đỉnh (LED), rơi chậm
+    QVector<float> m_peaks;   // vạch đỉnh từng dải (khi bật giữ đỉnh)
+    QVector<int> m_peakHoldTicks; // số khung còn giữ đỉnh trước khi rơi
+    bool m_peakHold = false;
     int m_nBars = 48;
     int m_style = Bars;
-    // Đồng hồ VU: mức hiển thị (0..1, đã đổi thang dB) + vạch đỉnh rơi chậm
-    float m_vu[2] = {0, 0};
-    float m_vuPeak[2] = {0, 0};
+    // Đồng hồ VU kim analog: vị trí kim 0..1 (theo điện áp, 0 VU ~ 0.71) + vận tốc,
+    // mô phỏng cơ cấu kim thật (~300 ms, vọt nhẹ ~1%).
+    float m_needle[2] = {0, 0};
+    float m_needleVel[2] = {0, 0};
+    void drawVuDial(QPainter &p, const QRectF &r, float pos, const QString &chan);
 };

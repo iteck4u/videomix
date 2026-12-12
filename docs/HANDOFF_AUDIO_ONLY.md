@@ -7,6 +7,7 @@ Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_
 
 - Cùng mã nguồn, bật bằng `-DHTE_AUDIO_ONLY=ON`. Mở ra là **trang nhạc luôn**, không có màn chọn hướng.
 - Bỏ: hướng Video, màn chiếu, capture, xem trước, YouTube/QtWebEngine.
+- **Phổ tần**: kiểu **Đồng hồ VU** là đồng hồ kim analog (mặt kem, thang -20…0 đen, 0…+3 đỏ, thang %, kim có quán tính ~300 ms; khung rộng thì hiện 2 đồng hồ L/R). Ô tích **Giữ đỉnh** trong menu PHỔ TẦN (lưu lại giữa các lần mở) cho mỗi cột một vạch đỉnh giữ ~0,6 giây rồi rơi chậm; chỉ áp dụng các kiểu dạng cột, tự tắt (mờ) khi chọn VU.
 - **Kiểm tra cập nhật**: bản cài bằng `HTEAudioSetup.exe` hoặc bản giải nén có Tệp > Kiểm tra cập nhật và tự kiểm 4 giây sau khi mở, trên cùng server với HTE đầy đủ nhưng **kênh riêng `hte-audio`** nên chỉ thấy bản cập nhật của bản âm thanh. Bản cài từ Microsoft Store (chạy trong gói MSIX) tự tắt phần này, Store lo cập nhật. Xem mục 10.
 - Giữ: danh sách phát, phím tắt từng bài, sóng âm, phổ tần (6 kiểu), đếm ngược, chọn thiết bị âm thanh, âm lượng, cắt/fade, Cỡ giao diện.
 - Tên riêng **HTE ProPlayer Audio**, file `HTEAudio.exe`, cài đặt/bản tự lưu riêng → chạy song song với bản đầy đủ được.

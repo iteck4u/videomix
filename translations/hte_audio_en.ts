@@ -394,7 +394,8 @@
     </message>
     <message>
         <source>Kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Check for updates…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Check for updates…</translation>
     </message>
 </context>
 <context>
@@ -724,6 +725,10 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>out</translation>
     </message>
+    <message>
+        <source>Giữ đỉnh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Peak hold</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -746,6 +751,10 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <source>&lt;h3&gt;Thêm nhạc &amp;amp; playlist&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm &lt;b&gt;＋ Thêm nhạc&lt;/b&gt; (góc phải lưới), hoặc &lt;b&gt;kéo–thả&lt;/b&gt; file nhạc vào.&lt;/li&gt;&lt;li&gt;Cạnh tiêu đề lưới có &lt;b&gt;một thanh kéo dùng chung&lt;/b&gt;. Nút bên trái thanh cho biết đang chỉnh gì: &lt;b&gt;Cỡ thẻ ⇄&lt;/b&gt; = độ rộng thẻ bài (px), &lt;b&gt;Aa Cỡ chữ ⇄&lt;/b&gt; = cỡ chữ trong thẻ (80–160%). Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.&lt;/li&gt;&lt;li&gt;Cột trái là &lt;b&gt;playlist&lt;/b&gt;: nút &lt;b&gt;＋ Playlist mới&lt;/b&gt;; chuột phải để đổi tên / xóa.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Phát&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Nháy đúp&lt;/b&gt; một thẻ bài = phát ngay. &lt;b&gt;Bấm 1 lần&lt;/b&gt; = chọn sẵn (viền xanh).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = phát / tạm dừng. Gán phím riêng cho từng bài: &lt;b&gt;chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;Gán phím tắt&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Các nút điều khiển phát ở cột trái; &lt;b&gt;Khi hết bài&lt;/b&gt;: Kế tiếp / Lặp / Dừng (thanh dưới).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Card âm thanh&lt;/b&gt;: chọn thiết bị ra ở thanh dưới.&lt;/li&gt;&lt;li&gt;Thanh &lt;b&gt;Âm lượng&lt;/b&gt; (tổng và riêng từng bài) có &lt;span style='color:#e63232'&gt;&lt;b&gt;vạch đỏ = 100%&lt;/b&gt;&lt;/span&gt;: kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. &lt;b&gt;Bấm đúp&lt;/b&gt; thanh để về ngay 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Tua &amp;amp; xem&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thanh tiến trình&lt;/b&gt; ngay dưới waveform — kéo để tua. Bấm thẳng lên &lt;b&gt;waveform&lt;/b&gt; cũng tua được.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phổ tần&lt;/b&gt; hiển thị realtime khi đang phát.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Thanh chia&lt;/b&gt; giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Màn hình nhỏ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Cỡ giao diện&lt;/b&gt;: thu/phóng cả app (60–125%), áp khi mở lại app. Máy 1920x1080 để Windows phóng to 150% thì chọn &lt;b&gt;67%&lt;/b&gt;; Windows 125% thì chọn &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Cắt nhạc / âm lượng / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;⚙ Âm lượng / cắt đoạn / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Trong hộp thoại: kéo &lt;span style='color:#46d6ff'&gt;&lt;b&gt;tay nắm xanh = điểm VÀO&lt;/b&gt;&lt;/span&gt;, &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt;&lt;/span&gt; ngay trên sóng; bấm chỗ khác để nghe thử.&lt;/li&gt;&lt;li&gt;Thẻ bài đã chỉnh sẽ hiện badge: &lt;b&gt;✂&lt;/b&gt; đã cắt · &lt;b&gt;◗&lt;/b&gt; có fade · &lt;b&gt;NN%&lt;/b&gt; âm lượng riêng.&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Adding music &amp;amp; playlists&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;＋ Add music&lt;/b&gt; (top right of the grid), or &lt;b&gt;drag and drop&lt;/b&gt; music files in.&lt;/li&gt;&lt;li&gt;Next to the grid title there is &lt;b&gt;one shared slider&lt;/b&gt;. The button to its left shows what it adjusts: &lt;b&gt;Card size ⇄&lt;/b&gt; = track card width (px), &lt;b&gt;Aa Text size ⇄&lt;/b&gt; = text size on the cards (80–160%). Click that button to switch. The app remembers both for next time.&lt;/li&gt;&lt;li&gt;The left column holds the &lt;b&gt;playlists&lt;/b&gt;: the &lt;b&gt;＋ New&lt;/b&gt; button; right-click to rename / delete.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Playing&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Double-click&lt;/b&gt; a track card = play now. &lt;b&gt;Single click&lt;/b&gt; = cue it up (blue border).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = play / pause. Give each track its own key: &lt;b&gt;right-click&lt;/b&gt; the card → &lt;b&gt;Assign shortcut key&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Playback controls are in the left column; &lt;b&gt;At end of track&lt;/b&gt;: Next / Loop / Stop (bottom bar).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Audio device&lt;/b&gt;: choose the output device in the bottom bar.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;Volume&lt;/b&gt; sliders (master and per track) have a &lt;span style='color:#e63232'&gt;&lt;b&gt;red mark = 100%&lt;/b&gt;&lt;/span&gt;: dragging close snaps to 100%, drag further to go past it. &lt;b&gt;Double-click&lt;/b&gt; the slider to jump back to 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Seeking &amp;amp; viewing&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;The &lt;b&gt;progress bar&lt;/b&gt; right under the waveform — drag to seek. Clicking on the &lt;b&gt;waveform&lt;/b&gt; seeks too.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;spectrum&lt;/b&gt; shows live while playing.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;divider&lt;/b&gt; between the waveform / spectrum area and the MUSIC LIST can be dragged up and down: up for a bigger list, down for a bigger waveform. The app remembers the position.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Small screens&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;File → Interface size&lt;/b&gt;: scale the whole app (60–125%), applied when the app reopens. On a 1920x1080 screen with Windows zoom at 150%, choose &lt;b&gt;67%&lt;/b&gt;; at 125%, choose &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Trim / volume / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Right-click&lt;/b&gt; a track card → &lt;b&gt;⚙ Volume / trim / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;In the dialog: drag the &lt;span style='color:#46d6ff'&gt;&lt;b&gt;blue handle = IN point&lt;/b&gt;&lt;/span&gt; and the &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;orange handle = OUT point&lt;/b&gt;&lt;/span&gt; right on the waveform; click elsewhere to preview.&lt;/li&gt;&lt;li&gt;Edited track cards show badges: &lt;b&gt;✂&lt;/b&gt; trimmed · &lt;b&gt;◗&lt;/b&gt; has fade · &lt;b&gt;NN%&lt;/b&gt; own volume.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Spectrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;SPECTRUM&lt;/b&gt; to choose a style. &lt;b&gt;VU meter&lt;/b&gt; is an analog needle like a real meter.&lt;/li&gt;&lt;li&gt;Tick &lt;b&gt;Peak hold&lt;/b&gt; to give each bar a peak mark that holds for a moment, then falls slowly, so you can see how high the peaks reach (bar styles only).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -1057,43 +1066,53 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
     <name>UpdateChecker</name>
     <message>
         <source>Đang kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Checking for updates…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Checking for updates…</translation>
     </message>
     <message>
         <source>Đang dùng bản mới nhất (%1).</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>You have the latest version (%1).</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>You have the latest version (%1).</translation>
     </message>
     <message>
         <source>Không kiểm tra được cập nhật: %1</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not check for updates: %1</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Could not check for updates: %1</translation>
     </message>
     <message>
         <source>Đã có %1 &lt;b&gt;%2&lt;/b&gt; (bạn đang dùng %3).&lt;br&gt;Bản cho máy này: %4, %5 MB.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 &lt;b&gt;%2&lt;/b&gt; is available (you have %3).&lt;br&gt;Version for this computer: %4, %5 MB.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>%1 &lt;b&gt;%2&lt;/b&gt; is available (you have %3).&lt;br&gt;Version for this computer: %4, %5 MB.</translation>
     </message>
     <message>
         <source>Có gì mới:</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>What's new:</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>What's new:</translation>
     </message>
     <message>
         <source>Có bản cập nhật %1 — Tệp › Kiểm tra cập nhật để tải.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Update %1 available — File › Check for updates to download.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Update %1 available — File › Check for updates to download.</translation>
     </message>
     <message>
         <source>Có bản cập nhật</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Update available</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Update available</translation>
     </message>
     <message>
         <source>Tải về</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Download</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Download</translation>
     </message>
     <message>
         <source>Để sau</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Later</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Later</translation>
     </message>
     <message>
         <source>Bỏ qua bản này</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Skip this version</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Skip this version</translation>
     </message>
 </context>
 <context>

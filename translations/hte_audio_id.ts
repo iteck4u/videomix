@@ -391,7 +391,8 @@
     </message>
     <message>
         <source>Kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Periksa pembaruan…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Periksa pembaruan…</translation>
     </message>
 </context>
 <context>
@@ -721,6 +722,10 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>keluar</translation>
     </message>
+    <message>
+        <source>Giữ đỉnh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Tahan puncak</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -743,6 +748,10 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <source>&lt;h3&gt;Thêm nhạc &amp;amp; playlist&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm &lt;b&gt;＋ Thêm nhạc&lt;/b&gt; (góc phải lưới), hoặc &lt;b&gt;kéo–thả&lt;/b&gt; file nhạc vào.&lt;/li&gt;&lt;li&gt;Cạnh tiêu đề lưới có &lt;b&gt;một thanh kéo dùng chung&lt;/b&gt;. Nút bên trái thanh cho biết đang chỉnh gì: &lt;b&gt;Cỡ thẻ ⇄&lt;/b&gt; = độ rộng thẻ bài (px), &lt;b&gt;Aa Cỡ chữ ⇄&lt;/b&gt; = cỡ chữ trong thẻ (80–160%). Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.&lt;/li&gt;&lt;li&gt;Cột trái là &lt;b&gt;playlist&lt;/b&gt;: nút &lt;b&gt;＋ Playlist mới&lt;/b&gt;; chuột phải để đổi tên / xóa.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Phát&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Nháy đúp&lt;/b&gt; một thẻ bài = phát ngay. &lt;b&gt;Bấm 1 lần&lt;/b&gt; = chọn sẵn (viền xanh).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = phát / tạm dừng. Gán phím riêng cho từng bài: &lt;b&gt;chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;Gán phím tắt&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Các nút điều khiển phát ở cột trái; &lt;b&gt;Khi hết bài&lt;/b&gt;: Kế tiếp / Lặp / Dừng (thanh dưới).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Card âm thanh&lt;/b&gt;: chọn thiết bị ra ở thanh dưới.&lt;/li&gt;&lt;li&gt;Thanh &lt;b&gt;Âm lượng&lt;/b&gt; (tổng và riêng từng bài) có &lt;span style='color:#e63232'&gt;&lt;b&gt;vạch đỏ = 100%&lt;/b&gt;&lt;/span&gt;: kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. &lt;b&gt;Bấm đúp&lt;/b&gt; thanh để về ngay 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Tua &amp;amp; xem&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thanh tiến trình&lt;/b&gt; ngay dưới waveform — kéo để tua. Bấm thẳng lên &lt;b&gt;waveform&lt;/b&gt; cũng tua được.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phổ tần&lt;/b&gt; hiển thị realtime khi đang phát.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Thanh chia&lt;/b&gt; giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Màn hình nhỏ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Cỡ giao diện&lt;/b&gt;: thu/phóng cả app (60–125%), áp khi mở lại app. Máy 1920x1080 để Windows phóng to 150% thì chọn &lt;b&gt;67%&lt;/b&gt;; Windows 125% thì chọn &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Cắt nhạc / âm lượng / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;⚙ Âm lượng / cắt đoạn / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Trong hộp thoại: kéo &lt;span style='color:#46d6ff'&gt;&lt;b&gt;tay nắm xanh = điểm VÀO&lt;/b&gt;&lt;/span&gt;, &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt;&lt;/span&gt; ngay trên sóng; bấm chỗ khác để nghe thử.&lt;/li&gt;&lt;li&gt;Thẻ bài đã chỉnh sẽ hiện badge: &lt;b&gt;✂&lt;/b&gt; đã cắt · &lt;b&gt;◗&lt;/b&gt; có fade · &lt;b&gt;NN%&lt;/b&gt; âm lượng riêng.&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Menambah musik &amp;amp; daftar putar&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Klik &lt;b&gt;＋ Tambah musik&lt;/b&gt; (kanan atas grid), atau &lt;b&gt;seret dan lepas&lt;/b&gt; file musik ke dalamnya.&lt;/li&gt;&lt;li&gt;Di samping judul grid ada &lt;b&gt;satu penggeser bersama&lt;/b&gt;. Tombol di kirinya menunjukkan yang sedang diatur: &lt;b&gt;Ukuran kartu ⇄&lt;/b&gt; = lebar kartu lagu (px), &lt;b&gt;Aa Ukuran teks ⇄&lt;/b&gt; = ukuran teks di kartu (80–160%). Klik tombol itu untuk beralih. Aplikasi mengingat keduanya.&lt;/li&gt;&lt;li&gt;Kolom kiri berisi &lt;b&gt;daftar putar&lt;/b&gt;: tombol &lt;b&gt;＋ Baru&lt;/b&gt;; klik kanan untuk ganti nama / hapus.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Memutar&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Klik dua kali&lt;/b&gt; kartu lagu = langsung putar. &lt;b&gt;Klik sekali&lt;/b&gt; = siapkan (bingkai biru).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = putar / jeda. Tombol sendiri untuk tiap lagu: &lt;b&gt;klik kanan&lt;/b&gt; kartu → &lt;b&gt;Atur tombol pintas&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Tombol kontrol pemutaran ada di kolom kiri; &lt;b&gt;Saat lagu selesai&lt;/b&gt;: Berikutnya / Ulangi / Berhenti (bilah bawah).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Perangkat audio&lt;/b&gt;: pilih perangkat keluaran di bilah bawah.&lt;/li&gt;&lt;li&gt;Penggeser &lt;b&gt;Volume&lt;/b&gt; (utama dan per lagu) punya &lt;span style='color:#e63232'&gt;&lt;b&gt;garis merah = 100%&lt;/b&gt;&lt;/span&gt;: saat didekati akan menempel di 100%, seret lebih jauh untuk melewatinya. &lt;b&gt;Klik dua kali&lt;/b&gt; penggeser untuk kembali ke 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Menggeser &amp;amp; melihat&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Bilah kemajuan&lt;/b&gt; tepat di bawah gelombang — seret untuk menggeser posisi. Klik langsung pada &lt;b&gt;gelombang&lt;/b&gt; juga bisa.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spektrum&lt;/b&gt; tampil langsung saat memutar.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pembatas&lt;/b&gt; antara area gelombang / spektrum dan DAFTAR MUSIK bisa diseret: ke atas agar daftar lebih besar, ke bawah agar gelombang lebih besar. Aplikasi mengingat posisinya.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Layar kecil&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;File → Ukuran tampilan&lt;/b&gt;: perkecil/perbesar seluruh aplikasi (60–125%), berlaku saat aplikasi dibuka lagi. Layar 1920x1080 dengan zoom Windows 150% pilih &lt;b&gt;67%&lt;/b&gt;; zoom 125% pilih &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Potong / volume / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Klik kanan&lt;/b&gt; kartu lagu → &lt;b&gt;⚙ Volume / potong / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Di kotak dialog: seret &lt;span style='color:#46d6ff'&gt;&lt;b&gt;pegangan biru = titik MASUK&lt;/b&gt;&lt;/span&gt; dan &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;pegangan oranye = titik KELUAR&lt;/b&gt;&lt;/span&gt; langsung di gelombang; klik tempat lain untuk mendengar dari situ.&lt;/li&gt;&lt;li&gt;Kartu yang sudah diatur menampilkan lencana: &lt;b&gt;✂&lt;/b&gt; dipotong · &lt;b&gt;◗&lt;/b&gt; ada fade · &lt;b&gt;NN%&lt;/b&gt; volume sendiri.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Spektrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Klik &lt;b&gt;SPEKTRUM&lt;/b&gt; untuk memilih gaya. &lt;b&gt;Meter VU&lt;/b&gt; adalah jarum analog seperti meter sungguhan.&lt;/li&gt;&lt;li&gt;Centang &lt;b&gt;Tahan puncak&lt;/b&gt; agar setiap batang punya garis puncak yang tertahan sebentar lalu turun perlahan, sehingga terlihat setinggi apa puncaknya (hanya gaya batang).&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -1054,43 +1063,53 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
     <name>UpdateChecker</name>
     <message>
         <source>Đang kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Memeriksa pembaruan…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Memeriksa pembaruan…</translation>
     </message>
     <message>
         <source>Đang dùng bản mới nhất (%1).</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Anda memakai versi terbaru (%1).</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Anda memakai versi terbaru (%1).</translation>
     </message>
     <message>
         <source>Không kiểm tra được cập nhật: %1</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Tidak dapat memeriksa pembaruan: %1</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tidak dapat memeriksa pembaruan: %1</translation>
     </message>
     <message>
         <source>Đã có %1 &lt;b&gt;%2&lt;/b&gt; (bạn đang dùng %3).&lt;br&gt;Bản cho máy này: %4, %5 MB.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 &lt;b&gt;%2&lt;/b&gt; sudah tersedia (Anda memakai %3).&lt;br&gt;Versi untuk komputer ini: %4, %5 MB.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>%1 &lt;b&gt;%2&lt;/b&gt; sudah tersedia (Anda memakai %3).&lt;br&gt;Versi untuk komputer ini: %4, %5 MB.</translation>
     </message>
     <message>
         <source>Có gì mới:</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Yang baru:</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Yang baru:</translation>
     </message>
     <message>
         <source>Có bản cập nhật %1 — Tệp › Kiểm tra cập nhật để tải.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Pembaruan %1 tersedia — File › Periksa pembaruan untuk mengunduh.</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Pembaruan %1 tersedia — File › Periksa pembaruan untuk mengunduh.</translation>
     </message>
     <message>
         <source>Có bản cập nhật</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Pembaruan tersedia</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Pembaruan tersedia</translation>
     </message>
     <message>
         <source>Tải về</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Unduh</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Unduh</translation>
     </message>
     <message>
         <source>Để sau</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Nanti</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Nanti</translation>
     </message>
     <message>
         <source>Bỏ qua bản này</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Lewati versi ini</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Lewati versi ini</translation>
     </message>
 </context>
 <context>

@@ -216,9 +216,22 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         a->setChecked(i == m_spectrum->style());
         m_specStyleGroup->addAction(a);
     }
-    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this](QAction *a) {
+    // Giữ đỉnh: chỉ cho các kiểu dạng cột (digital), không áp cho đồng hồ VU kim.
+    specMenu->addSeparator();
+    m_specPeakAct = specMenu->addAction(QCoreApplication::translate("AudioPage", "Giữ đỉnh"));
+    m_specPeakAct->setCheckable(true);
+    m_specPeakAct->setChecked(QSettings().value(QStringLiteral("audio/specPeakHold"), false).toBool());
+    m_spectrum->setPeakHold(m_specPeakAct->isChecked());
+    connect(m_specPeakAct, &QAction::toggled, this, [this](bool on) {
+        m_spectrum->setPeakHold(on);
+        QSettings().setValue(QStringLiteral("audio/specPeakHold"), on);
+    });
+    auto syncPeakEnabled = [this]() { m_specPeakAct->setEnabled(m_spectrum->style() != SpectrumWidget::Vu); };
+    syncPeakEnabled();
+    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this, syncPeakEnabled](QAction *a) {
         m_spectrum->setStyle(a->data().toInt());
         QSettings().setValue(QStringLiteral("audio/specStyle"), m_spectrum->style());
+        syncPeakEnabled();
     });
     specHdr->setMenu(specMenu);
     scv->addWidget(specHdr, 0, Qt::AlignLeft);
@@ -960,6 +973,8 @@ void AudioPage::loadAppSettings()
         if (m_specStyleGroup)
             for (QAction *a : m_specStyleGroup->actions())
                 a->setChecked(a->data().toInt() == m_spectrum->style());
+        if (m_specPeakAct)
+            m_specPeakAct->setEnabled(m_spectrum->style() != SpectrumWidget::Vu);
     }
     m_tileWidthVal = qBound(110, s.value("tileWidth", m_tileWidthVal).toInt(), 220);
     m_tileFontPct = qBound(80, s.value("tileFontPct", m_tileFontPct).toInt(), 160);

@@ -124,5 +124,10 @@ QString helpHtmlAudio()
         "<li><b>Chuột phải</b> thẻ bài → <b>⚙ Âm lượng / cắt đoạn / fade</b>.</li>"
         "<li>Trong hộp thoại: kéo <span style='color:#46d6ff'><b>tay nắm xanh = điểm VÀO</b></span>, "
         "<span style='color:#ff8a3d'><b>tay nắm cam = điểm RA</b></span> ngay trên sóng; bấm chỗ khác để nghe thử.</li>"
-        "<li>Thẻ bài đã chỉnh sẽ hiện badge: <b>✂</b> đã cắt · <b>◗</b> có fade · <b>NN%</b> âm lượng riêng.</li></ul>");
+        "<li>Thẻ bài đã chỉnh sẽ hiện badge: <b>✂</b> đã cắt · <b>◗</b> có fade · <b>NN%</b> âm lượng riêng.</li></ul>")
+        + QCoreApplication::translate("Help",
+        "<h3>Phổ tần</h3><ul>"
+        "<li>Bấm chữ <b>PHỔ TẦN</b> để chọn kiểu vẽ. <b>Đồng hồ VU</b> là kim analog như đồng hồ thật.</li>"
+        "<li>Tích <b>Giữ đỉnh</b> để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu "
+        "(chỉ cho các kiểu dạng cột).</li></ul>");
 }

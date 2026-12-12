@@ -391,7 +391,8 @@
     </message>
     <message>
         <source>Kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>檢查更新…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>檢查更新…</translation>
     </message>
 </context>
 <context>
@@ -721,6 +722,10 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>出</translation>
     </message>
+    <message>
+        <source>Giữ đỉnh</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>峰值保持</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -743,6 +748,10 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>&lt;h3&gt;Thêm nhạc &amp;amp; playlist&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm &lt;b&gt;＋ Thêm nhạc&lt;/b&gt; (góc phải lưới), hoặc &lt;b&gt;kéo–thả&lt;/b&gt; file nhạc vào.&lt;/li&gt;&lt;li&gt;Cạnh tiêu đề lưới có &lt;b&gt;một thanh kéo dùng chung&lt;/b&gt;. Nút bên trái thanh cho biết đang chỉnh gì: &lt;b&gt;Cỡ thẻ ⇄&lt;/b&gt; = độ rộng thẻ bài (px), &lt;b&gt;Aa Cỡ chữ ⇄&lt;/b&gt; = cỡ chữ trong thẻ (80–160%). Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.&lt;/li&gt;&lt;li&gt;Cột trái là &lt;b&gt;playlist&lt;/b&gt;: nút &lt;b&gt;＋ Playlist mới&lt;/b&gt;; chuột phải để đổi tên / xóa.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Phát&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Nháy đúp&lt;/b&gt; một thẻ bài = phát ngay. &lt;b&gt;Bấm 1 lần&lt;/b&gt; = chọn sẵn (viền xanh).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = phát / tạm dừng. Gán phím riêng cho từng bài: &lt;b&gt;chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;Gán phím tắt&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Các nút điều khiển phát ở cột trái; &lt;b&gt;Khi hết bài&lt;/b&gt;: Kế tiếp / Lặp / Dừng (thanh dưới).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Card âm thanh&lt;/b&gt;: chọn thiết bị ra ở thanh dưới.&lt;/li&gt;&lt;li&gt;Thanh &lt;b&gt;Âm lượng&lt;/b&gt; (tổng và riêng từng bài) có &lt;span style='color:#e63232'&gt;&lt;b&gt;vạch đỏ = 100%&lt;/b&gt;&lt;/span&gt;: kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. &lt;b&gt;Bấm đúp&lt;/b&gt; thanh để về ngay 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Tua &amp;amp; xem&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thanh tiến trình&lt;/b&gt; ngay dưới waveform — kéo để tua. Bấm thẳng lên &lt;b&gt;waveform&lt;/b&gt; cũng tua được.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phổ tần&lt;/b&gt; hiển thị realtime khi đang phát.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Thanh chia&lt;/b&gt; giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Màn hình nhỏ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Cỡ giao diện&lt;/b&gt;: thu/phóng cả app (60–125%), áp khi mở lại app. Máy 1920x1080 để Windows phóng to 150% thì chọn &lt;b&gt;67%&lt;/b&gt;; Windows 125% thì chọn &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Cắt nhạc / âm lượng / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;⚙ Âm lượng / cắt đoạn / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Trong hộp thoại: kéo &lt;span style='color:#46d6ff'&gt;&lt;b&gt;tay nắm xanh = điểm VÀO&lt;/b&gt;&lt;/span&gt;, &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt;&lt;/span&gt; ngay trên sóng; bấm chỗ khác để nghe thử.&lt;/li&gt;&lt;li&gt;Thẻ bài đã chỉnh sẽ hiện badge: &lt;b&gt;✂&lt;/b&gt; đã cắt · &lt;b&gt;◗&lt;/b&gt; có fade · &lt;b&gt;NN%&lt;/b&gt; âm lượng riêng.&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;新增音樂 &amp;amp; 播放清單&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;點選 &lt;b&gt;＋ 新增音樂&lt;/b&gt;（網格右上角），或將音樂檔案&lt;b&gt;拖放&lt;/b&gt;進來。&lt;/li&gt;&lt;li&gt;網格標題旁有&lt;b&gt;一個共用滑塊&lt;/b&gt;。滑塊左側的按鈕表示當前調整的內容：&lt;b&gt;卡片大小 ⇄&lt;/b&gt; = 曲目卡片寬度（px），&lt;b&gt;Aa 文字大小 ⇄&lt;/b&gt; = 卡片中的文字大小（80–160%）。點選該按鈕可切換。應用會記住兩者。&lt;/li&gt;&lt;li&gt;左欄是&lt;b&gt;播放清單&lt;/b&gt;：&lt;b&gt;＋ 新增&lt;/b&gt;按鈕；右鍵可重新命名 / 刪除。&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;播放&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;雙擊&lt;/b&gt;曲目卡片 = 立即播放。&lt;b&gt;單擊&lt;/b&gt; = 預選（藍色邊框）。&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = 播放 / 暫停。為每首曲目設定單獨按鍵：&lt;b&gt;右鍵&lt;/b&gt;卡片 → &lt;b&gt;分配快速鍵&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;播放控制按鈕在左欄；&lt;b&gt;曲目結束時&lt;/b&gt;：下一首 / 迴圈 / 停止（底部欄）。&lt;/li&gt;&lt;li&gt;&lt;b&gt;音效卡&lt;/b&gt;：在底部欄選擇輸出裝置。&lt;/li&gt;&lt;li&gt;&lt;b&gt;音量&lt;/b&gt;滑塊（總音量和單曲音量）有&lt;span style='color:#e63232'&gt;&lt;b&gt;紅線 = 100%&lt;/b&gt;&lt;/span&gt;：拖近時會吸附到 100%，繼續拖動才會越過。&lt;b&gt;雙擊&lt;/b&gt;滑塊可立即回到 100%。&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;跳轉 &amp;amp; 檢視&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;波形下方的&lt;b&gt;進度條&lt;/b&gt; — 拖動以跳轉。直接點選&lt;b&gt;波形&lt;/b&gt;也可以跳轉。&lt;/li&gt;&lt;li&gt;播放時&lt;b&gt;頻譜&lt;/b&gt;實時顯示。&lt;/li&gt;&lt;li&gt;波形 / 頻譜區域與音樂清單之間的&lt;b&gt;分隔條&lt;/b&gt;可上下拖動：向上拖清單變大，向下拖波形變大。應用會記住位置。&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;小螢幕&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;檔案 → 介面大小&lt;/b&gt;：縮放整個應用（60–125%），重新開啟應用後生效。1920x1080 螢幕、Windows 縮放 150% 時選 &lt;b&gt;67%&lt;/b&gt;；縮放 125% 時選 &lt;b&gt;80%&lt;/b&gt;。&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;剪輯 / 音量 / 淡入淡出&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;右鍵&lt;/b&gt;曲目卡片 → &lt;b&gt;⚙ 音量 / 剪輯 / 淡入淡出&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;在對話方塊中：在波形上拖動&lt;span style='color:#46d6ff'&gt;&lt;b&gt;藍色手柄 = 入點&lt;/b&gt;&lt;/span&gt;、&lt;span style='color:#ff8a3d'&gt;&lt;b&gt;橙色手柄 = 出點&lt;/b&gt;&lt;/span&gt;；點選其他位置可從那裡試聽。&lt;/li&gt;&lt;li&gt;已調整的卡片會顯示標記：&lt;b&gt;✂&lt;/b&gt; 已剪輯 · &lt;b&gt;◗&lt;/b&gt; 有淡入淡出 · &lt;b&gt;NN%&lt;/b&gt; 單獨音量。&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;頻譜&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;點選 &lt;b&gt;頻譜&lt;/b&gt; 選擇顯示樣式。&lt;b&gt;VU 表&lt;/b&gt; 是像真實儀表一樣的類比指針。&lt;/li&gt;&lt;li&gt;勾選 &lt;b&gt;峰值保持&lt;/b&gt;，每根柱會有一條峰值線停留片刻後慢慢下落，方便看到峰值到達的位置（僅限柱狀樣式）。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -1054,43 +1063,53 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
     <name>UpdateChecker</name>
     <message>
         <source>Đang kiểm tra cập nhật…</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>正在檢查更新…</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>正在檢查更新…</translation>
     </message>
     <message>
         <source>Đang dùng bản mới nhất (%1).</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>已是最新版本（%1）。</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已是最新版本（%1）。</translation>
     </message>
     <message>
         <source>Không kiểm tra được cập nhật: %1</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>無法檢查更新：%1</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>無法檢查更新：%1</translation>
     </message>
     <message>
         <source>Đã có %1 &lt;b&gt;%2&lt;/b&gt; (bạn đang dùng %3).&lt;br&gt;Bản cho máy này: %4, %5 MB.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 &lt;b&gt;%2&lt;/b&gt; 已發布（您正在使用 %3）。&lt;br&gt;適用於本機的版本：%4，%5 MB。</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>%1 &lt;b&gt;%2&lt;/b&gt; 已發布（您正在使用 %3）。&lt;br&gt;適用於本機的版本：%4，%5 MB。</translation>
     </message>
     <message>
         <source>Có gì mới:</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>新功能：</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>新功能：</translation>
     </message>
     <message>
         <source>Có bản cập nhật %1 — Tệp › Kiểm tra cập nhật để tải.</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>有更新 %1 — 請在 檔案 › 檢查更新 中下載。</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>有更新 %1 — 請在 檔案 › 檢查更新 中下載。</translation>
     </message>
     <message>
         <source>Có bản cập nhật</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>有可用更新</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>有可用更新</translation>
     </message>
     <message>
         <source>Tải về</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>下載</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>下載</translation>
     </message>
     <message>
         <source>Để sau</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>稍後</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>稍後</translation>
     </message>
     <message>
         <source>Bỏ qua bản này</source>
-        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>略過此版本</translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>略過此版本</translation>
     </message>
 </context>
 <context>
