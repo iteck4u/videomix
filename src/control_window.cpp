@@ -1448,9 +1448,9 @@ void ControlWindow::toggleBlackout()
 
 void ControlWindow::updateMute()
 {
-    // Giữ tiếng ở khung xem trước LUÔN — người dùng muốn nghe được ở máy điều khiển
-    // (màn 2 thường phát ra Card âm thanh riêng nên không bị vọng tiếng).
-    m_preview->setMuted(false);
+    // Màn 2 mở -> tiếng do màn 2 phát; preview cùng card sẽ thành 2 luồng lệch nhau
+    // (vọng). Chỉ cho preview có tiếng khi màn 2 đang tắt.
+    m_preview->setMuted(m_outputOpen);
     m_preview->setVolume(m_volume->value());
 }
 
