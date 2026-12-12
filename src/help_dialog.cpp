@@ -62,10 +62,18 @@ QString helpHtmlVideo()
         "<h3>Màn chiếu</h3><ul>"
         "<li><b>● SHOW / ○ BLACKOUT</b> (góc trên trái): hiện/che toàn bộ nội dung ra màn chiếu.</li>"
         "<li><b>Màn 2</b>: chọn màn hình ở ô bên phải rồi bấm <b>MÀN 2 : TẮT/BẬT</b> để mở/đóng cửa sổ chiếu toàn màn hình.</li>"
-        "<li>Phím tắt dùng được cả khi cửa sổ chiếu che mất app: <kbd>Ctrl+Shift+0</kbd> tắt màn chiếu, "
-        "<kbd>Ctrl+Shift+1</kbd> / <kbd>Ctrl+Shift+2</kbd>… bật hoặc chuyển màn chiếu sang Màn 1 / Màn 2… "
-        "(đúng số trong ô chọn màn). <kbd>Shift+Esc</kbd> cũng tắt màn chiếu.</li>"
+
         "<li><b>Chế độ</b>: <i>Vừa khung hình</i> (không cắt) hoặc <i>Lấp đầy &amp; crop</i>.</li></ul>"
+
+        "<h3>Phím tắt màn chiếu</h3>"
+        "<p>Dùng được cả khi cửa sổ chiếu đang che kín app, hoặc đang ở app khác (Windows).</p><ul>"
+        "<li><kbd>Ctrl+Shift+0</kbd>: tắt màn chiếu.</li>"
+        "<li><kbd>Ctrl+Shift+1</kbd>: bật màn chiếu ở <b>Màn 1</b>, hoặc chuyển sang Màn 1 nếu đang chiếu ở màn khác.</li>"
+        "<li><kbd>Ctrl+Shift+2</kbd>: bật / chuyển màn chiếu sang <b>Màn 2</b>. Có thêm màn thì <kbd>Ctrl+Shift+3</kbd>… tương tự.</li>"
+        "<li><kbd>Shift+Esc</kbd>: tắt màn chiếu (khi đang ở app).</li>"
+        "<li>Số màn đúng như trong ô chọn màn hình (Màn 1, Màn 2…).</li></ul>"
+        "<p style='color:#FFB347'><b>Lỡ bật màn chiếu đè lên màn điều khiển</b> (không bấm được gì): "
+        "bấm <kbd>Ctrl+Shift+0</kbd> để tắt, hoặc <kbd>Ctrl+Shift+2</kbd> để đưa nó sang màn 2.</p>"
 
         "<h3>YouTube</h3><ul>"
         "<li>Tab <b>YouTube</b> ở cột trái: dán link, phát trực tiếp ra màn 2.</li>"

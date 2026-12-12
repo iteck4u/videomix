@@ -114,17 +114,29 @@ Có thể chạy **Windows App Certification Kit** (có trong Windows SDK) trên
 ## 6. Các bước nộp lên Microsoft Store
 
 1. **Tạo tài khoản nhà phát triển** (anh tự làm): https://storedeveloper.microsoft.com — tài khoản cá nhân. Theo Microsoft, từ tháng 9/2025 tài khoản cá nhân không mất phí đăng ký; kiểm tra lại trên trang lúc đăng ký. Cần xác minh danh tính.
-2. Partner Center > **Apps and games > New product > MSIX or PWA app** > nhập tên → **Reserve product name** (ví dụ "Music Play Show"; nếu bị trùng thì chọn tên khác và nhập tên đó vào ô `display_name`).
-3. **Product management > Product identity**: chép 3 giá trị (mục 3) vào biến kho GitHub, build lại (Run workflow, edition = store), tải `MusicPlayShow-msix`.
-4. **Start your submission**:
+2. **Đăng ký chương trình Windows** (anh tự làm, chỉ 1 lần): Partner Center > biểu tượng bánh răng **Account settings** > **Programs** > ô **Windows & Xbox** (hoặc "Windows") > **Get started**.
+   - Chọn loại tài khoản **Individual (Cá nhân)** hoặc **Company (Công ty)**.
+   - **Publisher display name** hiện CÔNG KHAI trên trang Store, dưới tên app. Muốn bớt cá nhân hoá thì đặt tên trung tính (vd "Music Play Show"), không dùng tên thật.
+   - Đọc và đồng ý điều khoản, thanh toán phí (nếu trang có đòi), xác minh danh tính: anh tự làm.
+3. **Giữ tên app**: Partner Center **Home > Apps and games > New product > MSIX or PWA app** > gõ **Music Play Show** > **Check availability** > **Reserve product name**. Nếu tên đã có người giữ thì chọn tên khác, nhập vào biến kho `MSIX_STORE_DISPLAY_NAME` (hoặc ô `display_name` khi Run workflow).
+4. **Lấy 3 mã Identity**: vào app vừa tạo > **Product management > Product identity**, chép:
+   | Ô trên Partner Center | Biến kho GitHub |
+   |---|---|
+   | `Package/Identity/Name` | `MSIX_IDENTITY_NAME` |
+   | `Package/Identity/Publisher` (dạng `CN=...`) | `MSIX_PUBLISHER` |
+   | `Package/Properties/PublisherDisplayName` | `MSIX_PUBLISHER_DISPLAY_NAME` |
+
+   Biến kho: GitHub > repo `videomix` > **Settings > Secrets and variables > Actions > tab Variables > New repository variable**. Đây là mã công khai (sẽ nằm trong gói), không phải mật khẩu.
+5. **Build lại**: Actions > **Build Windows** > Run workflow, nhánh `audio-only`, **edition = store**. Log bước "Tạo gói .msix" phải hiện đúng Identity (không còn chữ `PLACEHOLDER` / cảnh báo "Identity TẠM"). Tải `MusicPlayShow-msix`.
+6. **Start your submission**:
    - **Pricing and availability**: giá 3 USD (2.99), Free trial 7 days (mục 4).
-   - **Properties**: Category **Music**. Privacy policy: app không thu thập dữ liệu cá nhân, không gửi gì lên mạng (chỉ hỏi Store về giấy phép); nếu Partner Center vẫn bắt URL thì cần một trang chính sách quyền riêng tư (vd trên Facebook/website Hải Tú Event).
+   - **Properties**: Category **Music**. Privacy policy: app không thu thập dữ liệu cá nhân, không gửi gì lên mạng (chỉ hỏi Store về giấy phép); nếu Partner Center vẫn bắt URL thì cần một trang chính sách quyền riêng tư (một trang riêng cho Music Play Show, không cần tên công ty).
    - **Age ratings**: trả lời bảng câu hỏi (không bạo lực, không chat, không mua trong app) → thường ra 3+/Everyone.
    - **Packages**: kéo thả file `.msix`.
    - **Store listings**: thêm ngôn ngữ (mục 7), mỗi ngôn ngữ cần mô tả + ít nhất 1 ảnh chụp màn hình (≥ 1366×768). Chụp app ở từng ngôn ngữ bằng Tệp > Ngôn ngữ.
    - **Submission options > Restricted capabilities**: gói dùng `runFullTrust` (app Win32 đóng gói MSIX). Lý do gợi ý: *"This is a Win32 desktop application (Qt/C++) packaged as MSIX; runFullTrust is required to run the desktop executable and play audio through the user's chosen audio device."*
-5. **Submit to the Store**. Duyệt thường 1–3 ngày; Store ký gói và đăng bán.
-6. Lần cập nhật sau: tăng `HTE_VERSION` trong `CMakeLists.txt` (và `resources/app_audio.rc`), build lại, nộp gói mới. Store yêu cầu số phiên bản gói lớn hơn lần trước.
+7. **Submit to the Store**. Duyệt thường 1–3 ngày; Store ký gói và đăng bán.
+8. Lần cập nhật sau: tăng `HTE_VERSION` trong `CMakeLists.txt` (và `resources/app_store.rc`), build lại, nộp gói mới. Store yêu cầu số phiên bản gói lớn hơn lần trước.
 
 ## 7. Nội dung trang Store theo ngôn ngữ
 

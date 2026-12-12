@@ -46,6 +46,14 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
 - Giữ **0.8.1** cho mọi bản build thử. Không đổi số khi build thử.
 - Chỉ lên **0.8.2** khi anh đã thử xong và mọi bản sửa đã vào. Khi đổi: `CMakeLists.txt` (`HTE_VERSION`), `resources/app.rc`, `resources/app_audio.rc`, `resources/app_store.rc`, `installer.iss`, `installer_audio.iss`.
 
+## Lên Microsoft Store (anh Tuấn tự làm trên Partner Center)
+
+Đầy đủ ở `docs/HANDOFF_AUDIO_ONLY.md` mục 6. Tóm tắt:
+1. Account settings > **Programs** > ô Windows > **Get started** (Cá nhân/Công ty; *Publisher display name* hiện công khai trên Store, nên đặt tên trung tính).
+2. Home > **Apps and games > New product > MSIX or PWA app** > "Music Play Show" > Check availability > **Reserve product name**.
+3. App đó > **Product management > Product identity** > chép `Package/Identity/Name`, `Package/Identity/Publisher`, `Package/Properties/PublisherDisplayName` vào biến kho `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`.
+4. Build lại edition = store (khi anh bảo). Gói build ngày 12/12 (run 48992154857) dùng Identity TẠM, chỉ để thử, chưa nộp được.
+
 ## Nhánh và giới hạn
 
 - Làm trên nhánh `audio-only`. **Không đẩy** lên `audio-0.8`, `master`, `mac-fixes`.
