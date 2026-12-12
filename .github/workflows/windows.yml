@@ -82,10 +82,20 @@ jobs:
           if (Test-Path "third_party/libvlc/bin/vlc-cache-gen.exe") {
             & "third_party/libvlc/bin/vlc-cache-gen.exe" (Resolve-Path "$dist/plugins").Path
           }
-          $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\2022\*\VC\Redist\MSVC" -Directory -EA SilentlyContinue |
-              ForEach-Object { Join-Path $_.FullName "x64\Microsoft.VC143.CRT" } | Where-Object { Test-Path $_ } | Select-Object -Last 1
-          if (-not $crt) { throw "Không thấy Microsoft.VC143.CRT" }
-          Copy-Item "$crt\*.dll" "$dist/" -Force
+          # MSVC runtime app-local (máy sạch không có VC++ Redist)
+          $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -Recurse -Directory -Filter "Microsoft.VC14*.CRT" -EA SilentlyContinue |
+              Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch 'onecore|debug|Debug' } |
+              Select-Object -Last 1
+          if ($crt) {
+            Write-Host "CRT: $($crt.FullName)"
+            Copy-Item "$($crt.FullName)\*.dll" "$dist/" -Force
+          } else {
+            Write-Warning "Không thấy thư mục CRT -> chép từ System32"
+            Copy-Item "$env:WINDIR\System32\vcruntime140.dll","$env:WINDIR\System32\vcruntime140_1.dll","$env:WINDIR\System32\msvcp140.dll" "$dist/" -Force
+          }
+          foreach ($rt in "vcruntime140.dll","vcruntime140_1.dll","msvcp140.dll") {
+            if (-not (Test-Path "$dist/$rt")) { throw "Thiếu $rt" }
+          }
           Copy-Item "third_party/ffmpeg/ffmpeg.exe" "$dist/"
 
       - name: Chạy thử 15 giây (bắt lỗi thiếu DLL)
