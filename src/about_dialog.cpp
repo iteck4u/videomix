@@ -11,10 +11,14 @@
 #ifndef HTE_APP_VERSION
 #define HTE_APP_VERSION "0.0.0-dev"
 #endif
+// Tên hiển thị: bản đầy đủ "HTE ProPlayer", bản chỉ âm thanh do CMake đặt.
+#ifndef HTE_APP_DISPLAY_NAME
+#define HTE_APP_DISPLAY_NAME "HTE ProPlayer"
+#endif
 
 AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
 {
-    setWindowTitle("Giới thiệu — HTE ProPlayer");
+    setWindowTitle("Giới thiệu — " HTE_APP_DISPLAY_NAME);
     setModal(true);
     resize(600, 600);
 
@@ -72,7 +76,7 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
     body->setObjectName("dialogFitContent");
     v->addWidget(scroll, 1);
 
-    auto *verLbl = new QLabel("HTE ProPlayer  ·  phiên bản " HTE_APP_VERSION, this);
+    auto *verLbl = new QLabel(HTE_APP_DISPLAY_NAME "  ·  phiên bản " HTE_APP_VERSION, this);
     verLbl->setObjectName("hintLabel");
     verLbl->setAlignment(Qt::AlignRight);
     v->addWidget(verLbl);

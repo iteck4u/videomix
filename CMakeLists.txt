@@ -5,6 +5,20 @@ project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 # Windows: nhớ đổi cùng lúc resources/app.rc và installer.iss (AppVersion).
 set(HTE_VERSION "0.8.1")
 
+# --- Bản CHỈ ÂM THANH (cho Microsoft Store, sau này Mac App Store) ---
+# cmake -DHTE_AUDIO_ONLY=ON ... -> chỉ có trang Âm thanh: bỏ hướng Video, màn
+# chiếu, capture, xem trước, YouTube (QtWebEngine) và kiểm tra cập nhật.
+# Tên app + thư mục cài đặt RIÊNG nên chạy song song được với bản đầy đủ.
+# Xem docs/HANDOFF_AUDIO_ONLY.md.
+option(HTE_AUDIO_ONLY "Build bản chỉ âm thanh (không Video/YouTube)" OFF)
+set(HTE_AUDIO_APP_NAME "HTE ProPlayer Audio" CACHE STRING "Tên hiển thị của bản chỉ âm thanh")
+if(HTE_AUDIO_ONLY)
+    set(HTE_DISPLAY_NAME "${HTE_AUDIO_APP_NAME}")
+    message(STATUS "Build bản CHỈ ÂM THANH: ${HTE_DISPLAY_NAME} ${HTE_VERSION}")
+else()
+    set(HTE_DISPLAY_NAME "HTE ProPlayer")
+endif()
+
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
 if(NOT WIN32 AND NOT APPLE)
     message(FATAL_ERROR "Hải Tú Event chỉ build cho Windows và macOS.")
@@ -19,7 +33,12 @@ set(CMAKE_AUTOUIC ON)
 # UTF-8 cho source có tiếng Việt (tên cửa sổ, chuỗi UI...)
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia WebEngineWidgets WebEngineCore WebChannel Network Svg)
+if(HTE_AUDIO_ONLY)
+    # Không cần QtWebEngine (YouTube) -> gói nhỏ hơn nhiều, ít thứ để Store soi.
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia Svg)
+else()
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia WebEngineWidgets WebEngineCore WebChannel Network Svg)
+endif()
 qt_standard_project_setup()
 
 # --- KissFFT: nhúng thẳng, không qua trình quản lý gói ---
@@ -70,12 +89,8 @@ else()
 
 endif()
 
-qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
-    resources/app.qrc
-    src/mode_select.cpp
-    src/mode_select.h
-    src/go_button.cpp
-    src/go_button.h
+# Phần dùng chung cho CẢ 2 bản (trang Âm thanh + lõi phát nhạc).
+set(HTE_COMMON_SOURCES
     src/about_dialog.cpp
     src/about_dialog.h
     src/help_dialog.cpp
@@ -83,29 +98,8 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/media_engine.cpp
     src/media_engine.h
-    src/stage_compositor.cpp
-    src/stage_compositor.h
-    src/video_stage.cpp
-    src/video_stage.h
-    src/output_window.cpp
-    src/output_window.h
-    src/control_window.cpp
-    src/control_window.h
     src/cue.h
     src/app_state.h
-    src/cue_list_widget.cpp
-    src/cue_list_widget.h
-    src/cue_settings_dialog.cpp
-    src/cue_settings_dialog.h
-    src/capture_device.cpp
-    src/capture_device.h
-    src/capture_device_dialog.cpp
-    src/capture_device_dialog.h
-    src/preview_overlay.cpp
-    src/preview_overlay.h
-    src/audio_meter.h
-    src/thumbnailer.cpp
-    src/thumbnailer.h
     src/project_io.cpp
     src/project_io.h
     src/track.h
@@ -134,16 +128,47 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/track_settings_dialog.h
     src/dialog_fit.h
     src/elide_label.h
-    src/crop_canvas.cpp
-    src/crop_canvas.h
     src/vi_input.h
-    src/update_checker.cpp
-    src/update_checker.h
     src/platform.h
     src/theme.cpp
     src/theme.h
     src/audio_page.cpp
     src/audio_page.h
+    src/clickable_slider.h
+    src/app_icons.h
+)
+
+# Chỉ bản đầy đủ: hướng Video, màn chiếu, capture, xem trước, YouTube, cập nhật.
+set(HTE_FULL_SOURCES
+    src/mode_select.cpp
+    src/mode_select.h
+    src/go_button.cpp
+    src/go_button.h
+    src/stage_compositor.cpp
+    src/stage_compositor.h
+    src/video_stage.cpp
+    src/video_stage.h
+    src/output_window.cpp
+    src/output_window.h
+    src/control_window.cpp
+    src/control_window.h
+    src/cue_list_widget.cpp
+    src/cue_list_widget.h
+    src/cue_settings_dialog.cpp
+    src/cue_settings_dialog.h
+    src/capture_device.cpp
+    src/capture_device.h
+    src/capture_device_dialog.cpp
+    src/capture_device_dialog.h
+    src/preview_overlay.cpp
+    src/preview_overlay.h
+    src/audio_meter.h
+    src/thumbnailer.cpp
+    src/thumbnailer.h
+    src/crop_canvas.cpp
+    src/crop_canvas.h
+    src/update_checker.cpp
+    src/update_checker.h
     src/yt_server.cpp
     src/yt_server.h
     src/yt_profile.cpp
@@ -153,13 +178,35 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/youtube_panel.h
     src/yt_queue_panel.cpp
     src/yt_queue_panel.h
-    src/clickable_slider.h
-    src/app_icons.h
 )
+
+# Chỉ bản âm thanh: cửa sổ chính gọn (chỉ trang Âm thanh).
+set(HTE_AUDIO_SOURCES
+    src/audio_main_window.cpp
+    src/audio_main_window.h
+)
+
+if(HTE_AUDIO_ONLY)
+    qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
+        resources/app_audio.qrc
+        ${HTE_COMMON_SOURCES}
+        ${HTE_AUDIO_SOURCES})
+else()
+    qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
+        resources/app.qrc
+        ${HTE_COMMON_SOURCES}
+        ${HTE_FULL_SOURCES})
+endif()
 
 # Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
 if(WIN32)
-    target_sources(hai_tu_event PRIVATE resources/app.rc)
+    if(HTE_AUDIO_ONLY)
+        target_sources(hai_tu_event PRIVATE resources/app_audio.rc)
+        # hai_tu_event.exe -> HTEAudio.exe (khác tên với bản đầy đủ)
+        set_target_properties(hai_tu_event PROPERTIES OUTPUT_NAME "HTEAudio")
+    else()
+        target_sources(hai_tu_event PRIVATE resources/app.rc)
+    endif()
 endif()
 
 # Khác biệt hệ điều hành (App Nap, giữ màn hình sáng, cửa sổ màn chiếu): xem src/platform.h
@@ -191,15 +238,28 @@ if(APPLE)
         # libvlc*.dylib nằm trong Contents/MacOS/lib (plugins VLC tự tìm ../lib)
         BUILD_RPATH "@executable_path/lib;${LIBVLC_DIR}/lib"
         INSTALL_RPATH "@executable_path/lib")
+    if(HTE_AUDIO_ONLY)
+        # Bản âm thanh trên Mac: tên + bundle id riêng (chưa làm bản Mac App Store).
+        set_target_properties(hai_tu_event PROPERTIES
+            OUTPUT_NAME "HTEAudio"
+            MACOSX_BUNDLE_BUNDLE_NAME "${HTE_DISPLAY_NAME}"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "com.haituevent.proplayer.audio")
+    endif()
 endif()
 
-target_link_libraries(hai_tu_event PRIVATE
-    Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network Qt6::Svg
-    libvlc kissfft)
+if(HTE_AUDIO_ONLY)
+    target_link_libraries(hai_tu_event PRIVATE
+        Qt6::Widgets Qt6::Multimedia Qt6::Svg
+        libvlc kissfft)
+else()
+    target_link_libraries(hai_tu_event PRIVATE
+        Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network Qt6::Svg
+        libvlc kissfft)
 
-# DirectShow: liệt kê thiết bị capture (CLSID_* nằm trong strmiids)
-if(WIN32)
-    target_link_libraries(hai_tu_event PRIVATE strmiids ole32 oleaut32)
+    # DirectShow: liệt kê thiết bị capture (CLSID_* nằm trong strmiids)
+    if(WIN32)
+        target_link_libraries(hai_tu_event PRIVATE strmiids ole32 oleaut32)
+    endif()
 endif()
 
 # App chỉ dùng QWebEngineView (widget), không có QML import riêng -> bỏ qua
@@ -215,8 +275,14 @@ else()
 endif()
 target_compile_definitions(hai_tu_event PRIVATE
     HTE_APP_VERSION="${HTE_VERSION}"
+    HTE_APP_DISPLAY_NAME="${HTE_DISPLAY_NAME}"
     HAITU_VLC_PLUGIN_PATH="${LIBVLC_DIR}/plugins"
     HAITU_FFMPEG_PATH="${_ffmpeg_path}")
+if(HTE_AUDIO_ONLY)
+    target_compile_definitions(hai_tu_event PRIVATE
+        HTE_AUDIO_ONLY=1
+        HTE_APP_SETTINGS_NAME="${HTE_DISPLAY_NAME}")
+endif()
 
 # libvlc.dll + libvlccore.dll + plugins/ phải nằm cạnh .exe lúc chạy.
 # (macOS: scripts/build-mac.sh tự chép lib/ + plugins/ vào .app khi đóng gói.)

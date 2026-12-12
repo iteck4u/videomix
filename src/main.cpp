@@ -3,7 +3,11 @@
 // lệnh phát bằng Qt signal/slot (cùng tiến trình).
 
 #include "audio_selftest.h"
+#ifdef HTE_AUDIO_ONLY
+#include "audio_main_window.h"
+#else
 #include "control_window.h"
+#endif
 #include "platform.h"
 #include "theme.h"
 
@@ -33,11 +37,25 @@ static void logLine(const QString &s)
     }
 }
 
+// Bản chỉ âm thanh (-DHTE_AUDIO_ONLY=ON) dùng cửa sổ AudioMainWindow; bản đầy đủ
+// dùng ControlWindow. Cả 2 đều có openProjectFile().
+#ifdef HTE_AUDIO_ONLY
+using MainWindowT = AudioMainWindow;
+#ifndef HTE_APP_ORG_NAME
+#define HTE_APP_ORG_NAME "Hai Tu Event"
+#endif
+#ifndef HTE_APP_SETTINGS_NAME
+#define HTE_APP_SETTINGS_NAME "HTE ProPlayer Audio"
+#endif
+#else
+using MainWindowT = ControlWindow;
+#endif
+
 // macOS gửi file được bấm đúp trong Finder qua QFileOpenEvent (không qua argv).
 class FileOpenCatcher : public QObject
 {
 public:
-    explicit FileOpenCatcher(ControlWindow *w) : QObject(w), m_w(w) {}
+    explicit FileOpenCatcher(MainWindowT *w) : QObject(w), m_w(w) {}
 
 protected:
     bool eventFilter(QObject *o, QEvent *e) override
@@ -45,7 +63,7 @@ protected:
         if (e->type() == QEvent::FileOpen) {
             const QString p = static_cast<QFileOpenEvent *>(e)->file();
             if (!p.isEmpty()) {
-                ControlWindow *w = m_w;
+                MainWindowT *w = m_w;
                 QTimer::singleShot(0, w, [w, p]() { w->openProjectFile(p); });
             }
             return true;
@@ -54,9 +72,79 @@ protected:
     }
 
 private:
-    ControlWindow *m_w;
+    MainWindowT *m_w;
 };
 
+#ifdef HTE_AUDIO_ONLY
+// ---------------------------------------------------------------------------
+// Bản chỉ âm thanh: không có QWebEngine/YouTube, không màn chiếu, không kiểm tra
+// cập nhật (bản Store cập nhật qua Microsoft Store). Tên app/thư mục cài đặt
+// RIÊNG ("HTE ProPlayer Audio") để chạy song song với bản đầy đủ mà không đè
+// cài đặt / bản tự lưu của nhau.
+int main(int argc, char *argv[])
+{
+    QCoreApplication::setApplicationName(QStringLiteral(HTE_APP_SETTINGS_NAME));
+    QCoreApplication::setOrganizationName(QStringLiteral(HTE_APP_ORG_NAME));
+    {
+        const int pct = QSettings().value(QStringLiteral("ui/scalePercent"), 100).toInt();
+        if (pct >= 50 && pct <= 200 && pct != 100 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR"))
+            qputenv("QT_SCALE_FACTOR", QByteArray::number(pct / 100.0, 'f', 2));
+    }
+
+    QApplication app(argc, argv);
+    QApplication::setApplicationName(QStringLiteral(HTE_APP_SETTINGS_NAME));
+    QApplication::setOrganizationName(QStringLiteral(HTE_APP_ORG_NAME));
+
+    // Tự kiểm tra phần phát tiếng (không mở cửa sổ): --selftest-audio <file-báo-cáo>
+    {
+        const QStringList a = QApplication::arguments();
+        const int i = a.indexOf(QStringLiteral("--selftest-audio"));
+        if (i >= 0)
+            return runAudioSelfTest(i + 1 < a.size() ? a.at(i + 1)
+                                                     : QDir::tempPath() + QStringLiteral("/hte_selftest_audio.txt"));
+    }
+
+    platform::disableAppNap();
+    theme::loadFonts();
+    app.setStyleSheet(theme::styleSheet());
+
+    const QStringList args = QApplication::arguments();
+    logLine(QString("--- start (audio), args=%1 ---").arg(args.size()));
+
+    AudioMainWindow window;
+    window.show();
+    app.installEventFilter(new FileOpenCatcher(&window));
+
+    // Tham số: file nhạc / file dự án (.phatnhac) để mở sẵn; --audioplay phát bài đầu.
+    QStringList files;
+    QString openProjPath;
+    bool audioPlay = false;
+    for (int i = 1; i < args.size(); ++i) {
+        const QString a = args.at(i);
+        if (a == QLatin1String("--audioplay"))
+            audioPlay = true;
+        else if (a.endsWith(".phatnhac", Qt::CaseInsensitive) || a.endsWith(".json", Qt::CaseInsensitive))
+            openProjPath = a;
+        else if (QFileInfo::exists(a))
+            files << a;
+    }
+    if (!openProjPath.isEmpty() || !files.isEmpty() || audioPlay) {
+        QMetaObject::invokeMethod(
+            &window,
+            [&window, openProjPath, files, audioPlay]() {
+                if (!openProjPath.isEmpty())
+                    window.openProjectFile(openProjPath);
+                if (!files.isEmpty())
+                    window.addFiles(files);
+                if (audioPlay)
+                    QTimer::singleShot(400, &window, [&window]() { window.testPlayFirst(); });
+            },
+            Qt::QueuedConnection);
+    }
+    return app.exec();
+}
+
+#else
 int main(int argc, char *argv[])
 {
     // Cần cho QWebEngine (hướng YouTube).
@@ -392,3 +480,4 @@ int main(int argc, char *argv[])
 
     return app.exec();
 }
+#endif // HTE_AUDIO_ONLY
