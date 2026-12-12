@@ -57,6 +57,7 @@
 #include <QImage>
 #include <QPixmap>
 #include <QScreen>
+#include <cmath>
 #include <QWindow>
 #include <QSlider>
 #include <QDateTime>
@@ -966,7 +967,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         const int cur = QSettings().value(QStringLiteral("ui/scalePercent"), 100).toInt();
         auto *grp = new QActionGroup(scaleMenu);
         grp->setExclusive(true);
-        for (int pct : {70, 80, 90, 100, 110, 125}) {
+        for (int pct : {60, 67, 75, 80, 90, 100, 110, 125}) {
             QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral("100% (theo Windows)")
                                                          : QStringLiteral("%1%").arg(pct));
             a->setCheckable(true);
@@ -1001,6 +1002,28 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         QTimer::singleShot(0, this, &ControlWindow::recoverAutoSave);
     if (!isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
         QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
+    // Màn phóng to (vd 1920x1080 để Windows 150% -> chỉ còn 1280x720 cho app) và
+    // chưa chọn cỡ giao diện: gợi ý 1 lần ở thanh trạng thái, không tự đổi gì.
+    if (!isDiagnosticRun()) {
+        QTimer::singleShot(2500, this, [this]() {
+            QSettings st;
+            if (st.contains(QStringLiteral("ui/scalePercent")) || st.value(QStringLiteral("ui/scaleHintShown")).toBool())
+                return;
+            const QScreen *sc = screen();
+            if (!sc)
+                return;
+            const qreal dpr = sc->devicePixelRatio();
+            if (dpr < 1.24 || sc->availableGeometry().height() > 800)
+                return;
+            const int suggest = qBound(60, int(std::lround(100.0 / dpr)), 90);
+            st.setValue(QStringLiteral("ui/scaleHintShown"), true);
+            setStatus(QStringLiteral("Windows đang phóng to %1%, app thấy chật. Thử Tệp > Cỡ giao diện > %2% "
+                                     "rồi mở lại app.")
+                          .arg(int(std::lround(dpr * 100)))
+                          .arg(suggest),
+                      false);
+        });
+    }
 }
 
 ControlWindow::~ControlWindow()
