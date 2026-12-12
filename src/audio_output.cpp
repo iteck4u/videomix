@@ -231,14 +231,14 @@ void PcmBridge::pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtU
                 const qint64 early = m_locked ? kLockedTolUs : kStartEarlyUs;
                 const qint64 late = m_locked ? kLockedTolUs : kStartLateUs;
                 if (d > early) {
-                    const int n = int(qBound<qint64>(1, d * rate / 1000000, rest));
+                    const int n = int(qBound<qint64>(qint64(1), d * rate / 1000000, qint64(rest)));
                     silence(n);
                     m_locked = false;
                     m_fadeInPos = 0;
                     continue;
                 }
                 if (d < -late) {
-                    const qint64 skip = qBound<qint64>(1, (-d) * rate / 1000000, avail);
+                    const qint64 skip = qBound<qint64>(qint64(1), (-d) * rate / 1000000, avail);
                     m_rAbs += quint64(skip);
                     m_locked = false;
                     m_fadeInPos = 0;
