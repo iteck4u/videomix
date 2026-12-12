@@ -3,6 +3,7 @@
 
 #include "spectrum_analyzer.h"
 
+#include <QCoreApplication>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -55,8 +56,8 @@ SpectrumWidget::SpectrumWidget(QWidget *parent) : QWidget(parent)
 
 QStringList SpectrumWidget::styleNames()
 {
-    return {QStringLiteral("Cột"),       QStringLiteral("Cột LED"),   QStringLiteral("Đường cong"),
-            QStringLiteral("Gương"),     QStringLiteral("Vòng tròn"), QStringLiteral("Đồng hồ VU")};
+    return {QCoreApplication::translate("Spectrum", "Cột"),       QCoreApplication::translate("Spectrum", "Cột LED"),   QCoreApplication::translate("Spectrum", "Đường cong"),
+            QCoreApplication::translate("Spectrum", "Gương"),     QCoreApplication::translate("Spectrum", "Vòng tròn"), QCoreApplication::translate("Spectrum", "Đồng hồ VU")};
 }
 
 void SpectrumWidget::setStyle(int s)

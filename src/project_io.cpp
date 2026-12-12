@@ -2,6 +2,7 @@
 
 #include "app_state.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -159,12 +160,12 @@ QString ProjectIO::save(const AppState &state, const QString &path)
     // chừng không làm hỏng file dự án đang có.
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly))
-        return QStringLiteral("Không mở được file để ghi: %1").arg(f.errorString());
+        return QCoreApplication::translate("ProjectIO", "Không mở được file để ghi: %1").arg(f.errorString());
     const QByteArray json = serialize(state);
     if (f.write(json) != json.size())
-        return QStringLiteral("Ghi file thất bại: %1").arg(f.errorString());
+        return QCoreApplication::translate("ProjectIO", "Ghi file thất bại: %1").arg(f.errorString());
     if (!f.commit())
-        return QStringLiteral("Không hoàn tất lưu file: %1").arg(f.errorString());
+        return QCoreApplication::translate("ProjectIO", "Không hoàn tất lưu file: %1").arg(f.errorString());
     return QString();
 }
 
@@ -172,18 +173,18 @@ QString ProjectIO::load(AppState &state, const QString &path)
 {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
-        return QStringLiteral("Không mở được file: %1").arg(f.errorString());
+        return QCoreApplication::translate("ProjectIO", "Không mở được file: %1").arg(f.errorString());
 
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &err);
     if (err.error != QJsonParseError::NoError)
-        return QStringLiteral("File JSON hỏng: %1").arg(err.errorString());
+        return QCoreApplication::translate("ProjectIO", "File JSON hỏng: %1").arg(err.errorString());
     if (!doc.isObject())
-        return QStringLiteral("File không đúng định dạng dự án.");
+        return QCoreApplication::translate("ProjectIO", "File không đúng định dạng dự án.");
 
     const QJsonObject root = doc.object();
     if (root["app"].toString() != "hai-tu-event")
-        return QStringLiteral("Đây không phải file dự án HTE ProPlayer.");
+        return QCoreApplication::translate("ProjectIO", "Đây không phải file dự án HTE ProPlayer.");
     const int fileVersion = root["version"].toInt(1);
 
     state.cues.clear();

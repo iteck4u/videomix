@@ -3,6 +3,7 @@
 
 #include "waveform_analyzer.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDataStream>
 #include <QDateTime>
@@ -337,7 +338,7 @@ void WaveformWidget::paintEvent(QPaintEvent *)
         } else {
             p.setPen(theme::color(theme::C::textDim));
             const QString msg = m_analyzing
-                                    ? QString("Đang phân tích waveform… %1%").arg(int(m_progress * 100))
+                                    ? QCoreApplication::translate("Waveform", "Đang phân tích waveform… %1%").arg(int(m_progress * 100))
                                     : QStringLiteral("—");
             p.drawText(rect(), Qt::AlignCenter, msg);
         }
@@ -398,7 +399,7 @@ void WaveformWidget::paintEvent(QPaintEvent *)
         p.fillRect(0, h - 3, px, 3, theme::color(theme::C::warn));
         p.setPen(theme::color(theme::C::textDim));
         p.drawText(rect().adjusted(0, 0, -8, -4), Qt::AlignRight | Qt::AlignBottom,
-                   QString("Đang phân tích… %1%").arg(int(m_progress * 100)));
+                   QCoreApplication::translate("Waveform", "Đang phân tích… %1%").arg(int(m_progress * 100)));
     }
 
     // tay nắm IN / OUT (ẩn khi phát bình thường không cắt)

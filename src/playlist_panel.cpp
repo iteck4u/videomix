@@ -2,6 +2,7 @@
 #include "theme.h"
 #include "app_icons.h"
 
+#include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
@@ -23,9 +24,9 @@ PlaylistPanel::PlaylistPanel(QWidget *parent) : QWidget(parent)
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     v->addWidget(m_list, 1);
 
-    auto *addBtn = new QPushButton(QStringLiteral("Mới"));
+    auto *addBtn = new QPushButton(QCoreApplication::translate("PlaylistPanel", "Mới"));
     addBtn->setObjectName("primaryBtn");
-    addBtn->setToolTip(QStringLiteral("Tạo playlist mới"));
+    addBtn->setToolTip(QCoreApplication::translate("PlaylistPanel", "Tạo playlist mới"));
     setUiIcon(addBtn, "plus", 16);
     v->addWidget(addBtn);
 
@@ -40,8 +41,8 @@ PlaylistPanel::PlaylistPanel(QWidget *parent) : QWidget(parent)
             return;
         const QString id = it->data(Qt::UserRole).toString();
         QMenu menu(this);
-        menu.addAction("✏️  Đổi tên", this, [this, id]() { emit renameRequested(id); });
-        menu.addAction("🗑  Xóa playlist", this, [this, id]() { emit deleteRequested(id); });
+        menu.addAction(QCoreApplication::translate("PlaylistPanel", "✏️  Đổi tên"), this, [this, id]() { emit renameRequested(id); });
+        menu.addAction(QCoreApplication::translate("PlaylistPanel", "🗑  Xóa playlist"), this, [this, id]() { emit deleteRequested(id); });
         menu.exec(m_list->viewport()->mapToGlobal(p));
     });
 }

@@ -95,12 +95,19 @@ bool isAutoSaveCachePath(const QString &path)
     return !path.isEmpty() && QFileInfo(path).absoluteFilePath() == autoSaveCachePath();
 }
 
+// Tên playlist đầu tiên của dự án trống (đã dịch theo ngôn ngữ giao diện).
+QString defaultPlaylistName()
+{
+    return trw("Danh sách 1");
+}
+
 bool hasProjectContent(const AppState &state)
 {
     if (state.playlists.size() > 1)
         return true;
     for (const Playlist &playlist : state.playlists) {
-        if (!playlist.tracks.isEmpty() || playlist.name != QStringLiteral("Danh sách 1"))
+        if (!playlist.tracks.isEmpty()
+            || (playlist.name != QStringLiteral("Danh sách 1") && playlist.name != defaultPlaylistName()))
             return true;
     }
     return false;
@@ -150,6 +157,10 @@ AudioMainWindow::AudioMainWindow(QWidget *parent) : QMainWindow(parent)
     resize(qMin(1240, available.width() * 95 / 100), qMin(780, available.height() * 90 / 100));
 
     m_state = new AppState(this);
+    // Dự án trống: đặt tên playlist đầu theo ngôn ngữ giao diện.
+    if (m_state->playlists.size() == 1 && m_state->playlists[0].tracks.isEmpty()
+        && m_state->playlists[0].name == QStringLiteral("Danh sách 1"))
+        m_state->playlists[0].name = defaultPlaylistName();
 
     auto *central = new QWidget;
     auto *v = new QVBoxLayout(central);
@@ -466,7 +477,7 @@ void AudioMainWindow::newProject()
     m_state->playlists.clear();
     Playlist pl;
     pl.id = QUuid::createUuid().toString(QUuid::Id128);
-    pl.name = QStringLiteral("Danh sách 1");
+    pl.name = defaultPlaylistName();
     m_state->playlists.push_back(pl);
     m_projectPath.clear();
     m_backedUpPath.clear();

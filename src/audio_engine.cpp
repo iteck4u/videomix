@@ -2,6 +2,7 @@
 
 #include "media_engine.h"
 
+#include <QCoreApplication>
 #include <QMediaDevices>
 #include <QTimer>
 
@@ -264,8 +265,8 @@ QVector<QPair<QByteArray, QString>> AudioEngine::outputDevices() const
 {
     QVector<QPair<QByteArray, QString>> list;
     const QAudioDevice def = QMediaDevices::defaultAudioOutput();
-    list.append({QByteArray(), def.isNull() ? QStringLiteral("Mặc định hệ thống")
-                                            : QStringLiteral("Mặc định hệ thống (%1)").arg(def.description())});
+    list.append({QByteArray(), def.isNull() ? QCoreApplication::translate("AudioEngine", "Mặc định hệ thống")
+                                            : QCoreApplication::translate("AudioEngine", "Mặc định hệ thống (%1)").arg(def.description())});
     for (const QAudioDevice &d : QMediaDevices::audioOutputs())
         list.append({d.id(), d.description()});
     return list;
@@ -313,7 +314,7 @@ void AudioEngine::setOutputDevice(const QByteArray &deviceId, const QString &nam
         m_wantedName = d.description();
     }
     if (fellBack)
-        emit notice(QStringLiteral("Không thấy card \"%1\" — tạm phát qua card mặc định. Cắm lại thì app tự chuyển về.")
+        emit notice(QCoreApplication::translate("AudioEngine", "Không thấy card \"%1\" — tạm phát qua card mặc định. Cắm lại thì app tự chuyển về.")
                         .arg(m_wantedName.isEmpty() ? QString::fromUtf8(m_wantedId) : m_wantedName));
     if (!m_outActive) // chưa dùng trang Âm thanh: chỉ nhớ lựa chọn
         return;
@@ -355,7 +356,7 @@ void AudioEngine::onOutputOpened(int gen, const QAudioDevice &dev, const QAudioF
         m_outOk = false;
         m_activeId.clear();
         m_activeName.clear();
-        emit notice(err.isEmpty() ? QStringLiteral("Không mở được card âm thanh.") : err);
+        emit notice(err.isEmpty() ? QCoreApplication::translate("AudioEngine", "Không mở được card âm thanh.") : err);
     } else {
         m_outOk = true;
         m_activeId = dev.id();
@@ -398,7 +399,7 @@ void AudioEngine::onOutputsChanged()
     const QAudioDevice d = resolveDevice(&fellBack);
     if (d.isNull()) {
         if (m_outOk)
-            emit notice(QStringLiteral("Không còn card âm thanh nào — tiếng sẽ im cho tới khi cắm card."));
+            emit notice(QCoreApplication::translate("AudioEngine", "Không còn card âm thanh nào — tiếng sẽ im cho tới khi cắm card."));
         return;
     }
     if (m_outBusy || (m_outOk && d.id() == m_activeId))
@@ -407,12 +408,12 @@ void AudioEngine::onOutputsChanged()
     m_failStreak = 0;
     QString note;
     if (fellBack)
-        note = QStringLiteral("Card \"%1\" bị rút — đang phát qua \"%2\". Cắm lại thì app tự chuyển về.")
+        note = QCoreApplication::translate("AudioEngine", "Card \"%1\" bị rút — đang phát qua \"%2\". Cắm lại thì app tự chuyển về.")
                    .arg(m_wantedName, d.description());
     else if (!m_wantedId.isEmpty())
-        note = QStringLiteral("Card \"%1\" đã cắm lại — phát qua card này.").arg(d.description());
+        note = QCoreApplication::translate("AudioEngine", "Card \"%1\" đã cắm lại — phát qua card này.").arg(d.description());
     else if (wasOk)
-        note = QStringLiteral("Card mặc định của hệ thống đổi sang \"%1\".").arg(d.description());
+        note = QCoreApplication::translate("AudioEngine", "Card mặc định của hệ thống đổi sang \"%1\".").arg(d.description());
     requestOutput(d, note);
 }
 
@@ -421,7 +422,7 @@ void AudioEngine::onDeviceFailed(const QString &message)
     m_outOk = false;
     emit notice(message);
     if (++m_failStreak > 3) {
-        emit errorOccurred(QStringLiteral("Card âm thanh lỗi liên tục — hãy kiểm tra card rồi chọn lại ở ô Card âm thanh."));
+        emit errorOccurred(QCoreApplication::translate("AudioEngine", "Card âm thanh lỗi liên tục — hãy kiểm tra card rồi chọn lại ở ô Card âm thanh."));
         return;
     }
     // Thử mở lại (card vừa rút thì resolveDevice() trả card mặc định).

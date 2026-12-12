@@ -2,6 +2,9 @@
 // Windows SDK) — StoreContext::GetAppLicenseAsync().
 #include "store_license.h"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <appmodel.h>
 

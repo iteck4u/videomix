@@ -75,7 +75,7 @@ void WaveformAnalyzer::analyze(const QString &filePath, int buckets, int token)
 
     const QString ffmpeg = ffmpegPath();
     if (!QFileInfo::exists(filePath)) {
-        emit failed(token, QStringLiteral("Không tìm thấy file."));
+        emit failed(token, QCoreApplication::translate("WaveformAnalyzer", "Không tìm thấy file."));
         return;
     }
 
@@ -94,7 +94,7 @@ void WaveformAnalyzer::analyze(const QString &filePath, int buckets, int token)
     proc.start(ffmpeg, {"-hide_banner", "-v", "error", "-nostdin", "-i", filePath, "-vn",
                         "-ac", "1", "-ar", QString::number(kRate), "-f", "s16le", "-"});
     if (!proc.waitForStarted(5000)) {
-        emit failed(token, QStringLiteral("Không chạy được ffmpeg.exe để phân tích waveform."));
+        emit failed(token, QCoreApplication::translate("WaveformAnalyzer", "Không chạy được ffmpeg.exe để phân tích waveform."));
         return;
     }
 
@@ -149,7 +149,7 @@ void WaveformAnalyzer::analyze(const QString &filePath, int buckets, int token)
         return;
 
     if (proc.exitStatus() != QProcess::NormalExit || (proc.exitCode() != 0 && sampleIdx == 0)) {
-        emit failed(token, QStringLiteral("ffmpeg lỗi khi đọc file (codec không hỗ trợ / file hỏng)."));
+        emit failed(token, QCoreApplication::translate("WaveformAnalyzer", "ffmpeg lỗi khi đọc file (codec không hỗ trợ / file hỏng)."));
         return;
     }
 

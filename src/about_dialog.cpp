@@ -1,5 +1,6 @@
 #include "about_dialog.h"
 
+#include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QPushButton>
@@ -18,7 +19,7 @@
 
 AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
 {
-    setWindowTitle("Giới thiệu — " HTE_APP_DISPLAY_NAME);
+    setWindowTitle(QCoreApplication::translate("About", "Giới thiệu — %1").arg(QStringLiteral(HTE_APP_DISPLAY_NAME)));
     setModal(true);
     resize(600, 600);
 
@@ -29,7 +30,7 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
     // Nội dung TĨNH (chỉ hiển thị) — rich-text trong QLabel, cho cuộn vì đoạn dài.
     // Tên công ty giữ nguyên "Hải Tú Event"; tên phần mềm là "HTE ProPlayer".
     auto *body = new QLabel(
-        "<h3 style='color:#FF6A2B; margin:0 0 6px'>Hải Tú Event – Giải Pháp Sự Kiện Trọn Gói "
+        QCoreApplication::translate("About", "<h3 style='color:#FF6A2B; margin:0 0 6px'>Hải Tú Event – Giải Pháp Sự Kiện Trọn Gói "
         "&amp; Phần Mềm Trình Chiếu Chuyên Nghiệp</h3>"
 
         "<p style='line-height:150%; color:#c9ccd1'>Hải Tú Event cung cấp dịch vụ kỹ thuật sự kiện "
@@ -61,7 +62,7 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
         "<p style='color:#EDEEF0; font-weight:700; margin:10px 0 2px'>Kết nối cùng Hải Tú Event</p>"
         "<p style='line-height:150%; color:#c9ccd1'>Hotline / Zalo: "
         "<b>0967.497.680 – 0898.578.567</b><br>"
-        "Liên hệ Zalo hoặc Facebook để được tư vấn chi tiết.</p>");
+        "Liên hệ Zalo hoặc Facebook để được tư vấn chi tiết.</p>"));
     body->setWordWrap(true);
     body->setTextInteractionFlags(Qt::TextBrowserInteraction);
     body->setOpenExternalLinks(true);
@@ -76,13 +77,15 @@ AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent)
     body->setObjectName("dialogFitContent");
     v->addWidget(scroll, 1);
 
-    auto *verLbl = new QLabel(HTE_APP_DISPLAY_NAME "  ·  phiên bản " HTE_APP_VERSION, this);
+    auto *verLbl = new QLabel(QCoreApplication::translate("About", "%1  ·  phiên bản %2")
+                                   .arg(QStringLiteral(HTE_APP_DISPLAY_NAME), QStringLiteral(HTE_APP_VERSION)),
+                               this);
     verLbl->setObjectName("hintLabel");
     verLbl->setAlignment(Qt::AlignRight);
     v->addWidget(verLbl);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    bb->button(QDialogButtonBox::Close)->setText("Đóng");
+    bb->button(QDialogButtonBox::Close)->setText(QCoreApplication::translate("About", "Đóng"));
     connect(bb, &QDialogButtonBox::rejected, this, &QDialog::accept);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
     v->addWidget(bb);

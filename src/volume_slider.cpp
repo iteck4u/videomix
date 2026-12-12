@@ -1,5 +1,6 @@
 #include "volume_slider.h"
 
+#include <QCoreApplication>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QStyle>
@@ -9,7 +10,7 @@
 
 VolumeSlider::VolumeSlider(QWidget *parent) : QSlider(Qt::Horizontal, parent)
 {
-    setToolTip(QStringLiteral("Vạch đỏ = 100%. Kéo gần tới sẽ dính ở 100%. Bấm đúp để về 100%."));
+    setToolTip(QCoreApplication::translate("VolumeSlider", "Vạch đỏ = 100%. Kéo gần tới sẽ dính ở 100%. Bấm đúp để về 100%."));
     // Chỉ khựng khi KÉO bằng chuột; phím mũi tên / cuộn chuột vẫn đi từng nấc.
     connect(this, &QSlider::sliderMoved, this, [this](int v) {
         if (v != m_mark && std::abs(v - m_mark) <= m_detent && m_mark >= minimum() && m_mark <= maximum())

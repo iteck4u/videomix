@@ -182,6 +182,7 @@ set(HTE_FULL_SOURCES
 
 # Chỉ bản âm thanh: cửa sổ chính gọn (chỉ trang Âm thanh).
 set(HTE_AUDIO_SOURCES
+    src/app_language.h
     src/audio_main_window.cpp
     src/audio_main_window.h
 )
@@ -196,6 +197,34 @@ else()
         resources/app.qrc
         ${HTE_COMMON_SOURCES}
         ${HTE_FULL_SOURCES})
+endif()
+
+if(HTE_AUDIO_ONLY)
+    # Ngôn ngữ giao diện (Tệp > Ngôn ngữ). Chuỗi gốc trong mã là tiếng Việt;
+    # bản dịch ở translations/*.ts -> lrelease ra .qm, nhúng vào :/i18n/.
+    # Cập nhật chuỗi mới vào .ts: cmake --build <build> --target update_translations
+    find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+    set(HTE_AUDIO_LANGS en th zh_CN zh_TW id ja ko es pt_BR)
+    set(HTE_AUDIO_TS_FILES)
+    foreach(_l IN LISTS HTE_AUDIO_LANGS)
+        list(APPEND HTE_AUDIO_TS_FILES "${CMAKE_SOURCE_DIR}/translations/hte_audio_${_l}.ts")
+    endforeach()
+    qt_add_translations(hai_tu_event
+        TS_FILES ${HTE_AUDIO_TS_FILES}
+        RESOURCE_PREFIX "/i18n"
+        LUPDATE_OPTIONS -no-obsolete -locations none)
+
+    # Microsoft Store: dùng thử 7 ngày rồi mua (Windows.Services.Store, C++/WinRT
+    # có sẵn trong Windows SDK). Chỉ có tác dụng khi app chạy từ gói MSIX của Store.
+    if(WIN32)
+        option(HTE_STORE_LICENSE "Kiểm tra giấy phép Microsoft Store (dùng thử / đã mua)" ON)
+        if(HTE_STORE_LICENSE)
+            target_sources(hai_tu_event PRIVATE src/store_license.h src/store_license_win.cpp)
+            set_source_files_properties(src/store_license_win.cpp PROPERTIES COMPILE_OPTIONS "/bigobj")
+            target_compile_definitions(hai_tu_event PRIVATE HTE_STORE_LICENSE=1)
+            target_link_libraries(hai_tu_event PRIVATE WindowsApp)
+        endif()
+    endif()
 endif()
 
 # Icon + thông tin phiên bản (.rc) chỉ có nghĩa trên Windows.
@@ -302,11 +331,17 @@ endif()
 # Dev tiện lợi: gom DLL Qt cạnh .exe sau mỗi lần build để chạy trực tiếp được.
 # (Giai đoạn 7 sẽ làm bản đóng gói installer đầy đủ.)
 if(WIN32)
+    # Bản âm thanh nhiều ngôn ngữ: chép cả bản dịch của Qt (nút OK/Cancel, hộp chọn file).
+    if(HTE_AUDIO_ONLY)
+        set(_hte_deploy_tr "")
+    else()
+        set(_hte_deploy_tr "--no-translations")
+    endif()
     find_program(WINDEPLOYQT_EXE windeployqt HINTS "${QT6_INSTALL_PREFIX}/bin" "${Qt6_DIR}/../../../bin")
     if(WINDEPLOYQT_EXE)
         add_custom_command(TARGET hai_tu_event POST_BUILD
             COMMAND "${WINDEPLOYQT_EXE}"
-                    --no-translations --no-system-d3d-compiler --no-opengl-sw
+                    ${_hte_deploy_tr} --no-system-d3d-compiler --no-opengl-sw
                     "$<TARGET_FILE:hai_tu_event>"
             VERBATIM
             COMMENT "windeployqt: gom DLL Qt cạnh .exe")

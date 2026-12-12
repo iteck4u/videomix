@@ -1,6 +1,7 @@
 #include "help_dialog.h"
 
 #include "theme.h"
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QPushButton>
@@ -29,7 +30,7 @@ void showHelp(QWidget *parent, const QString &title, const QString &bodyHtml)
     v->addWidget(tb, 1);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
-    bb->button(QDialogButtonBox::Close)->setText("Đóng");
+    bb->button(QDialogButtonBox::Close)->setText(QCoreApplication::translate("Help", "Đóng"));
     QObject::connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     QObject::connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     v->addWidget(bb);
@@ -72,12 +73,28 @@ QString helpHtmlVideo()
 
 QString helpHtmlAudio()
 {
-    return QStringLiteral(
-        "<h2 style='color:#46D6FF;margin:0'>Hướng dẫn — giao diện Âm thanh</h2>"
-
+    const QString title = QCoreApplication::translate("Help",
+        "<h2 style='color:#46D6FF;margin:0'>Hướng dẫn — giao diện Âm thanh</h2>");
+#ifdef HTE_AUDIO_ONLY
+    const QString project = QCoreApplication::translate("Help",
+        "<h3>Dự án &amp; lưu file</h3><ul>"
+        "<li><b>Tệp → Lưu dự án</b> (<kbd>Ctrl+S</kbd>) lưu toàn bộ playlist, thứ tự bài, phím tắt, "
+        "điểm cắt, fade và âm lượng riêng vào 1 file <b>.phatnhac</b>. Bấm đúp file đó để mở lại.</li>"
+        "<li>Tên file trên thanh tiêu đề có dấu <b>●</b> nghĩa là còn thay đổi chưa lưu. "
+        "Đóng app, mở dự án khác hay tạo dự án mới khi còn thay đổi, app sẽ hỏi lưu trước.</li>"
+        "<li>Tự lưu mỗi 1 phút. Dự án đã có file thì ghi thẳng vào file đó; chưa có file thì giữ bản nháp "
+        "và hỏi khôi phục ở lần mở sau.</li>"
+        "<li>File được ghi an toàn: mất điện hay rút USB giữa lúc lưu không làm hỏng file cũ. "
+        "Lần đầu ghi đè trong mỗi lần mở app, bản cũ được giữ lại thành file <b>.phatnhac.bak</b> cạnh đó.</li>"
+        "<li><b>Tệp → Mở gần đây</b>: mở lại nhanh các dự án vừa dùng.</li>"
+        "<li>Chép dự án sang máy khác: để file nhạc trong cùng thư mục với file <b>.phatnhac</b> "
+        "(hoặc thư mục con). Khi mở, app tự tìm lại các bài bị đổi chỗ theo tên file.</li></ul>");
+#else
+    const QString project = QStringLiteral(
         "<h3>Dự án</h3><ul>"
-        "<li>Tự lưu mỗi 3 phút. Nếu chưa lưu thành file, bản nháp được giữ trong cache và hỏi khôi phục ở lần mở sau.</li></ul>"
-
+        "<li>Tự lưu mỗi 3 phút. Nếu chưa lưu thành file, bản nháp được giữ trong cache và hỏi khôi phục ở lần mở sau.</li></ul>");
+#endif
+    return title + project + QCoreApplication::translate("Help",
         "<h3>Thêm nhạc &amp; playlist</h3><ul>"
         "<li>Bấm <b>＋ Thêm nhạc</b> (góc phải lưới), hoặc <b>kéo–thả</b> file nhạc vào.</li>"
         "<li>Cạnh tiêu đề lưới có <b>một thanh kéo dùng chung</b>. Nút bên trái thanh cho biết đang chỉnh gì: "
@@ -87,7 +104,7 @@ QString helpHtmlAudio()
 
         "<h3>Phát</h3><ul>"
         "<li><b>Nháy đúp</b> một thẻ bài = phát ngay. <b>Bấm 1 lần</b> = chọn sẵn (viền xanh).</li>"
-        "<li>Phím tắt: <b>chỉ <kbd>Space</kbd></b> = phát / tạm dừng. (Đã bỏ các phím khác để tránh lỗi map phím.)</li>"
+        "<li><kbd>Space</kbd> = phát / tạm dừng. Gán phím riêng cho từng bài: <b>chuột phải</b> thẻ bài → <b>Gán phím tắt</b>.</li>"
         "<li>Các nút điều khiển phát ở cột trái; <b>Khi hết bài</b>: Kế tiếp / Lặp / Dừng (thanh dưới).</li>"
         "<li><b>Card âm thanh</b>: chọn thiết bị ra ở thanh dưới.</li>"
         "<li>Thanh <b>Âm lượng</b> (tổng và riêng từng bài) có <span style='color:#e63232'><b>vạch đỏ = 100%</b></span>: "

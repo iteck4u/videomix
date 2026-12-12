@@ -7,6 +7,7 @@
 
 #include "dialog_fit.h"
 
+#include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QButtonGroup>
@@ -53,10 +54,10 @@ static qint64 parseTime(const QString &s, bool *ok)
 static QString endPlain(const QString &v)
 {
     if (v == "loop")
-        return QStringLiteral("Lặp lại");
+        return QCoreApplication::translate("TrackSettings", "Lặp lại");
     if (v == "stop")
-        return QStringLiteral("Dừng");
-    return QStringLiteral("Bài kế tiếp");
+        return QCoreApplication::translate("TrackSettings", "Dừng");
+    return QCoreApplication::translate("TrackSettings", "Bài kế tiếp");
 }
 static const char *endIconName(const QString &v)
 {
@@ -78,16 +79,16 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     if (m_t.fadeOutMs < 0)
         m_t.fadeOutMs = qMax<qint64>(0, defFadeOutMs);
 
-    setWindowTitle("Âm lượng & cắt đoạn — " + track.name);
+    setWindowTitle(QCoreApplication::translate("TrackSettings", "Âm lượng & cắt đoạn — ") + track.name);
     setModal(true);
     QVBoxLayout *outer = nullptr;
     auto *root = dialogfit::makeScrollable(this, &outer);
 
     // ---- hướng dẫn nhanh (như app cũ) ----
     auto *help = new QLabel(
-        "🎚  <b>Kéo tay nắm xanh = điểm VÀO</b>, <b>tay nắm cam = điểm RA</b> ngay trên sóng.  "
+        QCoreApplication::translate("TrackSettings", "🎚  <b>Kéo tay nắm xanh = điểm VÀO</b>, <b>tay nắm cam = điểm RA</b> ngay trên sóng.  "
         "Bấm chỗ khác trên sóng để nghe thử tại đó — nhạc <b>không tự phát</b>, bấm <b>▶ Nghe</b> khi cần.  "
-        "Có thể <b>gõ thẳng thời gian</b> (dạng <i>phút:giây</i>, ví dụ 1:05) vào ô Vào / Ra.");
+        "Có thể <b>gõ thẳng thời gian</b> (dạng <i>phút:giây</i>, ví dụ 1:05) vào ô Vào / Ra."));
     help->setWordWrap(true);
     help->setObjectName("dialogNote");
     root->addWidget(help);
@@ -108,7 +109,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     root->addWidget(m_summary);
 
     // ---- transport nghe thử: play/pause + scrub ----
-    m_playBtn = new QPushButton("Nghe", this);
+    m_playBtn = new QPushButton(QCoreApplication::translate("TrackSettings", "Nghe"), this);
     m_playBtn->setObjectName("primaryBtn");
     setUiIcon(m_playBtn, "play");
     m_scrub = new QSlider(Qt::Horizontal, this);
@@ -122,7 +123,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
 
     // âm lượng riêng
     auto *vr = new QHBoxLayout;
-    vr->addWidget(new QLabel("🔊  Âm lượng riêng của bài", this));
+    vr->addWidget(new QLabel(QCoreApplication::translate("TrackSettings", "🔊  Âm lượng riêng của bài"), this));
     m_vol = new VolumeSlider(this); // vạch đỏ + khựng ở 100%
     m_vol->setRange(0, 150);
     m_vol->setValue(m_t.volume);
@@ -132,21 +133,21 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     root->addLayout(vr);
 
     // in / out — gõ được thời gian
-    auto *io = new QGroupBox("✂  Điểm vào / ra  (gõ phút:giây hoặc bấm “Lấy tại đây”)", this);
+    auto *io = new QGroupBox(QCoreApplication::translate("TrackSettings", "✂  Điểm vào / ra  (gõ phút:giây hoặc bấm “Lấy tại đây”)"), this);
     auto *iog = new QGridLayout(io);
     m_inEdit = new QLineEdit(this);
     m_inEdit->setPlaceholderText("0:00");
     m_outEdit = new QLineEdit(this);
-    m_outEdit->setPlaceholderText("để trống = đến hết");
-    auto *setIn = new QPushButton("Lấy tại đây", this);
-    auto *rstIn = new QPushButton("Về 0:00", this);
-    auto *setOut = new QPushButton("Lấy tại đây", this);
-    auto *rstOut = new QPushButton("Đến hết", this);
-    iog->addWidget(new QLabel("Vào:", this), 0, 0);
+    m_outEdit->setPlaceholderText(QCoreApplication::translate("TrackSettings", "để trống = đến hết"));
+    auto *setIn = new QPushButton(QCoreApplication::translate("TrackSettings", "Lấy tại đây"), this);
+    auto *rstIn = new QPushButton(QCoreApplication::translate("TrackSettings", "Về 0:00"), this);
+    auto *setOut = new QPushButton(QCoreApplication::translate("TrackSettings", "Lấy tại đây"), this);
+    auto *rstOut = new QPushButton(QCoreApplication::translate("TrackSettings", "Đến hết"), this);
+    iog->addWidget(new QLabel(QCoreApplication::translate("TrackSettings", "Vào:"), this), 0, 0);
     iog->addWidget(m_inEdit, 0, 1);
     iog->addWidget(setIn, 0, 2);
     iog->addWidget(rstIn, 0, 3);
-    iog->addWidget(new QLabel("Ra:", this), 1, 0);
+    iog->addWidget(new QLabel(QCoreApplication::translate("TrackSettings", "Ra:"), this), 1, 0);
     iog->addWidget(m_outEdit, 1, 1);
     iog->addWidget(setOut, 1, 2);
     iog->addWidget(rstOut, 1, 3);
@@ -172,14 +173,14 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     root->addWidget(fg);
 
     // end behavior — có icon; "Theo mặc định" hiện luôn nó đang trỏ tới đâu
-    auto *eg = new QGroupBox("Khi hết bài", this);
+    auto *eg = new QGroupBox(QCoreApplication::translate("TrackSettings", "Khi hết bài"), this);
     auto *egr = new QHBoxLayout(eg);
     m_endDef = new QPushButton(
-        QString("Theo mặc định  (%1)").arg(endPlain(m_globalEnd)), this);
+        QCoreApplication::translate("TrackSettings", "Theo mặc định  (%1)").arg(endPlain(m_globalEnd)), this);
     setUiIcon(m_endDef, endIconName(m_globalEnd), 16);
-    m_endNext = new QPushButton("Bài kế tiếp", this);
-    m_endLoop = new QPushButton("Lặp lại", this);
-    m_endStop = new QPushButton("Dừng", this);
+    m_endNext = new QPushButton(QCoreApplication::translate("TrackSettings", "Bài kế tiếp"), this);
+    m_endLoop = new QPushButton(QCoreApplication::translate("TrackSettings", "Lặp lại"), this);
+    m_endStop = new QPushButton(QCoreApplication::translate("TrackSettings", "Dừng"), this);
     setUiIcon(m_endNext, "skip-forward", 16);
     setUiIcon(m_endLoop, "refresh-cw", 16);
     setUiIcon(m_endStop, "square", 16);
@@ -193,8 +194,8 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     root->addWidget(eg);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    bb->button(QDialogButtonBox::Ok)->setText("Xong");
-    bb->button(QDialogButtonBox::Cancel)->setText("Hủy");
+    bb->button(QDialogButtonBox::Ok)->setText(QCoreApplication::translate("TrackSettings", "Xong"));
+    bb->button(QDialogButtonBox::Cancel)->setText(QCoreApplication::translate("TrackSettings", "Hủy"));
     outer->addWidget(bb); // ngoài vùng cuộn -> nút luôn bấm được
     dialogfit::fitToScreen(this, 620, 660);
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -214,7 +215,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
         m_timeLbl->setText(fmt(t) + " / " + fmt(len));
     });
     connect(m_prev, &MediaEngine::playingChanged, this, [this](bool p) {
-        m_playBtn->setText(p ? "Tạm dừng" : "Nghe");
+        m_playBtn->setText(p ? QCoreApplication::translate("TrackSettings", "Tạm dừng") : QCoreApplication::translate("TrackSettings", "Nghe"));
         setUiIcon(m_playBtn, p ? "pause" : "play");
     });
     m_prev->setVolume(80);
@@ -339,9 +340,9 @@ void TrackSettingsDialog::updateLabels()
         const bool trimmed = m_t.inPointMs > 0 || m_t.outPointMs >= 0;
         QStringList parts;
         if (trimmed)
-            parts << QString("<span style='color:#46d6ff'>✂ Cắt %1 → %2</span>")
+            parts << QCoreApplication::translate("TrackSettings", "<span style='color:#46d6ff'>✂ Cắt %1 → %2</span>")
                          .arg(fmt(m_t.inPointMs),
-                              m_t.outPointMs >= 0 ? fmt(m_t.outPointMs) : QStringLiteral("hết"));
+                              m_t.outPointMs >= 0 ? fmt(m_t.outPointMs) : QCoreApplication::translate("TrackSettings", "hết"));
         if (m_t.fadeInMs > 0 || m_t.fadeOutMs > 0)
             parts << QString("<span style='color:#ff8a3d'>◗ Fade %1s / %2s</span>")
                          .arg(QString::number(m_t.fadeInMs / 1000.0, 'g', 2),
@@ -350,8 +351,8 @@ void TrackSettingsDialog::updateLabels()
             parts << QString("<span style='color:#9fe8c2'>🔊 %1%</span>").arg(m_t.volume);
 
         const QString beh = m_t.endBehavior.isEmpty() ? m_globalEnd : m_t.endBehavior;
-        parts << QString("<span style='color:#c9b6ff'>Hết bài: %1%2</span>")
-                     .arg(m_t.endBehavior.isEmpty() ? QStringLiteral("mặc định → ") : QString(),
+        parts << QCoreApplication::translate("TrackSettings", "<span style='color:#c9b6ff'>Hết bài: %1%2</span>")
+                     .arg(m_t.endBehavior.isEmpty() ? QCoreApplication::translate("TrackSettings", "mặc định → ") : QString(),
                           endPlain(beh));
 
         m_summary->setText(parts.join("   ·   "));

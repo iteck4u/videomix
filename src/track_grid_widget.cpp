@@ -3,6 +3,7 @@
 #include "app_icons.h"
 #include "elide_label.h"
 
+#include <QCoreApplication>
 #include <QContextMenuEvent>
 #include <QEvent>
 #include <QFileInfo>
@@ -46,14 +47,14 @@ TrackGridWidget::TrackGridWidget(QWidget *parent) : QWidget(parent)
 void TrackGridWidget::showTileMenu(int idx, const QPoint &globalPos)
 {
     QMenu menu(this);
-    menu.addAction(uiIcon("play"), "Phát ngay", this, [this, idx]() { emit goRequested(idx); });
-    menu.addAction(uiIcon("keyboard"), "Gán phím tắt", this, [this, idx]() { emit assignKeyRequested(idx); });
-    menu.addAction(uiIcon("settings"), "Âm lượng / cắt đoạn / fade", this, [this, idx]() { emit editRequested(idx); });
-    menu.addAction(uiIcon("pencil"), "Đổi tên hiển thị", this, [this, idx]() { emit renameRequested(idx); });
+    menu.addAction(uiIcon("play"), QCoreApplication::translate("TrackGrid", "Phát ngay"), this, [this, idx]() { emit goRequested(idx); });
+    menu.addAction(uiIcon("keyboard"), QCoreApplication::translate("TrackGrid", "Gán phím tắt"), this, [this, idx]() { emit assignKeyRequested(idx); });
+    menu.addAction(uiIcon("settings"), QCoreApplication::translate("TrackGrid", "Âm lượng / cắt đoạn / fade"), this, [this, idx]() { emit editRequested(idx); });
+    menu.addAction(uiIcon("pencil"), QCoreApplication::translate("TrackGrid", "Đổi tên hiển thị"), this, [this, idx]() { emit renameRequested(idx); });
     menu.addSeparator();
-    menu.addAction(uiIcon("arrow-up"), "Lên", this, [this, idx]() { emit moveRequested(idx, -1); });
-    menu.addAction(uiIcon("arrow-down"), "Xuống", this, [this, idx]() { emit moveRequested(idx, 1); });
-    menu.addAction(uiIcon("trash"), "Xóa bài", this, [this, idx]() { emit deleteRequested(idx); });
+    menu.addAction(uiIcon("arrow-up"), QCoreApplication::translate("TrackGrid", "Lên"), this, [this, idx]() { emit moveRequested(idx, -1); });
+    menu.addAction(uiIcon("arrow-down"), QCoreApplication::translate("TrackGrid", "Xuống"), this, [this, idx]() { emit moveRequested(idx, 1); });
+    menu.addAction(uiIcon("trash"), QCoreApplication::translate("TrackGrid", "Xóa bài"), this, [this, idx]() { emit deleteRequested(idx); });
     menu.exec(globalPos);
 }
 
@@ -133,10 +134,10 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         top->setSpacing(theme::kSp4);
         if (i == listeningKey) {
             tile->setProperty("state", "listening");
-            top->addWidget(chip("Nhấn phím…", "listen"));
+            top->addWidget(chip(QCoreApplication::translate("TrackGrid", "Nhấn phím…"), "listen"));
         } else if (!t.hotkey.isEmpty()) {
             top->addWidget(chip(t.hotkey, "key"));
-            tip << "Phím tắt: " + t.hotkey;
+            tip << QCoreApplication::translate("TrackGrid", "Phím tắt: ") + t.hotkey;
         }
         const QString ext = QFileInfo(t.filePath).suffix().toUpper();
         auto *type = new QLabel(ext.isEmpty() ? QStringLiteral("AUDIO") : ext);
@@ -150,16 +151,16 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         const bool endIsDefault = t.endBehavior.isEmpty();
         const QString beh = endIsDefault ? gEnd : t.endBehavior;
         if (!(endIsDefault && beh == "next")) {
-            const QString word = beh == "loop" ? QStringLiteral("Lặp")
-                                 : (beh == "stop" ? QStringLiteral("Dừng") : QStringLiteral("Kế tiếp"));
+            const QString word = beh == "loop" ? QCoreApplication::translate("TrackGrid", "Lặp")
+                                 : (beh == "stop" ? QCoreApplication::translate("TrackGrid", "Dừng") : QCoreApplication::translate("TrackGrid", "Kế tiếp"));
             // Icon giống hộp thoại cài đặt: Lặp = refresh-cw, Dừng = square, Kế tiếp = skip-forward.
             auto *endChip = chip(QString(), "end");
             endChip->setPixmap(uiIcon(beh == "loop" ? "refresh-cw" : (beh == "stop" ? "square" : "skip-forward"))
                                    .pixmap(QSize(14, 14)));
             endChip->setProperty("inherited", endIsDefault); // theo mặc định -> viền nét đứt
-            endChip->setAccessibleName("Khi hết bài: " + word);
+            endChip->setAccessibleName(QCoreApplication::translate("TrackGrid", "Khi hết bài: ") + word);
             top->addWidget(endChip);
-            tip << "Khi hết bài: " + word + (endIsDefault ? " (theo mặc định)" : "");
+            tip << QCoreApplication::translate("TrackGrid", "Khi hết bài: ") + word + (endIsDefault ? QCoreApplication::translate("TrackGrid", " (theo mặc định)") : "");
         }
         v->addLayout(top);
 
@@ -184,7 +185,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         mid->addStretch(1);
         if (t.volume != 100) {
             mid->addWidget(chip(QString::number(t.volume) + "%", "vol"));
-            tip << QString("Âm lượng riêng: %1%").arg(t.volume);
+            tip << QCoreApplication::translate("TrackGrid", "Âm lượng riêng: %1%").arg(t.volume);
         }
         v->addLayout(mid);
 
@@ -196,7 +197,7 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         marks->setSpacing(theme::kSp4);
         if (t.fadeInMs > 0) {
             marks->addWidget(chip("↗ " + secs(t.fadeInMs), "fade"));
-            tip << "Fade vào: " + secs(t.fadeInMs);
+            tip << QCoreApplication::translate("TrackGrid", "Fade vào: ") + secs(t.fadeInMs);
         }
         if (t.fadeOutMs > 0) {
             marks->addWidget(chip("↘ " + secs(t.fadeOutMs), "fade"));
@@ -204,8 +205,8 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         }
         if (t.inPointMs > 0 || t.outPointMs >= 0) {
             marks->addWidget(chip("✂", "trim"));
-            tip << "Đã cắt đoạn: " + fmt(t.inPointMs) + " → "
-                       + (t.outPointMs >= 0 ? fmt(t.outPointMs) : QStringLiteral("hết bài"));
+            tip << QCoreApplication::translate("TrackGrid", "Đã cắt đoạn: ") + fmt(t.inPointMs) + " → "
+                       + (t.outPointMs >= 0 ? fmt(t.outPointMs) : QCoreApplication::translate("TrackGrid", "hết bài"));
         }
         if (marks->count() > 0) {
             marks->addStretch(1);

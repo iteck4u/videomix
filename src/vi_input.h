@@ -3,6 +3,7 @@
 // quả: *ok = đã bấm Đồng ý; trả về chữ đã nhập (rỗng nếu Hủy).
 #pragma once
 
+#include <QCoreApplication>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QString>
@@ -18,8 +19,8 @@ inline QString getText(QWidget *parent, const QString &title, const QString &lab
     d.setLabelText(label);
     d.setTextEchoMode(QLineEdit::Normal);
     d.setTextValue(text);
-    d.setOkButtonText(QStringLiteral("Đồng ý"));
-    d.setCancelButtonText(QStringLiteral("Hủy"));
+    d.setOkButtonText(QCoreApplication::translate("ViInput", "Đồng ý"));
+    d.setCancelButtonText(QCoreApplication::translate("ViInput", "Hủy"));
     const bool accepted = d.exec() == QDialog::Accepted;
     if (ok)
         *ok = accepted;

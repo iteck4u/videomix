@@ -2,6 +2,7 @@
 
 #include "spectrum_analyzer.h"
 
+#include <QCoreApplication>
 #include <QAudioSink>
 #include <QElapsedTimer>
 
@@ -392,7 +393,7 @@ QAudioFormat AudioOutput::openDevice(const QAudioDevice &dev, QString *errorOut)
     closeDevice();
     if (dev.isNull()) {
         if (errorOut)
-            *errorOut = QStringLiteral("Máy không có card âm thanh nào để phát.");
+            *errorOut = QCoreApplication::translate("AudioOutput", "Máy không có card âm thanh nào để phát.");
         return {};
     }
     m_name = dev.description();
@@ -423,7 +424,7 @@ QAudioFormat AudioOutput::openDevice(const QAudioDevice &dev, QString *errorOut)
         fmt = pref;
     if (!fmt.isValid() || fmt.sampleRate() <= 0) {
         if (errorOut)
-            *errorOut = QStringLiteral("Card \"%1\" không báo định dạng phát được.").arg(m_name);
+            *errorOut = QCoreApplication::translate("AudioOutput", "Card \"%1\" không báo định dạng phát được.").arg(m_name);
         return {};
     }
 
@@ -437,14 +438,14 @@ QAudioFormat AudioOutput::openDevice(const QAudioDevice &dev, QString *errorOut)
     m_src->open(QIODevice::ReadOnly | QIODevice::Unbuffered);
     connect(m_sink, &QAudioSink::stateChanged, this, [this](QtAudio::State st) {
         if (st == QtAudio::StoppedState && m_sink && m_sink->error() != QtAudio::NoError)
-            emit deviceFailed(QStringLiteral("Card \"%1\" ngừng phát (lỗi %2).")
+            emit deviceFailed(QCoreApplication::translate("AudioOutput", "Card \"%1\" ngừng phát (lỗi %2).")
                                   .arg(m_name)
                                   .arg(int(m_sink->error())));
     });
     m_sink->start(m_src);
     if (m_sink->error() != QtAudio::NoError || m_sink->state() == QtAudio::StoppedState) {
         if (errorOut)
-            *errorOut = QStringLiteral("Không mở được card \"%1\" (đang bị app khác giữ hoặc vừa rút ra).")
+            *errorOut = QCoreApplication::translate("AudioOutput", "Không mở được card \"%1\" (đang bị app khác giữ hoặc vừa rút ra).")
                             .arg(m_name);
         closeDevice();
         return {};
