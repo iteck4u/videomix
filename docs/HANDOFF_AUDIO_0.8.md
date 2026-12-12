@@ -109,3 +109,7 @@ Gặp lỗi thì ghi: bước nào, card nào, máy nào, có thông báo gì tr
 - VLC 3 chỉ đưa mẫu 16-bit cho app, nên đường ra là 16-bit (đủ cho loa show).
 - Độ trễ ra loa khoảng 120 ms cộng độ trễ của card; phổ đã được lùi bằng con số này. Bluetooth thì máy không đo được, phải dùng ô Lệch phổ.
 - Không có ASIO; Windows dùng WASAPI qua Qt.
+
+### Kiểu phổ tần (0.8.1, chưa đổi số phiên bản)
+- Chữ "PHỔ TẦN ▾" là nút nổi (QToolButton#specTitleBtn, menu InstantPopup): Cột (mặc định), Cột LED (đỉnh rơi chậm), Đường cong, Gương, Vòng tròn (quanh logo), Đồng hồ VU (L/R).
+- Lưu ở QSettings audio/specStyle. VU lấy mức RMS L/R SAU âm lượng từ PcmBridge::pull -> SpectrumAnalyzer::pushLevels/levels (không chạy FFT khi ở kiểu VU).

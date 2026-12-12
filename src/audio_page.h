@@ -13,6 +13,7 @@ class SeekBar;
 class SpectrumWidget;
 class TrackGridWidget;
 class WaveformWidget;
+class QActionGroup;
 class QComboBox;
 class QSpinBox;
 class QKeyEvent;
@@ -93,6 +94,7 @@ private:
     TrackGridWidget *m_grid = nullptr;
     WaveformWidget *m_wave = nullptr;
     SpectrumWidget *m_spectrum = nullptr;
+    QActionGroup *m_specStyleGroup = nullptr; // menu kiểu phổ (bấm chữ PHỔ TẦN)
     QComboBox *m_deviceBox = nullptr;
     QSpinBox *m_specOffset = nullptr; // bù lệch phổ (ms) cho card có độ trễ lớn (Bluetooth)
     QPushButton *m_prevBtn = nullptr;

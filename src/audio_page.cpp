@@ -15,6 +15,7 @@
 #include "app_icons.h"
 #include "waveform_widget.h"
 
+#include <QActionGroup>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
@@ -198,10 +199,29 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *scv = new QVBoxLayout(specCol);
     scv->setContentsMargins(10, 10, 10, 10);
     scv->setSpacing(6);
-    auto *specHdr = new QLabel("PHỔ TẦN");
-    specHdr->setObjectName("sectionLabel");
-    scv->addWidget(specHdr);
+    // Chữ "PHỔ TẦN" là 1 nút nổi: bấm vào chọn kiểu vẽ phổ (lưu lại giữa các lần mở)
     m_spectrum = new SpectrumWidget(this);
+    auto *specHdr = new QToolButton;
+    specHdr->setObjectName("specTitleBtn");
+    specHdr->setText(QStringLiteral("PHỔ TẦN  ▾"));
+    specHdr->setCursor(Qt::PointingHandCursor);
+    specHdr->setPopupMode(QToolButton::InstantPopup);
+    auto *specMenu = new QMenu(specHdr);
+    m_specStyleGroup = new QActionGroup(specMenu);
+    const QStringList styleNames = SpectrumWidget::styleNames();
+    for (int i = 0; i < styleNames.size(); ++i) {
+        QAction *a = specMenu->addAction(styleNames.at(i));
+        a->setCheckable(true);
+        a->setData(i);
+        a->setChecked(i == m_spectrum->style());
+        m_specStyleGroup->addAction(a);
+    }
+    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this](QAction *a) {
+        m_spectrum->setStyle(a->data().toInt());
+        QSettings().setValue(QStringLiteral("audio/specStyle"), m_spectrum->style());
+    });
+    specHdr->setMenu(specMenu);
+    scv->addWidget(specHdr, 0, Qt::AlignLeft);
     scv->addWidget(m_spectrum, 1);
     topRow->addWidget(specCol);
 
@@ -936,6 +956,12 @@ void AudioPage::loadAppSettings()
         m_specOffset->setValue(s.value("specOffsetMs").toInt());
     if (s.contains("topHeight"))
         m_savedTopH = s.value("topHeight").toInt();
+    if (m_spectrum && s.contains("specStyle")) {
+        m_spectrum->setStyle(s.value("specStyle").toInt());
+        if (m_specStyleGroup)
+            for (QAction *a : m_specStyleGroup->actions())
+                a->setChecked(a->data().toInt() == m_spectrum->style());
+    }
     m_tileWidthVal = qBound(110, s.value("tileWidth", m_tileWidthVal).toInt(), 220);
     m_tileFontPct = qBound(80, s.value("tileFontPct", m_tileFontPct).toInt(), 160);
     if (m_grid) {

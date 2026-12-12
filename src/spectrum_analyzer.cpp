@@ -34,6 +34,7 @@ void SpectrumAnalyzer::reset()
     m_wAbs = 0;
     m_hasMark = false;
     m_smooth.clear();
+    m_lvW = 0;
 }
 
 void SpectrumAnalyzer::setSampleRate(int hz)
@@ -60,6 +61,34 @@ void SpectrumAnalyzer::pushMono(const float *samples, int frameCount, qint64 hea
     for (int f = 0; f < frameCount; ++f)
         m_ring[int((m_wAbs + quint64(f)) & quint64(kCap - 1))] = samples[f];
     m_wAbs += quint64(frameCount);
+}
+
+void SpectrumAnalyzer::pushLevels(float rmsL, float rmsR, qint64 heardAtUs)
+{
+    QMutexLocker lk(&m_mutex);
+    m_lv[m_lvW % kLv] = Level{heardAtUs, rmsL, rmsR};
+    ++m_lvW;
+}
+
+void SpectrumAnalyzer::levels(float &l, float &r)
+{
+    l = r = 0.0f;
+    const qint64 now = nowUs() - m_offsetUs.load();
+    QMutexLocker lk(&m_mutex);
+    // khối MỚI NHẤT đã bắt đầu kêu (us <= now); quá 300 ms không có -> im
+    const int n = qMin(m_lvW, kLv);
+    qint64 best = -1;
+    for (int k = 1; k <= n; ++k) {
+        const Level &v = m_lv[(m_lvW - k) % kLv];
+        if (v.us <= now && v.us > best) {
+            best = v.us;
+            l = v.l;
+            r = v.r;
+            break; // ghi theo thứ tự thời gian -> khối đầu tiên thoả là mới nhất
+        }
+    }
+    if (best < 0 || now - best > 300000)
+        l = r = 0.0f;
 }
 
 QVector<float> SpectrumAnalyzer::bars(int nBars)

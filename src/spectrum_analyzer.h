@@ -22,6 +22,11 @@ public:
 
     // heardAtUs = giờ (theo nowUs) mà mẫu đầu tiên của khối sẽ kêu ở loa.
     void pushMono(const float *samples, int frameCount, qint64 heardAtUs);
+    // Mức to TRÁI/PHẢI (RMS 0..1, SAU âm lượng = đúng cái đang nghe) của 1 khối,
+    // cho kiểu "Đồng hồ VU". Cùng thread với pushMono.
+    void pushLevels(float rmsL, float rmsR, qint64 heardAtUs);
+    // Mức đang kêu lúc này (đã trừ bù lệch). Không có tiếng gần đây -> 0.
+    void levels(float &l, float &r);
     void reset();
     void setSampleRate(int hz); // = tần số card; đổi tần số thì xoá lịch sử
     // Bù lệch thêm (ms): >0 = phổ chậm lại (loa Bluetooth / card có độ trễ lớn).
@@ -49,4 +54,9 @@ private:
     QMutex m_mutex;
     QVector<float> m_smooth; // trạng thái làm mượt theo thời gian
     QVector<float> m_window; // cửa sổ Hann tính sẵn
+
+    struct Level { qint64 us; float l, r; };
+    static constexpr int kLv = 128; // ~ vài giây khối gần nhất
+    Level m_lv[kLv] = {};
+    int m_lvW = 0; // số khối đã ghi (vòng)
 };

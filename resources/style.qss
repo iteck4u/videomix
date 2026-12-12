@@ -107,6 +107,19 @@ QToolButton#ghostBtn {
 QToolButton#ghostBtn:hover { color: @text; border-color: @borderStrong; background: @bg3; }
 QToolButton#ghostBtn::menu-indicator { image: none; width: 0; }
 
+/* Chu "PHO TAN" tren trang Am thanh: nut NOI (bam chon kieu pho) */
+QToolButton#specTitleBtn {
+    color: @text; font-size: @fsSmall; font-weight: 700; letter-spacing: 1px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 @bg3, stop:1 @bg2);
+    border: 1px solid @borderStrong; border-bottom: 2px solid @bg0;
+    border-radius: @rCtrl; padding: 3px @sp8;
+}
+QToolButton#specTitleBtn:hover { color: @armed; border-color: @armed; border-bottom: 2px solid @bg0; }
+QToolButton#specTitleBtn:pressed, QToolButton#specTitleBtn:open {
+    background: @bg2; border-bottom: 1px solid @borderStrong; padding-top: 4px;
+}
+QToolButton#specTitleBtn::menu-indicator { image: none; width: 0; }
+
 /* Nut icon tren hang cue */
 QPushButton#rowBtn {
     background: transparent; border: 1px solid transparent; color: @textDim;

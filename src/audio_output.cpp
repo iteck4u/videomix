@@ -276,8 +276,16 @@ void PcmBridge::pull(float *out, int frames, qint64 targetPtsUs, qint64 heardAtU
         m_drained.wakeAll();
     }
 
-    if (m_spec)
+    if (m_spec) {
         m_spec->pushMono(mono, frames, heardAtUs);
+        // mức to L/R sau âm lượng cho "Đồng hồ VU" (rẻ: 1 vòng cộng)
+        double sl = 0.0, sr = 0.0;
+        for (int i = 0; i < frames; ++i) {
+            sl += double(out[i * 2]) * out[i * 2];
+            sr += double(out[i * 2 + 1]) * out[i * 2 + 1];
+        }
+        m_spec->pushLevels(float(std::sqrt(sl / frames)), float(std::sqrt(sr / frames)), heardAtUs);
+    }
 }
 
 // ============================================================ BridgeSource ===
