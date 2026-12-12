@@ -45,7 +45,7 @@ Máy đang chạy 0.7.0 chỉ thấy bản 0.8 khi anh đưa file lên máy ch�
 ## 3b. Bài tự kiểm tra (chạy được trên máy anh)
 
 ```
-"C:\Program Files\HaiTuEvent\hai_tu_event.exe" --selftest-audio C:\temp\kiemtra.txt
+"C:\Program Files\Hai Tu Event\hai_tu_event.exe" --selftest-audio C:\temp\kiemtra.txt
 ```
 
 (đường dẫn cài có thể khác). App không mở cửa sổ, chạy khoảng 17 giây rồi ghi kết quả vào file. Dòng cuối "Tong: 0 loi" là đạt. Bài này kiểm phần giải mã, canh giờ, pause, tua, âm lượng, báo hết bài và phổ; nó **không** phát ra card thật, nên vẫn phải nghe thử theo mục 4.
