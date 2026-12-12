@@ -3,7 +3,7 @@ project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
 # Số phiên bản app: đổi Ở ĐÂY là đủ cho tiêu đề app, hộp Giới thiệu, bản Mac (Info.plist).
 # Windows: nhớ đổi cùng lúc resources/app.rc và installer.iss (AppVersion).
-set(HTE_VERSION "0.8.0")
+set(HTE_VERSION "0.8.1")
 
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
 if(NOT WIN32 AND NOT APPLE)

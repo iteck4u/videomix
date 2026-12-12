@@ -23,6 +23,16 @@ Cách dùng mới trên trang Âm thanh:
 - **Card âm thanh:** "Mặc định hệ thống (tên card)" đi theo card mặc định của máy. Chọn card cụ thể thì app nhớ card đó; rút ra thì tạm phát qua mặc định và báo một dòng, cắm lại thì tự quay về.
 - **Lệch phổ:** số ms phổ được lùi lại. Card dây thường để 0. Loa Bluetooth thử 150–250 ms. Số âm nếu phổ chậm hơn tiếng.
 
+## 0.8.1 (bản cập nhật)
+
+Số phiên bản lên **0.8.1** (`HTE_VERSION` trong `CMakeLists.txt`, `installer.iss`, `resources/app.rc`). Thay đổi so với 0.8.0:
+
+- Sửa app đứng ("Not Responding") khi GO cue Capture dùng NDI Webcam không có hình (xem mục 1b).
+- Phần âm thanh chỉ mở card khi vào trang Âm thanh, mở card không chặn giao diện.
+- Trang Nhạc: khu sóng nhạc / phổ tần / đếm ngược gọn hơn cho màn laptop nhỏ, có thanh chia kéo lên xuống giữa khu này và DANH SÁCH NHẠC, app nhớ vị trí đã kéo (QSettings `audio/topHeight`). Khi khu trên thấp hơn 215 px, đồng hồ nhỏ lại và ẩn bớt nhãn.
+
+Muốn máy khác thấy bản cập nhật thì cần đưa số 0.8.1 và gói cài lên server kiểm tra cập nhật (`src/update_checker.cpp`), việc này anh tự làm.
+
 ## 1b. Sửa treo khi chọn nguồn NDI (bản sau, commit 80aba8a)
 
 - Triệu chứng: GO cue Capture "NDI Webcam Video 1" thì khoảng 6 giây sau app "Not Responding".
