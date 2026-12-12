@@ -2,13 +2,51 @@
 
 #include "yt_server.h"
 
+#include <QDesktopServices>
 #include <QTimer>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QWebChannel>
 #include <QWebEnginePage>
 #include <QWebEnginePermission>
 #include <QWebEngineProfile>
 #include <QWebEngineView>
+
+namespace {
+// Trang YouTube chỉ được đi tới YouTube/Google (đăng nhập, đồng ý cookie) và trang bọc nội bộ.
+// Link ra ngoài -> mở bằng trình duyệt hệ thống, KHÔNG mở trong app (cầu nối C++ có trên mọi trang).
+class YtPage : public QWebEnginePage
+{
+public:
+    using QWebEnginePage::QWebEnginePage;
+
+protected:
+    bool acceptNavigationRequest(const QUrl &url, NavigationType type, bool isMainFrame) override
+    {
+        if (!isMainFrame)
+            return true;
+        const QString scheme = url.scheme();
+        if (scheme == QLatin1String("about") || scheme == QLatin1String("data")
+            || scheme == QLatin1String("blob") || scheme == QLatin1String("qrc"))
+            return true;
+        const QString host = url.host().toLower();
+        if (host == QLatin1String("127.0.0.1") || host == QLatin1String("localhost"))
+            return true;
+        static const char *const allowed[] = {"youtube.com", "youtu.be", "youtube-nocookie.com",
+                                              "google.com", "google.com.vn", "googleusercontent.com",
+                                              "gstatic.com", "ytimg.com"};
+        for (const char *d : allowed) {
+            const QString dom = QString::fromLatin1(d);
+            if (host == dom || host.endsWith(QLatin1Char('.') + dom))
+                return true;
+        }
+        if (type == NavigationTypeLinkClicked
+            && (scheme == QLatin1String("http") || scheme == QLatin1String("https")))
+            QDesktopServices::openUrl(url);
+        return false;
+    }
+};
+} // namespace
 
 YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget *parent)
     : QWidget(parent), m_server(server), m_profile(profile)
@@ -20,7 +58,7 @@ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget
     // Trang chạy trên PROFILE RIÊNG của YouTube (persist:hte-youtube tương đương).
     // new QWebEngineView() mặc định tạo page trên defaultProfile -> phải tự tạo
     // page trên m_profile.
-    auto *page = new QWebEnginePage(m_profile, m_view);
+    auto *page = new YtPage(m_profile, m_view);
     page->setBackgroundColor(Qt::black); // mặc định trắng -> chớp trắng trên LED lúc nạp trang
     m_view->setPage(page);
     lay->addWidget(m_view);
@@ -30,18 +68,8 @@ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget
     // của app — đúng như bản Electron chỉ gắn handler cho ytSession.
     connect(page, &QWebEnginePage::permissionRequested, page,
             [](QWebEnginePermission perm) {
-                using T = QWebEnginePermission::PermissionType;
-                switch (perm.permissionType()) {
-                case T::MediaAudioCapture:
-                case T::MediaVideoCapture:
-                case T::MediaAudioVideoCapture:
-                case T::Notifications:
-                    perm.grant();
-                    break;
-                default:
-                    perm.deny();
-                    break;
-                }
+                // Phát YouTube không cần mic/camera/thông báo -> từ chối hết.
+                perm.deny();
             });
 
     m_bridge = new YtBridge(this);
