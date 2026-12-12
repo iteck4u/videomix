@@ -3,7 +3,7 @@ name: Build macOS
 on:
   workflow_dispatch:
   push:
-    branches: [master, main, mac-fixes, audio-0.8]
+    branches: [master, main, mac-fixes] # audio-0.8: chỉ build khi bấm Run workflow (đỡ tốn lượt macOS)
 
 jobs:
   build:
