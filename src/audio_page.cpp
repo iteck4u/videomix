@@ -814,6 +814,11 @@ void AudioPage::deleteTrack(int i)
     if (i == m_live && inLive)
         stopPlayback();
     pl->tracks.remove(i);
+    // Đang chờ gán phím tắt: chỉ số bài lệch sau khi xoá (giống mục 11 bên Video).
+    if (m_listeningKey == i)
+        m_listeningKey = -1;
+    else if (m_listeningKey > i)
+        --m_listeningKey;
     if (inLive && m_live > i)
         --m_live; // bài đang phát nằm dưới bài bị xoá -> lùi 1
     if (m_armed > i)
