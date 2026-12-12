@@ -1,3 +1,4 @@
+#include "volume_slider.h"
 #include "audio_page.h"
 #include "theme.h"
 
@@ -338,7 +339,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *deviceRow = new QHBoxLayout;
     deviceRow->setSpacing(8);
     deviceRow->addWidget(new QLabel("Âm lượng"));
-    m_vol = new QSlider(Qt::Horizontal);
+    m_vol = new VolumeSlider; // vạch đỏ + khựng ở 100%
     m_vol->setRange(0, 150);
     m_vol->setValue(90);
     m_vol->setMinimumWidth(70);

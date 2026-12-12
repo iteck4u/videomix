@@ -1,3 +1,4 @@
+#include "volume_slider.h"
 #include "track_settings_dialog.h"
 
 #include "media_engine.h"
@@ -122,7 +123,7 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     // âm lượng riêng
     auto *vr = new QHBoxLayout;
     vr->addWidget(new QLabel("🔊  Âm lượng riêng của bài", this));
-    m_vol = new QSlider(Qt::Horizontal, this);
+    m_vol = new VolumeSlider(this); // vạch đỏ + khựng ở 100%
     m_vol->setRange(0, 150);
     m_vol->setValue(m_t.volume);
     m_volLbl = new QLabel(this);

@@ -122,6 +122,8 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/waveform_analyzer.h
     src/seek_bar.cpp
     src/seek_bar.h
+    src/volume_slider.cpp
+    src/volume_slider.h
     src/spectrum_widget.cpp
     src/spectrum_widget.h
     src/playlist_panel.cpp

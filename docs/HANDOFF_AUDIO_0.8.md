@@ -32,6 +32,7 @@ Số phiên bản lên **0.8.1** (`HTE_VERSION` trong `CMakeLists.txt`, `install
 - Trang Nhạc: khu sóng nhạc / phổ tần / đếm ngược gọn hơn cho màn laptop nhỏ, có thanh chia kéo lên xuống giữa khu này và DANH SÁCH NHẠC, app nhớ vị trí đã kéo (QSettings `audio/topHeight`). Khi khu trên thấp hơn 215 px, đồng hồ nhỏ lại và ẩn bớt nhãn. Chữ "HTE ProPlayer" bỏ khỏi cột nút bên trái, giờ vẽ chìm (mờ 10%) ở nền khung PHỔ TẦN (`SpectrumWidget::paintEvent`).
 
 - Tệp > Cỡ giao diện (60–125%): nhân thêm lên mức Scale của Windows, lưu ở QSettings `ui/scalePercent`, áp khi mở lại app (`QT_SCALE_FACTOR` trong `main.cpp`). Laptop 1920x1080 để Windows 150% (app chỉ còn 1280x720): chọn 67% ≈ 100%. Lần đầu mở trên màn phóng to ≥125% mà cao ≤800 px, thanh trạng thái gợi ý 1 lần (`ui/scaleHintShown`).
+- Thanh âm lượng 0–150% (âm lượng tổng trang Nhạc, âm lượng riêng của bài): vạch đỏ ở 100%, kéo chuột trong ±4% quanh 100% thì dính vào 100%, bấm đúp về 100% (`src/volume_slider.*`). Thanh âm lượng trang Video chỉ tới 100% nên không đổi.
 
 Muốn máy khác thấy bản cập nhật thì cần đưa số 0.8.1 và gói cài lên server kiểm tra cập nhật (`src/update_checker.cpp`), việc này anh tự làm.
 
