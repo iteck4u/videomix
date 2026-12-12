@@ -78,6 +78,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
     MediaEngine *incoming = idleEngine();
 
     m_xfade->stop();
+    QObject::disconnect(m_xfadeConn); // stop() KHÔNG phát finished -> lambda cũ còn nối, phải ngắt tay
     m_livePaused = false;
     m_cueEndSignalled = false; // cue mới -> cho phép phát cueEnded lại
 
@@ -116,7 +117,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
         m_xfade->setDuration(int(xfadeSec * 1000));
         m_xfade->setStartValue(0.0);
         m_xfade->setEndValue(1.0);
-        connect(
+        m_xfadeConn = connect(
             m_xfade, &QPropertyAnimation::finished, this,
             [this, outgoing, incoming, cue]() {
                 outgoing->stop();
@@ -149,6 +150,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
 void VideoStage::stopStage()
 {
     m_xfade->stop();
+    QObject::disconnect(m_xfadeConn);
     m_fadingOut = nullptr;
     m_livePaused = false;
     m_cueEndSignalled = true; // đã dừng -> chặn cueEnded phát thêm

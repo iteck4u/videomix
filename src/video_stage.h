@@ -65,6 +65,7 @@ private:
     MediaEngine *m_fadingOut = nullptr; // player đang fade ra — PHẢI được stop() dù fade bị cắt ngang
     StageCompositor *m_comp = nullptr;
     QPropertyAnimation *m_xfade = nullptr;
+    QMetaObject::Connection m_xfadeConn; // lambda 'finished' của lần fade hiện tại (ngắt khi fade bị cắt)
 
     bool m_activeIsA = true;
     bool m_liveValid = false;
