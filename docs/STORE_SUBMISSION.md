@@ -192,6 +192,9 @@ Trong `docs/store_screenshots/` (1920×1080, ảnh gốc giữ nguyên cỡ, kh�
 1. `*_1_hotkeys.png`: màn chính, phím tắt từng bài, đồng hồ VU, đếm ngược.
 2. `*_2_trim_fade.png`: hộp Volume & trim (cắt đầu/cuối, fade, âm lượng).
 3. `*_3_spectrum_rename.png`: phổ tần dạng cột có giữ đỉnh, hộp đổi tên.
+4. `*_4_cards.png`: thẻ bài hiện phím tắt, fade, cắt đoạn, lặp/dừng khi hết bài.
+
+Thứ tự tải lên gợi ý: 1, 4, 2, 3.
 
 Còn thiếu so với 6 ảnh gợi ý: nhiều danh sách phát (có tên theo chương trình) và menu chọn thiết bị âm thanh. Ảnh hiện dùng tên file thử (`1 (2).mp3`, `fgf`) và tên danh sách tiếng Việt trong giao diện tiếng Anh; nên chụp lại với tên bài và danh sách gọn. Dựng lại ảnh: sửa đường dẫn ảnh gốc trong `scripts/make_store_screenshots.py` rồi chạy `python3 scripts/make_store_screenshots.py <thư mục ra>` (cần Pillow).
 

@@ -38,19 +38,24 @@ def wrap(d,s,size,font,maxw):
 
 s1=Image.open(U+'1aef6c5b-Screenshot_2026-12-12_231349.png').convert('RGB').crop((0,5,1236,785))
 s3=Image.open(U+'ec561be7-image.png').convert('RGB')
+s4=Image.open(U+'2f1f4281-image.png').convert('RGB')
+TOP4=next(y for y in range(20) if sum(s4.getpixel((300,y)))<200)
+s4=s4.crop((0,TOP4,s4.width,s4.height))
 s2=Image.open(U+'c1ade61d-Screenshot_2026-12-12_231556.png').convert('RGB').crop((0,0,616,695))
 
 T={
  'en':[('One key, the right song','Give every track its own hotkey. Waveform, countdown and VU meters show what is left.'),
        ('Name every track for your show','Rename tracks, watch a live spectrum with peak hold, and see the time left at a glance.'),
+       ('Every setting, right on the card','Hotkey, fade, trim, and loop or stop at the end are shown on each track while the music plays.'),
        ('Set each track once','Trim start and end, fade in and out, and its own volume. It plays the same way every time.',
         ['Drag to set in and out points','Fade in / fade out per track','Per-track volume','Next, loop or stop at the end'])],
  'vi':[('Một phím, đúng bài','Mỗi bài một phím tắt riêng. Sóng âm, đếm ngược và đồng hồ VU cho biết còn bao lâu.'),
        ('Đặt tên bài theo chương trình','Đổi tên hiển thị từng bài, xem phổ tần có giữ đỉnh và thời gian còn lại trong một cái nhìn.'),
+       ('Mọi thiết lập hiện ngay trên thẻ bài','Phím tắt, fade, cắt đoạn, lặp hay dừng khi hết bài đều thấy trên từng bài khi đang phát.'),
        ('Chỉnh mỗi bài một lần','Cắt đầu, cắt cuối, fade vào, fade ra, âm lượng riêng. Lần nào cũng phát đúng như vậy.',
         ['Kéo để đặt điểm đầu, điểm cuối','Fade vào, fade ra từng bài','Âm lượng riêng từng bài','Hết bài: sang bài kế, lặp hoặc dừng'])],
 }
-for lang,(a,c,b) in T.items():
+for lang,(a,c,e,b) in T.items():
     # Ảnh 1: chữ trên, ảnh dưới (giữ nguyên cỡ 1:1)
     im=bg(); d=ImageDraw.Draw(im)
     text(d,(W//2,92),a[0],72,anchor='mm')
@@ -63,6 +68,11 @@ for lang,(a,c,b) in T.items():
     text(d,(W//2,140),c[1],28,'Inter-Regular.ttf',(185,205,215),anchor='mm')
     paste_shot(im,s3,(W-s3.width)//2,198)
     im.save(f'{OUT}/{lang}_3_spectrum_rename.png')
+    im=bg(); d=ImageDraw.Draw(im)
+    text(d,(W//2,88),e[0],68,anchor='mm')
+    text(d,(W//2,156),e[1],28,'Inter-Regular.ttf',(185,205,215),anchor='mm')
+    paste_shot(im,s4,(W-s4.width)//2,222)
+    im.save(f'{OUT}/{lang}_4_cards.png')
     # Ảnh 2: chữ trái, ảnh phải (1:1)
     im=bg(); d=ImageDraw.Draw(im)
     lx=150; y0=250
