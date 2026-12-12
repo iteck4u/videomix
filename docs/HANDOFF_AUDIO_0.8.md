@@ -2,7 +2,7 @@
 
 Nhánh `audio-0.8` tách từ `mac-fixes`. `master` và `mac-fixes` không bị đụng.
 
-> **Chưa thử trên card âm thanh thật.** Mã đã build qua CI cho Mac (Intel, Apple silicon) và Windows, Windows có chạy thử 15 giây trên máy CI (máy đó không có card âm thanh thật). Chưa ai nghe thử. Đừng dùng cho show trước khi đi hết danh sách thử ở mục 4.
+> **Chưa thử trên card âm thanh thật.** Thử Windows trước, Mac để sau. Bản Windows đã qua bài tự kiểm tra 27/27 trên máy build (VLC giải mã thật, card giả kéo mẫu theo đồng hồ thật), nhưng máy đó không có loa nên chưa ai nghe thử. Bản Mac build được nhưng chưa chạy bài tự kiểm tra. Đừng dùng cho show trước khi đi hết danh sách thử ở mục 4.
 
 ## 1. Đã đổi gì
 
@@ -13,6 +13,7 @@ Nhánh `audio-0.8` tách từ `mac-fixes`. `master` và `mac-fixes` không bị 
 | Âm thanh 3/5 | `audio_engine.*`: bỏ VLC thứ hai dùng để vẽ phổ. Còn một VLC chỉ giải mã; âm lượng và fade nhân trên từng mẫu (giữ đường cong cũ); tự chuyển card khi rút/cắm |
 | Âm thanh 4/5 | `audio_page.*`: danh sách card mới (có "Mặc định hệ thống"), ô **Lệch phổ** (ms), lưu card theo id + tên |
 | Âm thanh 5/5 | Lên **0.8.0** (một chỗ `HTE_VERSION` trong `CMakeLists.txt`, cộng `installer.iss` và `resources/app.rc`), CI chạy trên nhánh này |
+| Sau đó | Vuốt 5 ms khi tua/dừng (hết 'tách'), phổ không vẽ trước đoạn chưa kêu, bài tự kiểm tra `--selftest-audio` chạy trên CI Windows, build Mac thử lại khi tạo DMG lỗi ngẫu nhiên |
 | Tài liệu | `docs/AUDIO_ENGINE_RESEARCH.md` (các app khác làm thế nào, có hơn VLC không), file này |
 
 Không đổi: video, YouTube, định dạng `.phatnhac`, chế độ xem trước.
@@ -40,6 +41,16 @@ GitHub → iteck4u/videomix → Actions → chọn lần chạy mới nhất c�
 - **Build Windows** → `HaiTuEvent-Windows-Setup`
 
 Máy đang chạy 0.7.0 chỉ thấy bản 0.8 khi anh đưa file lên máy chủ cập nhật như mọi lần.
+
+## 3b. Bài tự kiểm tra (chạy được trên máy anh)
+
+```
+"C:\Program Files\HaiTuEvent\hai_tu_event.exe" --selftest-audio C:\temp\kiemtra.txt
+```
+
+(đường dẫn cài có thể khác). App không mở cửa sổ, chạy khoảng 17 giây rồi ghi kết quả vào file. Dòng cuối "Tong: 0 loi" là đạt. Bài này kiểm phần giải mã, canh giờ, pause, tua, âm lượng, báo hết bài và phổ; nó **không** phát ra card thật, nên vẫn phải nghe thử theo mục 4.
+
+Kết quả trên máy build Windows (12/12): 27/27 đạt. Phát đủ 3,0 giây, đúng 440 Hz sau khi đổi 44,1 → 48 kHz, không hở, không "tách", pause 600 ms không mất đoạn, tua nghe đúng đoạn còn lại, báo hết bài khoảng 0,1 giây sau khi đuôi bài phát xong, mở/dừng 10 lần liền không treo.
 
 ## 4. Danh sách thử trên card thật
 
