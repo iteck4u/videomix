@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
 project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
+# Số phiên bản app: đổi Ở ĐÂY là đủ cho tiêu đề app, hộp Giới thiệu, bản Mac (Info.plist).
+# Windows: nhớ đổi cùng lúc resources/app.rc và installer.iss (AppVersion).
+set(HTE_VERSION "0.8.0")
+
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
 if(NOT WIN32 AND NOT APPLE)
     message(FATAL_ERROR "Hải Tú Event chỉ build cho Windows và macOS.")
@@ -107,6 +111,8 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/track.h
     src/audio_engine.cpp
     src/audio_engine.h
+    src/audio_output.cpp
+    src/audio_output.h
     src/spectrum_analyzer.cpp
     src/spectrum_analyzer.h
     src/waveform_widget.cpp
@@ -174,8 +180,8 @@ if(APPLE)
         OUTPUT_NAME "HaiTuEvent"
         MACOSX_BUNDLE_BUNDLE_NAME "Hải Tú Event"
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.haituevent.proplayer"
-        MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${HTE_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${HTE_VERSION}"
         MACOSX_BUNDLE_ICON_FILE "app.icns"
         # Info.plist riêng: khai loại file .phatnhac để Finder mở bằng app
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/Info.plist.in"
@@ -205,7 +211,7 @@ else()
     set(_ffmpeg_path "${CMAKE_SOURCE_DIR}/third_party/ffmpeg/ffmpeg.exe")
 endif()
 target_compile_definitions(hai_tu_event PRIVATE
-    HTE_APP_VERSION="0.7.0"
+    HTE_APP_VERSION="${HTE_VERSION}"
     HAITU_VLC_PLUGIN_PATH="${LIBVLC_DIR}/plugins"
     HAITU_FFMPEG_PATH="${_ffmpeg_path}")
 

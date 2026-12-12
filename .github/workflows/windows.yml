@@ -3,7 +3,7 @@ name: Build Windows
 on:
   workflow_dispatch:
   push:
-    branches: [master, main, mac-fixes]
+    branches: [master, main, mac-fixes, audio-0.8]
 
 jobs:
   build:
