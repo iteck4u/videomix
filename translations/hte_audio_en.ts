@@ -1,895 +1,886 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="en" sourcelanguage="vi">
 <context>
     <name>About</name>
     <message>
         <source>Giới thiệu — %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>About — %1</translation>
     </message>
     <message>
-        <source>&lt;h3 style=&apos;color:#FF6A2B; margin:0 0 6px&apos;&gt;Hải Tú Event – Giải Pháp Sự Kiện Trọn Gói &amp;amp; Phần Mềm Trình Chiếu Chuyên Nghiệp&lt;/h3&gt;&lt;p style=&apos;line-height:150%; color:#c9ccd1&apos;&gt;Hải Tú Event cung cấp dịch vụ kỹ thuật sự kiện trọn gói cho hội nghị, đám cưới và chương trình quy mô vừa – nhỏ. Với sự kiện trực tiếp, không có cơ hội làm lại — nên độ chính xác và ổn định trong từng khâu kỹ thuật luôn là ưu tiên hàng đầu của chúng tôi.&lt;/p&gt;&lt;p style=&apos;line-height:150%; color:#c9ccd1&apos;&gt;Bên cạnh dịch vụ tổ chức và kỹ thuật, chúng tôi phát triển &lt;b&gt;HTE ProPlayer&lt;/b&gt; — phần mềm trình chiếu âm thanh, video cho sự kiện — được xây dựng từ chính nhu cầu vận hành thực tế, không phải lý thuyết trên giấy.&lt;/p&gt;&lt;p style=&apos;color:#EDEEF0; font-weight:700; margin:10px 0 2px&apos;&gt;Hệ sinh thái dịch vụ tại Hải Tú Event&lt;/p&gt;&lt;ul style=&apos;line-height:150%; color:#c9ccd1; margin-top:0&apos;&gt;&lt;li&gt;&lt;b&gt;Event &amp;amp; Show Setup:&lt;/b&gt; Thiết kế, dàn dựng và vận hành sự kiện trọn gói, trang thiết bị đồng bộ.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Hệ thống LED &amp;amp; Ánh sáng:&lt;/b&gt; Màn hình LED, hệ thống ánh sáng sân khấu chuyên nghiệp.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Live Stream &amp;amp; Âm thanh:&lt;/b&gt; Livestream ổn định, hệ thống âm thanh đảm bảo chất lượng cho sân khấu lớn.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phần mềm chuyên dụng:&lt;/b&gt; HTE ProPlayer — phần mềm trình chiếu âm thanh/video sự kiện, tối ưu cho thao tác nhanh và vận hành ổn định trong lúc diễn.&lt;/li&gt;&lt;/ul&gt;&lt;p style=&apos;line-height:150%; color:#c9ccd1&apos;&gt;Chúng tôi cung cấp thiết bị và phần mềm đi kèm hỗ trợ kỹ thuật trong suốt quá trình sử dụng. Uy tín và độ ổn định là tiêu chí hàng đầu trong mọi hợp tác với anh em kỹ thuật trong nghề.&lt;/p&gt;&lt;p style=&apos;color:#EDEEF0; font-weight:700; margin:10px 0 2px&apos;&gt;Kết nối cùng Hải Tú Event&lt;/p&gt;&lt;p style=&apos;line-height:150%; color:#c9ccd1&apos;&gt;Hotline / Zalo: &lt;b&gt;0967.497.680 – 0898.578.567&lt;/b&gt;&lt;br&gt;Liên hệ Zalo hoặc Facebook để được tư vấn chi tiết.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <source>&lt;h3 style='color:#FF6A2B; margin:0 0 6px'&gt;Hải Tú Event – Giải Pháp Sự Kiện Trọn Gói &amp;amp; Phần Mềm Trình Chiếu Chuyên Nghiệp&lt;/h3&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Hải Tú Event cung cấp dịch vụ kỹ thuật sự kiện trọn gói cho hội nghị, đám cưới và chương trình quy mô vừa – nhỏ. Với sự kiện trực tiếp, không có cơ hội làm lại — nên độ chính xác và ổn định trong từng khâu kỹ thuật luôn là ưu tiên hàng đầu của chúng tôi.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Bên cạnh dịch vụ tổ chức và kỹ thuật, chúng tôi phát triển &lt;b&gt;HTE ProPlayer&lt;/b&gt; — phần mềm trình chiếu âm thanh, video cho sự kiện — được xây dựng từ chính nhu cầu vận hành thực tế, không phải lý thuyết trên giấy.&lt;/p&gt;&lt;p style='color:#EDEEF0; font-weight:700; margin:10px 0 2px'&gt;Hệ sinh thái dịch vụ tại Hải Tú Event&lt;/p&gt;&lt;ul style='line-height:150%; color:#c9ccd1; margin-top:0'&gt;&lt;li&gt;&lt;b&gt;Event &amp;amp; Show Setup:&lt;/b&gt; Thiết kế, dàn dựng và vận hành sự kiện trọn gói, trang thiết bị đồng bộ.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Hệ thống LED &amp;amp; Ánh sáng:&lt;/b&gt; Màn hình LED, hệ thống ánh sáng sân khấu chuyên nghiệp.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Live Stream &amp;amp; Âm thanh:&lt;/b&gt; Livestream ổn định, hệ thống âm thanh đảm bảo chất lượng cho sân khấu lớn.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phần mềm chuyên dụng:&lt;/b&gt; HTE ProPlayer — phần mềm trình chiếu âm thanh/video sự kiện, tối ưu cho thao tác nhanh và vận hành ổn định trong lúc diễn.&lt;/li&gt;&lt;/ul&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Chúng tôi cung cấp thiết bị và phần mềm đi kèm hỗ trợ kỹ thuật trong suốt quá trình sử dụng. Uy tín và độ ổn định là tiêu chí hàng đầu trong mọi hợp tác với anh em kỹ thuật trong nghề.&lt;/p&gt;&lt;p style='color:#EDEEF0; font-weight:700; margin:10px 0 2px'&gt;Kết nối cùng Hải Tú Event&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Hotline / Zalo: &lt;b&gt;0967.497.680 – 0898.578.567&lt;/b&gt;&lt;br&gt;Liên hệ Zalo hoặc Facebook để được tư vấn chi tiết.&lt;/p&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3 style='color:#FF6A2B; margin:0 0 6px'&gt;Hải Tú Event – Complete Event Solutions &amp;amp; Professional Playback Software&lt;/h3&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Hải Tú Event provides complete technical services for conferences, weddings and small to mid-size shows. A live event has no second take — so accuracy and stability at every technical step are always our top priority.&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Alongside event and technical services, we develop &lt;b&gt;HTE ProPlayer&lt;/b&gt; — audio and video playback software for events — built from real operating needs, not theory on paper.&lt;/p&gt;&lt;p style='color:#EDEEF0; font-weight:700; margin:10px 0 2px'&gt;Services at Hải Tú Event&lt;/p&gt;&lt;ul style='line-height:150%; color:#c9ccd1; margin-top:0'&gt;&lt;li&gt;&lt;b&gt;Event &amp;amp; Show Setup:&lt;/b&gt; Complete event design, staging and operation with matched equipment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;LED &amp;amp; Lighting:&lt;/b&gt; LED screens and professional stage lighting.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Live Stream &amp;amp; Audio:&lt;/b&gt; Stable live streaming and sound systems built for big stages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Specialized software:&lt;/b&gt; HTE ProPlayer — event audio/video playback software, built for fast operation and stable running during the show.&lt;/li&gt;&lt;/ul&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;We supply equipment and software with technical support for as long as you use them. Reliability and stability come first in every partnership with fellow technicians.&lt;/p&gt;&lt;p style='color:#EDEEF0; font-weight:700; margin:10px 0 2px'&gt;Connect with Hải Tú Event&lt;/p&gt;&lt;p style='line-height:150%; color:#c9ccd1'&gt;Hotline / Zalo: &lt;b&gt;0967.497.680 – 0898.578.567&lt;/b&gt;&lt;br&gt;Contact us on Zalo or Facebook for details.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>%1  ·  phiên bản %2</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1  ·  version %2</translation>
     </message>
     <message>
         <source>Đóng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Close</translation>
     </message>
 </context>
 <context>
     <name>AudioEngine</name>
     <message>
         <source>Mặc định hệ thống</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>System default</translation>
     </message>
     <message>
         <source>Mặc định hệ thống (%1)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>System default (%1)</translation>
     </message>
     <message>
-        <source>Không thấy card &quot;%1&quot; — tạm phát qua card mặc định. Cắm lại thì app tự chuyển về.</source>
-        <translation type="unfinished"></translation>
+        <source>Không thấy card "%1" — tạm phát qua card mặc định. Cắm lại thì app tự chuyển về.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Can't find audio device "%1" — playing through the default device for now. Plug it back in and the app switches back automatically.</translation>
     </message>
     <message>
         <source>Không mở được card âm thanh.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not open the audio device.</translation>
     </message>
     <message>
         <source>Không còn card âm thanh nào — tiếng sẽ im cho tới khi cắm card.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>No audio device left — sound stays silent until a device is plugged in.</translation>
     </message>
     <message>
-        <source>Card &quot;%1&quot; bị rút — đang phát qua &quot;%2&quot;. Cắm lại thì app tự chuyển về.</source>
-        <translation type="unfinished"></translation>
+        <source>Card "%1" bị rút — đang phát qua "%2". Cắm lại thì app tự chuyển về.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Device "%1" was unplugged — now playing through "%2". Plug it back in and the app switches back automatically.</translation>
     </message>
     <message>
-        <source>Card &quot;%1&quot; đã cắm lại — phát qua card này.</source>
-        <translation type="unfinished"></translation>
+        <source>Card "%1" đã cắm lại — phát qua card này.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Device "%1" is back — playing through it again.</translation>
     </message>
     <message>
-        <source>Card mặc định của hệ thống đổi sang &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <source>Card mặc định của hệ thống đổi sang "%1".</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>The system default audio device changed to "%1".</translation>
     </message>
     <message>
         <source>Card âm thanh lỗi liên tục — hãy kiểm tra card rồi chọn lại ở ô Card âm thanh.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>The audio device keeps failing — check it, then pick it again in the Audio device box.</translation>
     </message>
 </context>
 <context>
     <name>AudioMainWindow</name>
     <message>
         <source>Mua trên Microsoft Store</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Buy on Microsoft Store</translation>
     </message>
     <message>
         <source>Sẵn sàng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Ready.</translation>
     </message>
     <message>
         <source>&amp;Tệp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&amp;File</translation>
     </message>
     <message>
         <source>Dự án mới</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>New project</translation>
     </message>
     <message>
         <source>Mở dự án…</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Open project…</translation>
     </message>
     <message>
         <source>Mở gần đây</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Open recent</translation>
     </message>
     <message>
         <source>Lưu dự án</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Save project</translation>
     </message>
     <message>
         <source>Lưu thành…</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Save as…</translation>
     </message>
     <message>
         <source>Cỡ giao diện</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Interface size</translation>
     </message>
     <message>
         <source>100% (theo hệ thống)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>100% (system)</translation>
     </message>
     <message>
         <source>Đã chọn cỡ %1%. Đóng rồi mở lại app để áp dụng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Size %1% selected. Close and reopen the app to apply it.</translation>
     </message>
     <message>
         <source>Thoát</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Exit</translation>
     </message>
     <message>
         <source>Trợ &amp;giúp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&amp;Help</translation>
     </message>
     <message>
         <source>Hướng dẫn</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>User guide</translation>
     </message>
     <message>
         <source>Hướng dẫn — Âm thanh</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>User guide — Audio</translation>
     </message>
     <message>
         <source>Giấy phép phần mềm nguồn mở</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Open-source licenses</translation>
     </message>
     <message>
         <source>Giới thiệu</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>About</translation>
     </message>
     <message>
         <source>Màn hình đang phóng to %1%, app thấy chật. Thử Tệp &gt; Cỡ giao diện &gt; %2% rồi mở lại app.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Your screen is zoomed to %1%, so the app feels cramped. Try File &gt; Interface size &gt; %2% and reopen the app.</translation>
     </message>
     <message>
         <source>Ngôn ngữ</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Language</translation>
     </message>
     <message>
         <source>Đóng rồi mở lại app để đổi ngôn ngữ.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Close and reopen the app to change the language.</translation>
     </message>
     <message>
         <source>Theo hệ thống</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>System language</translation>
     </message>
     <message>
         <source>Lỗi: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Error: %1</translation>
     </message>
     <message>
         <source>Dự án chưa lưu</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Unsaved project</translation>
     </message>
     <message>
         <source>Danh sách nhạc chưa được lưu thành file. Lưu lại không?</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>The music list hasn't been saved to a file yet. Save it?</translation>
     </message>
     <message>
-        <source>Dự án &quot;%1&quot; có thay đổi chưa lưu. Lưu lại không?</source>
-        <translation type="unfinished"></translation>
+        <source>Dự án "%1" có thay đổi chưa lưu. Lưu lại không?</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Project "%1" has unsaved changes. Save them?</translation>
     </message>
     <message>
         <source>Lưu</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Save</translation>
     </message>
     <message>
         <source>Không lưu</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Don't save</translation>
     </message>
     <message>
         <source>Hủy</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Cancel</translation>
     </message>
     <message>
         <source>Đang phát nhạc. Bỏ danh sách hiện tại để tạo dự án mới?</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Music is playing. Discard the current list and start a new project?</translation>
     </message>
     <message>
         <source>Dự án mới.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>New project.</translation>
     </message>
     <message>
         <source>Đã lưu: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Saved: %1</translation>
     </message>
     <message>
         <source>Không tìm thấy file: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>File not found: %1</translation>
     </message>
     <message>
         <source>Đã mở: %1 (%2 danh sách, %3 bài)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Opened: %1 (%2 playlists, %3 tracks)</translation>
     </message>
     <message numerus="yes">
         <source>Đã tìm lại %n file nhạc bị dời chỗ.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation><numerusform>Found %n moved music file again.</numerusform><numerusform>Found %n moved music files again.</numerusform></translation>
     </message>
     <message numerus="yes">
         <source>Còn %n bài không tìm thấy file.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation><numerusform>%n track's file is still missing.</numerusform><numerusform>%n tracks' files are still missing.</numerusform></translation>
     </message>
     <message>
         <source>Mở dự án</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Open project</translation>
     </message>
     <message>
         <source>Đang phát nhạc. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Music is playing. Opening another project will replace the current list. Continue?</translation>
     </message>
     <message>
         <source>Danh sách nhạc</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Music list</translation>
     </message>
     <message>
         <source>Tất cả (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>All files (*.*)</translation>
     </message>
     <message>
         <source>(trống)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>(empty)</translation>
     </message>
     <message>
         <source>Xóa danh sách</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Clear list</translation>
     </message>
     <message>
         <source>Tự động lưu thất bại: không có thư mục dữ liệu ứng dụng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Autosave failed: no app data folder.</translation>
     </message>
     <message>
         <source>Tự động lưu thất bại: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Autosave failed: %1</translation>
     </message>
     <message>
         <source>Đã tự lưu bản nháp (chưa có file dự án).</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Draft autosaved (no project file yet).</translation>
     </message>
     <message>
         <source>Tự động lưu thất bại: thư mục của dự án không còn (ổ USB đã rút?). Dùng Tệp &gt; Lưu thành… để lưu chỗ khác.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Autosave failed: the project's folder is gone (USB drive removed?). Use File &gt; Save as… to save somewhere else.</translation>
     </message>
     <message>
         <source>Đã tự động lưu: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Autosaved: %1</translation>
     </message>
     <message>
         <source>Khôi phục bản tự lưu</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Recover autosave</translation>
     </message>
     <message>
         <source>Tìm thấy danh sách nhạc chưa lưu từ lần trước (lúc %1). Khôi phục không?</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Found an unsaved music list from last time (at %1). Recover it?</translation>
     </message>
     <message>
         <source>Khôi phục</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Recover</translation>
     </message>
     <message>
         <source>Bỏ qua</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Skip</translation>
     </message>
     <message>
         <source>Đã bỏ qua bản tự lưu.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Autosave discarded.</translation>
     </message>
     <message>
         <source>Không khôi phục được bản tự lưu: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not recover the autosave: %1</translation>
     </message>
     <message>
         <source>Đã khôi phục bản tự lưu lúc %1. Dùng Tệp &gt; Lưu thành… để lưu thành file.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Recovered the autosave from %1. Use File &gt; Save as… to save it as a file.</translation>
     </message>
     <message>
         <source>Đang phát nhạc. Thoát thật không?</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Music is playing. Really exit?</translation>
     </message>
     <message numerus="yes">
         <source>Bản dùng thử: còn %n ngày. Mua để dùng tiếp sau khi hết hạn.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation><numerusform>Trial: %n day left. Buy to keep using it after the trial ends.</numerusform><numerusform>Trial: %n days left. Buy to keep using it after the trial ends.</numerusform></translation>
     </message>
     <message>
         <source>Bản dùng thử. Mua để dùng tiếp sau khi hết hạn.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Trial version. Buy to keep using it after the trial ends.</translation>
     </message>
     <message>
         <source>Đã hết hạn dùng thử. Mua trên Microsoft Store để tiếp tục dùng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Your trial has ended. Buy on Microsoft Store to keep using the app.</translation>
     </message>
     <message>
         <source>Hết hạn dùng thử</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Trial ended</translation>
     </message>
     <message>
         <source>7 ngày dùng thử đã hết. Mua %1 trên Microsoft Store để tiếp tục phát nhạc. Danh sách nhạc và dự án của bạn vẫn được giữ nguyên.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Your 7-day trial is over. Buy %1 on Microsoft Store to keep playing music. Your music lists and projects are kept as they are.</translation>
     </message>
     <message>
         <source>Mua ngay</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Buy now</translation>
     </message>
     <message>
         <source>Để sau</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Later</translation>
     </message>
     <message>
         <source>Bản này không cài từ Microsoft Store.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>This copy was not installed from Microsoft Store.</translation>
     </message>
 </context>
 <context>
     <name>AudioOutput</name>
     <message>
         <source>Máy không có card âm thanh nào để phát.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>This computer has no audio device to play through.</translation>
     </message>
     <message>
-        <source>Card &quot;%1&quot; không báo định dạng phát được.</source>
-        <translation type="unfinished"></translation>
+        <source>Card "%1" không báo định dạng phát được.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Device "%1" did not report a usable playback format.</translation>
     </message>
     <message>
-        <source>Card &quot;%1&quot; ngừng phát (lỗi %2).</source>
-        <translation type="unfinished"></translation>
+        <source>Card "%1" ngừng phát (lỗi %2).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Device "%1" stopped playing (error %2).</translation>
     </message>
     <message>
-        <source>Không mở được card &quot;%1&quot; (đang bị app khác giữ hoặc vừa rút ra).</source>
-        <translation type="unfinished"></translation>
+        <source>Không mở được card "%1" (đang bị app khác giữ hoặc vừa rút ra).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not open device "%1" (another app is using it, or it was just unplugged).</translation>
     </message>
 </context>
 <context>
     <name>AudioPage</name>
     <message>
         <source>Đổi hướng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Switch mode</translation>
     </message>
     <message>
         <source>Hướng dẫn</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>User guide</translation>
     </message>
     <message>
         <source>Hướng dẫn — Âm thanh</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>User guide — Audio</translation>
     </message>
     <message>
         <source>Bài trước</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Previous track</translation>
     </message>
     <message>
         <source>Phát / tạm dừng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Play / pause</translation>
     </message>
     <message>
         <source>Dừng phát</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Stop</translation>
     </message>
     <message>
         <source>Bài tiếp theo</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Next track</translation>
     </message>
     <message>
         <source>Thêm nhạc</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Add music</translation>
     </message>
     <message>
         <source>Tắt tiếng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Mute</translation>
     </message>
     <message>
         <source>PHỔ TẦN  ▾</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>SPECTRUM  ▾</translation>
     </message>
     <message>
         <source>— chưa chọn bài —</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>— no track selected —</translation>
     </message>
     <message>
         <source>ĐẾM NGƯỢC</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>COUNTDOWN</translation>
     </message>
     <message>
         <source>Tổng thời lượng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Total length</translation>
     </message>
     <message>
         <source>Kết thúc bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>End of track</translation>
     </message>
     <message>
         <source>Kéo để thay đổi độ rộng cột</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Drag to change the column width</translation>
     </message>
     <message>
         <source>DANH SÁCH NHẠC</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>MUSIC LIST</translation>
     </message>
     <message>
         <source>Kéo lên/xuống để thu nhỏ hoặc phóng to khu sóng nhạc và phổ tần</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Drag up/down to shrink or enlarge the waveform and spectrum area</translation>
     </message>
     <message>
         <source>Âm lượng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Volume</translation>
     </message>
     <message>
         <source>Card âm thanh</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Audio device</translation>
     </message>
     <message>
         <source>Lệch phổ tần so với tiếng. Phổ chạy TRƯỚC tiếng thì tăng số, chạy SAU thì giảm.
 Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–250 ms.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Spectrum offset against the sound. If the spectrum runs AHEAD of the sound, raise the number; if it runs BEHIND, lower it.
+Wired devices usually need 0. Bluetooth speakers / headphones usually need about 150–250 ms.</translation>
     </message>
     <message>
         <source>Lệch phổ</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Spectrum delay</translation>
     </message>
     <message>
         <source>Khi hết bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>At end of track</translation>
     </message>
     <message>
         <source>Kế tiếp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Next</translation>
     </message>
     <message>
         <source>Lặp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Loop</translation>
     </message>
     <message>
         <source>Dừng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Stop</translation>
     </message>
     <message>
         <source>Fade mặc định:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Default fade:</translation>
     </message>
     <message>
         <source>Áp cho bài chưa chỉnh fade riêng trong hộp ⚙. Bài đã chỉnh riêng vẫn giữ giá trị riêng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Applies to tracks without their own fade set in the ⚙ dialog. Tracks with their own fade keep it.</translation>
     </message>
     <message>
         <source>vào</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>in</translation>
     </message>
     <message>
         <source>Xóa bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Delete track</translation>
     </message>
     <message>
         <source>Chọn nhạc</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Choose music</translation>
     </message>
     <message>
         <source>Âm thanh (*.mp3 *.wav *.aac *.flac *.m4a *.ogg *.opus *.wma);;Tất cả (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Audio (*.mp3 *.wav *.aac *.flac *.m4a *.ogg *.opus *.wma);;All files (*.*)</translation>
     </message>
     <message>
         <source>Tắt</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Off</translation>
     </message>
     <message>
         <source>Bật tiếng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Unmute</translation>
     </message>
     <message>
         <source>Playlist mới</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>New playlist</translation>
     </message>
     <message>
         <source>Tên:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Name:</translation>
     </message>
     <message>
         <source>Danh sách %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>List %1</translation>
     </message>
     <message>
         <source>Đổi tên playlist</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Rename playlist</translation>
     </message>
     <message>
         <source>Cần giữ ít nhất 1 playlist.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>At least 1 playlist must remain.</translation>
     </message>
     <message>
         <source>Nhấn phím muốn gán cho bài này…  (Esc = hủy · Backspace = xóa phím · trừ phím Cách)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Press the key to assign to this track…  (Esc = cancel · Backspace = remove key · any key except Space)</translation>
     </message>
     <message>
         <source>Đã thêm %1 bài.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Added %1 tracks.</translation>
     </message>
     <message>
         <source>Đang phát: </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Playing: </translation>
     </message>
     <message>
         <source>Playlist đang trống — hãy thêm nhạc trước.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>The playlist is empty — add some music first.</translation>
     </message>
     <message>
         <source>Đã dừng.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Stopped.</translation>
     </message>
     <message>
         <source>Đổi tên hiển thị</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Rename display name</translation>
     </message>
     <message>
         <source>Tên mới:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>New name:</translation>
     </message>
     <message>
         <source>%1 (không thấy)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>%1 (not found)</translation>
     </message>
     <message>
         <source>Chưa mở được card âm thanh nào</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>No audio device could be opened</translation>
     </message>
     <message>
         <source>Đang phát qua: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Playing through: %1</translation>
     </message>
     <message>
         <source>Lặp lại</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Loop</translation>
     </message>
     <message>
         <source>Kéo để chỉnh cỡ chữ trong thẻ bài hát (80–160%)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Drag to set the text size on track cards (80–160%)</translation>
     </message>
     <message>
         <source>Kéo để thu nhỏ hoặc phóng to thẻ bài hát</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Drag to shrink or enlarge the track cards</translation>
     </message>
     <message>
         <source>Aa  Cỡ chữ  ⇄</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Aa  Text size  ⇄</translation>
     </message>
     <message>
         <source>Cỡ thẻ  ⇄</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Card size  ⇄</translation>
     </message>
     <message>
         <source>Đang chỉnh CỠ CHỮ trong thẻ. Bấm để chuyển sang chỉnh cỡ thẻ.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Adjusting TEXT SIZE on the cards. Click to switch to card size.</translation>
     </message>
     <message>
         <source>Đang chỉnh CỠ THẺ. Bấm để chuyển sang chỉnh cỡ chữ.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Adjusting CARD SIZE. Click to switch to text size.</translation>
     </message>
     <message>
         <source>Đã hủy gán phím.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Key assignment cancelled.</translation>
     </message>
     <message>
         <source>Đã xóa phím tắt của bài.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Removed the track's shortcut key.</translation>
     </message>
     <message>
         <source>Phím này không gán được (phím Cách để dành cho phát/dừng).</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>This key can't be assigned (Space is reserved for play/pause).</translation>
     </message>
     <message>
         <source>Đã gán phím [%1] cho “%2”.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Assigned key [%1] to “%2”.</translation>
     </message>
     <message>
         <source>ra</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>out</translation>
     </message>
 </context>
 <context>
     <name>Help</name>
     <message>
         <source>Đóng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Close</translation>
     </message>
     <message>
-        <source>&lt;h2 style=&apos;color:#46D6FF;margin:0&apos;&gt;Hướng dẫn — giao diện Âm thanh&lt;/h2&gt;</source>
-        <translation type="unfinished"></translation>
+        <source>&lt;h2 style='color:#46D6FF;margin:0'&gt;Hướng dẫn — giao diện Âm thanh&lt;/h2&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h2 style='color:#46D6FF;margin:0'&gt;User guide — Audio&lt;/h2&gt;</translation>
     </message>
     <message>
         <source>&lt;h3&gt;Dự án &amp;amp; lưu file&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Lưu dự án&lt;/b&gt; (&lt;kbd&gt;Ctrl+S&lt;/kbd&gt;) lưu toàn bộ playlist, thứ tự bài, phím tắt, điểm cắt, fade và âm lượng riêng vào 1 file &lt;b&gt;.phatnhac&lt;/b&gt;. Bấm đúp file đó để mở lại.&lt;/li&gt;&lt;li&gt;Tên file trên thanh tiêu đề có dấu &lt;b&gt;●&lt;/b&gt; nghĩa là còn thay đổi chưa lưu. Đóng app, mở dự án khác hay tạo dự án mới khi còn thay đổi, app sẽ hỏi lưu trước.&lt;/li&gt;&lt;li&gt;Tự lưu mỗi 1 phút. Dự án đã có file thì ghi thẳng vào file đó; chưa có file thì giữ bản nháp và hỏi khôi phục ở lần mở sau.&lt;/li&gt;&lt;li&gt;File được ghi an toàn: mất điện hay rút USB giữa lúc lưu không làm hỏng file cũ. Lần đầu ghi đè trong mỗi lần mở app, bản cũ được giữ lại thành file &lt;b&gt;.phatnhac.bak&lt;/b&gt; cạnh đó.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tệp → Mở gần đây&lt;/b&gt;: mở lại nhanh các dự án vừa dùng.&lt;/li&gt;&lt;li&gt;Chép dự án sang máy khác: để file nhạc trong cùng thư mục với file &lt;b&gt;.phatnhac&lt;/b&gt; (hoặc thư mục con). Khi mở, app tự tìm lại các bài bị đổi chỗ theo tên file.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Projects &amp;amp; saving&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;File → Save project&lt;/b&gt; (&lt;kbd&gt;Ctrl+S&lt;/kbd&gt;) saves all playlists, track order, shortcut keys, trim points, fades and per-track volume into one &lt;b&gt;.phatnhac&lt;/b&gt; file. Double-click that file to open it again.&lt;/li&gt;&lt;li&gt;A &lt;b&gt;●&lt;/b&gt; before the file name in the title bar means there are unsaved changes. If you close the app, open another project or start a new one with unsaved changes, the app asks you to save first.&lt;/li&gt;&lt;li&gt;Autosave runs every minute. A project that has a file is saved straight to that file; one without a file is kept as a draft and offered for recovery next time.&lt;/li&gt;&lt;li&gt;Files are written safely: a power cut or a pulled USB drive during saving won't damage the old file. The first time you overwrite a file in each session, the old version is kept as &lt;b&gt;.phatnhac.bak&lt;/b&gt; next to it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;File → Open recent&lt;/b&gt;: quickly reopen recent projects.&lt;/li&gt;&lt;li&gt;Moving a project to another computer: keep the music files in the same folder as the &lt;b&gt;.phatnhac&lt;/b&gt; file (or a subfolder). When opening, the app finds moved tracks again by file name.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <source>&lt;h3&gt;Thêm nhạc &amp;amp; playlist&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm &lt;b&gt;＋ Thêm nhạc&lt;/b&gt; (góc phải lưới), hoặc &lt;b&gt;kéo–thả&lt;/b&gt; file nhạc vào.&lt;/li&gt;&lt;li&gt;Cạnh tiêu đề lưới có &lt;b&gt;một thanh kéo dùng chung&lt;/b&gt;. Nút bên trái thanh cho biết đang chỉnh gì: &lt;b&gt;Cỡ thẻ ⇄&lt;/b&gt; = độ rộng thẻ bài (px), &lt;b&gt;Aa Cỡ chữ ⇄&lt;/b&gt; = cỡ chữ trong thẻ (80–160%). Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.&lt;/li&gt;&lt;li&gt;Cột trái là &lt;b&gt;playlist&lt;/b&gt;: nút &lt;b&gt;＋ Playlist mới&lt;/b&gt;; chuột phải để đổi tên / xóa.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Phát&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Nháy đúp&lt;/b&gt; một thẻ bài = phát ngay. &lt;b&gt;Bấm 1 lần&lt;/b&gt; = chọn sẵn (viền xanh).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = phát / tạm dừng. Gán phím riêng cho từng bài: &lt;b&gt;chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;Gán phím tắt&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Các nút điều khiển phát ở cột trái; &lt;b&gt;Khi hết bài&lt;/b&gt;: Kế tiếp / Lặp / Dừng (thanh dưới).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Card âm thanh&lt;/b&gt;: chọn thiết bị ra ở thanh dưới.&lt;/li&gt;&lt;li&gt;Thanh &lt;b&gt;Âm lượng&lt;/b&gt; (tổng và riêng từng bài) có &lt;span style=&apos;color:#e63232&apos;&gt;&lt;b&gt;vạch đỏ = 100%&lt;/b&gt;&lt;/span&gt;: kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. &lt;b&gt;Bấm đúp&lt;/b&gt; thanh để về ngay 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Tua &amp;amp; xem&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thanh tiến trình&lt;/b&gt; ngay dưới waveform — kéo để tua. Bấm thẳng lên &lt;b&gt;waveform&lt;/b&gt; cũng tua được.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phổ tần&lt;/b&gt; hiển thị realtime khi đang phát.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Thanh chia&lt;/b&gt; giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Màn hình nhỏ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Cỡ giao diện&lt;/b&gt;: thu/phóng cả app (60–125%), áp khi mở lại app. Máy 1920x1080 để Windows phóng to 150% thì chọn &lt;b&gt;67%&lt;/b&gt;; Windows 125% thì chọn &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Cắt nhạc / âm lượng / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;⚙ Âm lượng / cắt đoạn / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Trong hộp thoại: kéo &lt;span style=&apos;color:#46d6ff&apos;&gt;&lt;b&gt;tay nắm xanh = điểm VÀO&lt;/b&gt;&lt;/span&gt;, &lt;span style=&apos;color:#ff8a3d&apos;&gt;&lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt;&lt;/span&gt; ngay trên sóng; bấm chỗ khác để nghe thử.&lt;/li&gt;&lt;li&gt;Thẻ bài đã chỉnh sẽ hiện badge: &lt;b&gt;✂&lt;/b&gt; đã cắt · &lt;b&gt;◗&lt;/b&gt; có fade · &lt;b&gt;NN%&lt;/b&gt; âm lượng riêng.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation type="unfinished"></translation>
+        <source>&lt;h3&gt;Thêm nhạc &amp;amp; playlist&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm &lt;b&gt;＋ Thêm nhạc&lt;/b&gt; (góc phải lưới), hoặc &lt;b&gt;kéo–thả&lt;/b&gt; file nhạc vào.&lt;/li&gt;&lt;li&gt;Cạnh tiêu đề lưới có &lt;b&gt;một thanh kéo dùng chung&lt;/b&gt;. Nút bên trái thanh cho biết đang chỉnh gì: &lt;b&gt;Cỡ thẻ ⇄&lt;/b&gt; = độ rộng thẻ bài (px), &lt;b&gt;Aa Cỡ chữ ⇄&lt;/b&gt; = cỡ chữ trong thẻ (80–160%). Bấm nút đó để đổi qua lại. App nhớ cả hai cho lần mở sau.&lt;/li&gt;&lt;li&gt;Cột trái là &lt;b&gt;playlist&lt;/b&gt;: nút &lt;b&gt;＋ Playlist mới&lt;/b&gt;; chuột phải để đổi tên / xóa.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Phát&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Nháy đúp&lt;/b&gt; một thẻ bài = phát ngay. &lt;b&gt;Bấm 1 lần&lt;/b&gt; = chọn sẵn (viền xanh).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = phát / tạm dừng. Gán phím riêng cho từng bài: &lt;b&gt;chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;Gán phím tắt&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Các nút điều khiển phát ở cột trái; &lt;b&gt;Khi hết bài&lt;/b&gt;: Kế tiếp / Lặp / Dừng (thanh dưới).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Card âm thanh&lt;/b&gt;: chọn thiết bị ra ở thanh dưới.&lt;/li&gt;&lt;li&gt;Thanh &lt;b&gt;Âm lượng&lt;/b&gt; (tổng và riêng từng bài) có &lt;span style='color:#e63232'&gt;&lt;b&gt;vạch đỏ = 100%&lt;/b&gt;&lt;/span&gt;: kéo tới gần sẽ dính ở 100%, kéo thêm mới qua được. &lt;b&gt;Bấm đúp&lt;/b&gt; thanh để về ngay 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Tua &amp;amp; xem&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Thanh tiến trình&lt;/b&gt; ngay dưới waveform — kéo để tua. Bấm thẳng lên &lt;b&gt;waveform&lt;/b&gt; cũng tua được.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Phổ tần&lt;/b&gt; hiển thị realtime khi đang phát.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Thanh chia&lt;/b&gt; giữa khu sóng nhạc / phổ tần và DANH SÁCH NHẠC kéo lên xuống được: kéo lên để danh sách rộng hơn, kéo xuống để sóng nhạc to hơn. App nhớ vị trí đã kéo.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Màn hình nhỏ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tệp → Cỡ giao diện&lt;/b&gt;: thu/phóng cả app (60–125%), áp khi mở lại app. Máy 1920x1080 để Windows phóng to 150% thì chọn &lt;b&gt;67%&lt;/b&gt;; Windows 125% thì chọn &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Cắt nhạc / âm lượng / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; thẻ bài → &lt;b&gt;⚙ Âm lượng / cắt đoạn / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Trong hộp thoại: kéo &lt;span style='color:#46d6ff'&gt;&lt;b&gt;tay nắm xanh = điểm VÀO&lt;/b&gt;&lt;/span&gt;, &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt;&lt;/span&gt; ngay trên sóng; bấm chỗ khác để nghe thử.&lt;/li&gt;&lt;li&gt;Thẻ bài đã chỉnh sẽ hiện badge: &lt;b&gt;✂&lt;/b&gt; đã cắt · &lt;b&gt;◗&lt;/b&gt; có fade · &lt;b&gt;NN%&lt;/b&gt; âm lượng riêng.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;h3&gt;Adding music &amp;amp; playlists&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;＋ Add music&lt;/b&gt; (top right of the grid), or &lt;b&gt;drag and drop&lt;/b&gt; music files in.&lt;/li&gt;&lt;li&gt;Next to the grid title there is &lt;b&gt;one shared slider&lt;/b&gt;. The button to its left shows what it adjusts: &lt;b&gt;Card size ⇄&lt;/b&gt; = track card width (px), &lt;b&gt;Aa Text size ⇄&lt;/b&gt; = text size on the cards (80–160%). Click that button to switch. The app remembers both for next time.&lt;/li&gt;&lt;li&gt;The left column holds the &lt;b&gt;playlists&lt;/b&gt;: the &lt;b&gt;＋ New&lt;/b&gt; button; right-click to rename / delete.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Playing&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Double-click&lt;/b&gt; a track card = play now. &lt;b&gt;Single click&lt;/b&gt; = cue it up (blue border).&lt;/li&gt;&lt;li&gt;&lt;kbd&gt;Space&lt;/kbd&gt; = play / pause. Give each track its own key: &lt;b&gt;right-click&lt;/b&gt; the card → &lt;b&gt;Assign shortcut key&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Playback controls are in the left column; &lt;b&gt;At end of track&lt;/b&gt;: Next / Loop / Stop (bottom bar).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Audio device&lt;/b&gt;: choose the output device in the bottom bar.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;Volume&lt;/b&gt; sliders (master and per track) have a &lt;span style='color:#e63232'&gt;&lt;b&gt;red mark = 100%&lt;/b&gt;&lt;/span&gt;: dragging close snaps to 100%, drag further to go past it. &lt;b&gt;Double-click&lt;/b&gt; the slider to jump back to 100%.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Seeking &amp;amp; viewing&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;The &lt;b&gt;progress bar&lt;/b&gt; right under the waveform — drag to seek. Clicking on the &lt;b&gt;waveform&lt;/b&gt; seeks too.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;spectrum&lt;/b&gt; shows live while playing.&lt;/li&gt;&lt;li&gt;The &lt;b&gt;divider&lt;/b&gt; between the waveform / spectrum area and the MUSIC LIST can be dragged up and down: up for a bigger list, down for a bigger waveform. The app remembers the position.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Small screens&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;File → Interface size&lt;/b&gt;: scale the whole app (60–125%), applied when the app reopens. On a 1920x1080 screen with Windows zoom at 150%, choose &lt;b&gt;67%&lt;/b&gt;; at 125%, choose &lt;b&gt;80%&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Trim / volume / fade&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Right-click&lt;/b&gt; a track card → &lt;b&gt;⚙ Volume / trim / fade&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;In the dialog: drag the &lt;span style='color:#46d6ff'&gt;&lt;b&gt;blue handle = IN point&lt;/b&gt;&lt;/span&gt; and the &lt;span style='color:#ff8a3d'&gt;&lt;b&gt;orange handle = OUT point&lt;/b&gt;&lt;/span&gt; right on the waveform; click elsewhere to preview.&lt;/li&gt;&lt;li&gt;Edited track cards show badges: &lt;b&gt;✂&lt;/b&gt; trimmed · &lt;b&gt;◗&lt;/b&gt; has fade · &lt;b&gt;NN%&lt;/b&gt; own volume.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
     <message>
         <source>Mới</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>New</translation>
     </message>
     <message>
         <source>Tạo playlist mới</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Create a new playlist</translation>
     </message>
     <message>
         <source>✏️  Đổi tên</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>✏️  Rename</translation>
     </message>
     <message>
         <source>🗑  Xóa playlist</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>🗑  Delete playlist</translation>
     </message>
 </context>
 <context>
     <name>ProjectIO</name>
     <message>
         <source>Không mở được file để ghi: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not open the file for writing: %1</translation>
     </message>
     <message>
         <source>Ghi file thất bại: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Writing the file failed: %1</translation>
     </message>
     <message>
         <source>Không hoàn tất lưu file: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not finish saving the file: %1</translation>
     </message>
     <message>
         <source>Không mở được file: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not open the file: %1</translation>
     </message>
     <message>
         <source>File JSON hỏng: %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Corrupt JSON file: %1</translation>
     </message>
     <message>
         <source>File không đúng định dạng dự án.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>The file is not in the project format.</translation>
     </message>
     <message>
         <source>Đây không phải file dự án HTE ProPlayer.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>This is not an HTE ProPlayer project file.</translation>
     </message>
 </context>
 <context>
     <name>Spectrum</name>
     <message>
         <source>Cột</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Bars</translation>
     </message>
     <message>
         <source>Cột LED</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>LED bars</translation>
     </message>
     <message>
         <source>Đường cong</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Curve</translation>
     </message>
     <message>
         <source>Gương</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Mirror</translation>
     </message>
     <message>
         <source>Vòng tròn</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Circle</translation>
     </message>
     <message>
         <source>Đồng hồ VU</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>VU meter</translation>
     </message>
 </context>
 <context>
     <name>TrackGrid</name>
     <message>
         <source>Phát ngay</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Play now</translation>
     </message>
     <message>
         <source>Gán phím tắt</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Assign shortcut key</translation>
     </message>
     <message>
         <source>Âm lượng / cắt đoạn / fade</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Volume / trim / fade</translation>
     </message>
     <message>
         <source>Đổi tên hiển thị</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Rename display name</translation>
     </message>
     <message>
         <source>Lên</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Up</translation>
     </message>
     <message>
         <source>Xuống</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Down</translation>
     </message>
     <message>
         <source>Xóa bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Delete track</translation>
     </message>
     <message>
         <source>Nhấn phím…</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Press a key…</translation>
     </message>
     <message>
         <source>Phím tắt: </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Shortcut key: </translation>
     </message>
     <message>
         <source>Lặp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Loop</translation>
     </message>
     <message>
         <source>Dừng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Stop</translation>
     </message>
     <message>
         <source>Kế tiếp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Next</translation>
     </message>
     <message>
         <source>Khi hết bài: </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>At end of track: </translation>
     </message>
     <message>
         <source> (theo mặc định)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation> (default)</translation>
     </message>
     <message>
         <source>Âm lượng riêng: %1%</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Own volume: %1%</translation>
     </message>
     <message>
         <source>Fade vào: </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Fade in: </translation>
     </message>
     <message>
         <source>Đã cắt đoạn: </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Trimmed: </translation>
     </message>
     <message>
         <source>hết bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>end of track</translation>
     </message>
 </context>
 <context>
     <name>TrackSettings</name>
     <message>
         <source>Lặp lại</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Loop</translation>
     </message>
     <message>
         <source>Dừng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Stop</translation>
     </message>
     <message>
         <source>Bài kế tiếp</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Next track</translation>
     </message>
     <message>
         <source>Âm lượng &amp; cắt đoạn — </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Volume &amp; trim — </translation>
     </message>
     <message>
         <source>🎚  &lt;b&gt;Kéo tay nắm xanh = điểm VÀO&lt;/b&gt;, &lt;b&gt;tay nắm cam = điểm RA&lt;/b&gt; ngay trên sóng.  Bấm chỗ khác trên sóng để nghe thử tại đó — nhạc &lt;b&gt;không tự phát&lt;/b&gt;, bấm &lt;b&gt;▶ Nghe&lt;/b&gt; khi cần.  Có thể &lt;b&gt;gõ thẳng thời gian&lt;/b&gt; (dạng &lt;i&gt;phút:giây&lt;/i&gt;, ví dụ 1:05) vào ô Vào / Ra.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>🎚  &lt;b&gt;Drag the blue handle = IN point&lt;/b&gt;, &lt;b&gt;the orange handle = OUT point&lt;/b&gt; right on the waveform.  Click elsewhere on the waveform to preview from there — the music &lt;b&gt;does not play by itself&lt;/b&gt;, click &lt;b&gt;▶ Listen&lt;/b&gt; when needed.  You can also &lt;b&gt;type the time&lt;/b&gt; (as &lt;i&gt;min:sec&lt;/i&gt;, e.g. 1:05) into the In / Out boxes.</translation>
     </message>
     <message>
         <source>🔊  Âm lượng riêng của bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>🔊  Track's own volume</translation>
     </message>
     <message>
         <source>✂  Điểm vào / ra  (gõ phút:giây hoặc bấm “Lấy tại đây”)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>✂  In / out points  (type min:sec or click “Set here”)</translation>
     </message>
     <message>
         <source>để trống = đến hết</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>empty = to the end</translation>
     </message>
     <message>
         <source>Lấy tại đây</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Set here</translation>
     </message>
     <message>
         <source>Về 0:00</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Back to 0:00</translation>
     </message>
     <message>
         <source>Đến hết</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>To the end</translation>
     </message>
     <message>
         <source>Vào:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>In:</translation>
     </message>
     <message>
         <source>Khi hết bài</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>At end of track</translation>
     </message>
     <message>
         <source>Theo mặc định  (%1)</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Default  (%1)</translation>
     </message>
     <message>
         <source>Hủy</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Cancel</translation>
     </message>
     <message>
         <source>Tạm dừng</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Pause</translation>
     </message>
     <message>
-        <source>&lt;span style=&apos;color:#46d6ff&apos;&gt;✂ Cắt %1 → %2&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <source>&lt;span style='color:#46d6ff'&gt;✂ Cắt %1 → %2&lt;/span&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;span style='color:#46d6ff'&gt;✂ Trim %1 → %2&lt;/span&gt;</translation>
     </message>
     <message>
         <source>hết</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>end</translation>
     </message>
     <message>
-        <source>&lt;span style=&apos;color:#c9b6ff&apos;&gt;Hết bài: %1%2&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <source>&lt;span style='color:#c9b6ff'&gt;Hết bài: %1%2&lt;/span&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>&lt;span style='color:#c9b6ff'&gt;End of track: %1%2&lt;/span&gt;</translation>
     </message>
     <message>
         <source>mặc định → </source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>default → </translation>
     </message>
     <message>
         <source>Nghe</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Listen</translation>
     </message>
     <message>
         <source>Ra:</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Out:</translation>
     </message>
     <message>
         <source>Xong</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Done</translation>
     </message>
 </context>
 <context>
     <name>ViInput</name>
     <message>
         <source>Đồng ý</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>OK</translation>
     </message>
     <message>
         <source>Hủy</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Cancel</translation>
     </message>
 </context>
 <context>
     <name>VolumeSlider</name>
     <message>
         <source>Vạch đỏ = 100%. Kéo gần tới sẽ dính ở 100%. Bấm đúp để về 100%.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Red mark = 100%. Dragging close to it snaps to 100%. Double-click to return to 100%.</translation>
     </message>
 </context>
 <context>
     <name>Waveform</name>
     <message>
         <source>Đang phân tích waveform… %1%</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Analyzing waveform… %1%</translation>
     </message>
     <message>
         <source>Đang phân tích… %1%</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Analyzing… %1%</translation>
     </message>
 </context>
 <context>
     <name>WaveformAnalyzer</name>
     <message>
         <source>Không tìm thấy file.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>File not found.</translation>
     </message>
     <message>
         <source>Không chạy được ffmpeg.exe để phân tích waveform.</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>Could not run ffmpeg.exe to analyze the waveform.</translation>
     </message>
     <message>
         <source>ffmpeg lỗi khi đọc file (codec không hỗ trợ / file hỏng).</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment><translation>ffmpeg failed to read the file (unsupported codec / damaged file).</translation>
     </message>
 </context>
 </TS>

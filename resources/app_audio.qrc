@@ -1,6 +1,9 @@
 <RCC>
     <qresource prefix="/">
         <file>style.qss</file>
+        <file>THIRD_PARTY_NOTICES.txt</file>
+        <file>fonts/Inter-OFL.txt</file>
+        <file>fonts/Oswald-OFL.txt</file>
         <file>icon.ico</file>
         <file>icons/LICENSE.txt</file>
         <file>icons/arrow-left.svg</file>
