@@ -177,6 +177,8 @@ if(APPLE)
         MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
         MACOSX_BUNDLE_ICON_FILE "app.icns"
+        # Info.plist riêng: khai loại file .phatnhac để Finder mở bằng app
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/Info.plist.in"
         # libvlc*.dylib nằm trong Contents/MacOS/lib (plugins VLC tự tìm ../lib)
         BUILD_RPATH "@executable_path/lib;${LIBVLC_DIR}/lib"
         INSTALL_RPATH "@executable_path/lib")

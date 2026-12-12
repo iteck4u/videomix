@@ -3576,6 +3576,19 @@ void ControlWindow::showYoutube(const QString &idOrUrl)
 
 void ControlWindow::testSaveProject(const QString &path) { doSave(path); }
 
+void ControlWindow::openProjectFile(const QString &path)
+{
+    const QString suf = QFileInfo(path).suffix().toLower();
+    if (suf != QLatin1String("phatnhac") && suf != QLatin1String("json")) {
+        addFiles({path}); // file media kéo vào icon app -> thêm cue như kéo-thả
+        return;
+    }
+    if (isAnythingLive()
+        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
+        return;
+    testOpenProject(path);
+}
+
 void ControlWindow::testOpenProject(const QString &path)
 {
     const QString err = ProjectIO::load(*m_state, path);

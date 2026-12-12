@@ -11,6 +11,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileOpenEvent>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QTimer>
@@ -29,6 +30,30 @@ static void logLine(const QString &s)
                         << "  " << s << '\n';
     }
 }
+
+// macOS gửi file được bấm đúp trong Finder qua QFileOpenEvent (không qua argv).
+class FileOpenCatcher : public QObject
+{
+public:
+    explicit FileOpenCatcher(ControlWindow *w) : QObject(w), m_w(w) {}
+
+protected:
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (e->type() == QEvent::FileOpen) {
+            const QString p = static_cast<QFileOpenEvent *>(e)->file();
+            if (!p.isEmpty()) {
+                ControlWindow *w = m_w;
+                QTimer::singleShot(0, w, [w, p]() { w->openProjectFile(p); });
+            }
+            return true;
+        }
+        return QObject::eventFilter(o, e);
+    }
+
+private:
+    ControlWindow *m_w;
+};
 
 int main(int argc, char *argv[])
 {
@@ -56,6 +81,7 @@ int main(int argc, char *argv[])
 
     ControlWindow window;
     window.show();
+    app.installEventFilter(new FileOpenCatcher(&window));
 
     // Tham số test: các file media để thêm sẵn; --go tự bấm GO;
     // --screen N tự mở màn chiếu trên màn hình chỉ số N rồi GO.
