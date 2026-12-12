@@ -42,8 +42,8 @@ float vuTarget(float rms) { return (rms / kVuRefRms) / kVuFull; }
 double vuPosOfDb(double vu) { return std::pow(10.0, vu / 20.0) / kVuFull; }
 
 // Giữ đỉnh (kiểu dạng cột): giữ ~0.6 s rồi rơi chậm hơn cột chính.
-constexpr int kPeakHoldTicks = 18;      // x 33 ms
-constexpr float kPeakFall = 0.007f;     // mỗi khung (~4,7 s rơi hết thang)
+constexpr int kPeakHoldTicks = 15;      // x 40 ms = 0,6 s
+constexpr float kPeakFall = 0.0085f;    // mỗi khung (~4,7 s rơi hết thang)
 
 } // namespace
 
@@ -56,7 +56,7 @@ SpectrumWidget::SpectrumWidget(QWidget *parent) : QWidget(parent)
     setAutoFillBackground(true);
 
     m_timer = new QTimer(this);
-    m_timer->setInterval(33);
+    m_timer->setInterval(40); // 25 hình/giây: đủ mượt cho phổ, nhẹ máy
     connect(m_timer, &QTimer::timeout, this, &SpectrumWidget::tick);
 }
 

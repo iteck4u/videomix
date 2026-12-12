@@ -41,7 +41,7 @@ public:
     static constexpr double kFMax = 20000.0;
 
 private:
-    static constexpr int N = 4096;       // ~85 ms @48k; tâm cửa sổ đặt đúng "bây giờ"
+    static constexpr int N = 2048;       // ~43 ms @48k (đủ cho mắt, nhẹ một nửa); tâm cửa sổ đặt đúng "bây giờ"
     static constexpr int kCap = 1 << 17; // ~2,7 s lịch sử @48k (đủ cho bù lệch tới ±1 s)
     kiss_fft_cfg m_cfg = nullptr;
     QVector<float> m_ring; // kCap mẫu mono mới nhất

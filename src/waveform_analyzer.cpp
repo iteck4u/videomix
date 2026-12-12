@@ -20,7 +20,7 @@
 #endif
 
 namespace {
-constexpr int kRate = 8000; // Hz, mono s16 — quá đủ cho ĐƯỜNG BAO waveform, pipe nhỏ
+constexpr int kRate = 4000; // Hz, mono s16 — đủ cho ĐƯỜNG BAO waveform (chỉ cần dáng), nhẹ máy
 constexpr int kBytesPerSec = kRate * 2;
 } // namespace
 
