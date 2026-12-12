@@ -47,7 +47,7 @@ Workflow `.github/workflows/windows-audio.yml` **không tự chạy khi push cod
 - Hoặc đẩy một tag tên `audio-build-...`, ví dụ `git tag audio-build-2 && git push origin audio-build-2`.
 - Khi file workflow đã gộp vào `master`, Actions sẽ có thêm mục riêng *Build Windows - Audio (.exe) / Music Play Show (Store)* với ô edition + 4 ô nhập Identity.
 
-Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_STORE_DISPLAY_NAME`; biến cũ `MSIX_DISPLAY_NAME` không còn dùng) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó chỉ việc Run workflow. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
+Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_STORE_DISPLAY_NAME`; biến cũ `MSIX_DISPLAY_NAME` không còn dùng) → Identity thật của Music Play Show ghi sẵn (mục 3). Không cần tạo biến kho.
 
 Kết quả (Artifacts):
 - `HTEAudio-Windows-test`: thư mục app, chạy thẳng `HTEAudio.exe` để thử (không khoá dùng thử).
@@ -71,6 +71,19 @@ pwsh scripts/make_msix.ps1 -AppDir dist/MusicPlayShow -OutDir dist -IdentityName
 Bản Store build bằng `-DHTE_STORE_EDITION=ON` (thay cho `-DHTE_AUDIO_ONLY=ON`).
 
 ## 3. Ba giá trị Identity — điền ở đâu
+
+**Đã có (12/12/2026, anh Tuấn giữ tên trên Partner Center):**
+
+| Mục Partner Center | Giá trị |
+|---|---|
+| Package/Identity/Name | `MediaTools.MusicPlayShow` |
+| Package/Identity/Publisher | `CN=369CC9A0-9032-4180-8FFE-74B085263081` |
+| Package/Properties/PublisherDisplayName | `Media Tools` |
+| Package Family Name (PFN) | `MediaTools.MusicPlayShow_eafej0jce7ytg` |
+| Store ID | `9P5Q2F47FKZV` |
+
+Ba giá trị đầu đã ghi sẵn làm mặc định trong `windows-audio.yml` và `scripts/make_msix.ps1`, nên Run workflow edition = store không cần biến kho nữa (biến kho / ô nhập vẫn được ưu tiên nếu có). Các mã này không bí mật: chúng nằm sẵn trong AppxManifest của gói.
+
 
 Lấy ở **Partner Center > (ứng dụng) > Product management > Product identity**:
 

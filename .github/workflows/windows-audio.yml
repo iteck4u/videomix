@@ -7,7 +7,8 @@ name: Build Windows - Audio (.exe) / Music Play Show (Store)
 # Hoặc lưu 1 lần ở Settings > Secrets and variables > Actions > Variables:
 # MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME, MSIX_STORE_DISPLAY_NAME
 # (bỏ trống MSIX_STORE_DISPLAY_NAME = dùng "Music Play Show"). Gói .msix chỉ tạo ở edition = store.
-# Để trống cả hai = dùng giá trị tạm (gói vẫn tạo được để thử, nhưng KHÔNG nộp Store được).
+# Để trống cả hai = dùng Identity thật của Music Play Show đã giữ tên trên Partner Center
+# (MediaTools.MusicPlayShow / Media Tools, Store ID 9P5Q2F47FKZV), ghi sẵn bên dưới.
 on:
   push:
     tags: ['audio-build-*']
@@ -169,9 +170,9 @@ jobs:
         if: ${{ env.EDITION == 'store' }}
         shell: pwsh
         env:
-          IN_NAME: ${{ inputs.identity_name || vars.MSIX_IDENTITY_NAME }}
-          IN_PUB: ${{ inputs.publisher || vars.MSIX_PUBLISHER }}
-          IN_PUBDN: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+          IN_NAME: ${{ inputs.identity_name || vars.MSIX_IDENTITY_NAME || 'MediaTools.MusicPlayShow' }}
+          IN_PUB: ${{ inputs.publisher || vars.MSIX_PUBLISHER || 'CN=369CC9A0-9032-4180-8FFE-74B085263081' }}
+          IN_PUBDN: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Media Tools' }}
           IN_DN: ${{ inputs.display_name || vars.MSIX_STORE_DISPLAY_NAME || 'Music Play Show' }}
         run: |
           $a = @{ AppDir = "dist/$env:APP_EXE"; OutDir = "dist/msix"; Exe = "$env:APP_EXE.exe" }
@@ -180,7 +181,20 @@ jobs:
           if ($env:IN_PUBDN) { $a.PublisherDisplayName = $env:IN_PUBDN }
           if ($env:IN_DN)    { $a.DisplayName = $env:IN_DN }
           & ./scripts/make_msix.ps1 @a
-          if (-not $env:IN_PUB) { Write-Warning "Đang dùng Identity TẠM: gói này để thử, chưa nộp Store được." }
+          # In lại Identity trong AppxManifest của gói vừa tạo để đối chiếu với Partner Center
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $pkg = Get-ChildItem dist/msix/*.msix | Select-Object -First 1
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($pkg.FullName)
+          $ent = $zip.Entries | Where-Object { $_.FullName -eq 'AppxManifest.xml' }
+          $xml = [xml](New-Object System.IO.StreamReader($ent.Open())).ReadToEnd()
+          $zip.Dispose()
+          Write-Host "Gói: $($pkg.Name)"
+          Write-Host "Identity Name = $($xml.Package.Identity.Name)"
+          Write-Host "Identity Publisher = $($xml.Package.Identity.Publisher)"
+          Write-Host "Identity Version = $($xml.Package.Identity.Version)"
+          Write-Host "PublisherDisplayName = $($xml.Package.Properties.PublisherDisplayName)"
+          Write-Host "DisplayName = $($xml.Package.Properties.DisplayName)"
+          if ($xml.Package.Identity.Publisher -like '*PLACEHOLDER*') { Write-Warning "Đang dùng Identity TẠM: gói này để thử, chưa nộp Store được." }
 
       - name: Inno Setup -> HTEAudioSetup.exe (bản Audio .exe, cập nhật online)
         if: ${{ env.EDITION == 'audio' }}

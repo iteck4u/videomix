@@ -33,7 +33,7 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
 - Khi anh bảo build: Actions → **Build Windows** → Run workflow, nhánh `audio-only`, ô **edition** = `full` / `audio` / `store`.
   - `audio` → artifact `HTEAudio-Windows-Setup` (HTEAudioSetup.exe) + `HTEAudio-Windows-test`.
   - `store` → artifact `MusicPlayShow-msix` + `MusicPlayShow-Windows-test`.
-  - Identity của gói Store lấy từ biến kho `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_STORE_DISPLAY_NAME` (trống = "Music Play Show").
+  - Identity của gói Store: `MediaTools.MusicPlayShow` / `CN=369CC9A0-9032-4180-8FFE-74B085263081` / PublisherDisplayName `Media Tools`; PFN `MediaTools.MusicPlayShow_eafej0jce7ytg`; Store ID `9P5Q2F47FKZV`. Ghi sẵn làm mặc định trong `windows-audio.yml` và `scripts/make_msix.ps1`; biến kho `MSIX_*` (nếu đặt) được ưu tiên. Không đổi các mã này.
 - Trên máy Windows:
   ```
   cmake -S . -B build-audio -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH=<Qt>\msvc2022_64 -DHTE_AUDIO_ONLY=ON
@@ -52,7 +52,7 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
 1. Account settings > **Programs** > ô Windows > **Get started** (Cá nhân/Công ty; *Publisher display name* hiện công khai trên Store, nên đặt tên trung tính).
 2. Home > **Apps and games > New product > MSIX or PWA app** > "Music Play Show" > Check availability > **Reserve product name**.
 3. App đó > **Product management > Product identity** > chép `Package/Identity/Name`, `Package/Identity/Publisher`, `Package/Properties/PublisherDisplayName` vào biến kho `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`.
-4. Build lại edition = store (khi anh bảo). Gói build ngày 12/12 (run 48992154857) dùng Identity TẠM, chỉ để thử, chưa nộp được.
+4. Đã xong 12/12: tên đã giữ, Identity ghi sẵn (xem trên). Build edition = store (khi anh bảo) ra gói nộp được. Gói run 48992154857 dùng Identity TẠM, bỏ.
 
 ## Nhánh và giới hạn
 

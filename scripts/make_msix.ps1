@@ -14,9 +14,9 @@
 param(
     [Parameter(Mandatory = $true)][string]$AppDir,
     [string]$OutDir = "dist",
-    [string]$IdentityName = "MusicPlayShow.PLACEHOLDER",
-    [string]$Publisher = "CN=PLACEHOLDER",
-    [string]$PublisherDisplayName = "Music Play Show",
+    [string]$IdentityName = "MediaTools.MusicPlayShow",
+    [string]$Publisher = "CN=369CC9A0-9032-4180-8FFE-74B085263081",
+    [string]$PublisherDisplayName = "Media Tools",
     [string]$DisplayName = "Music Play Show",
     [string]$Exe = "MusicPlayShow.exe",
     [string]$Version = ""
