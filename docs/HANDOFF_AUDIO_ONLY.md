@@ -28,7 +28,7 @@ Workflow `.github/workflows/windows-audio.yml` **không tự chạy khi push cod
 - Hoặc đẩy một tag tên `audio-build-...`, ví dụ `git tag audio-build-2 && git push origin audio-build-2`.
 - Khi file workflow đã gộp vào `master`, Actions sẽ có thêm mục riêng *Build Windows - HTE ProPlayer Audio (Store)* với 4 ô nhập Identity.
 
-Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_DISPLAY_NAME`) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó build bằng tag. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
+Identity (mục 3) lấy theo thứ tự: ô nhập của Run workflow → biến kho (Settings > Secrets and variables > Actions > **Variables**: `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`, `MSIX_DISPLAY_NAME`) → giá trị tạm. Cách dễ nhất: tạo 4 biến kho một lần, sau đó chỉ việc Run workflow. Với giá trị tạm, gói .msix cài thử được bằng cách đăng ký thư mục (mục 5) nhưng **không nộp Store được**.
 
 Kết quả (Artifacts):
 - `HTEAudio-Windows-test`: thư mục app, chạy thẳng `HTEAudio.exe` để thử (không khoá dùng thử).
