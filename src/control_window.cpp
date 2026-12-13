@@ -51,6 +51,7 @@
 #include <QMenuBar>
 #include <QActionGroup>
 #include <QMessageBox>
+#include <QScrollArea>
 #include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -969,7 +970,13 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         auto *grp = new QActionGroup(scaleMenu);
         grp->setExclusive(true);
         for (int pct : {60, 67, 75, 80, 90, 100, 110, 125}) {
-            QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral("100% (theo Windows)")
+            QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral(
+#ifdef Q_OS_MACOS
+                                                             "100% (theo macOS)"
+#else
+                                                             "100% (theo Windows)"
+#endif
+                                                             )
                                                          : QStringLiteral("%1%").arg(pct));
             a->setCheckable(true);
             a->setChecked(pct == cur);
@@ -1019,12 +1026,20 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     }
     if (!isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
         QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
+    // Màn hình nhỏ hơn giao diện (MacBook 2015 1280x800, laptop 1366x768 để 125%...):
+    // cửa sổ không được tràn ra ngoài màn. Bọc nội dung trong khung cuộn + hỏi 1 lần
+    // có thu nhỏ giao diện cho vừa không (Tệp > Cỡ giao diện).
+    fitToScreen();
+    if (!isDiagnosticRun())
+        QTimer::singleShot(1500, this, &ControlWindow::askScaleToFit);
+#ifdef Q_OS_WIN
     // Màn phóng to (vd 1920x1080 để Windows 150% -> chỉ còn 1280x720 cho app) và
     // chưa chọn cỡ giao diện: gợi ý 1 lần ở thanh trạng thái, không tự đổi gì.
     if (!isDiagnosticRun()) {
         QTimer::singleShot(2500, this, [this]() {
             QSettings st;
-            if (st.contains(QStringLiteral("ui/scalePercent")) || st.value(QStringLiteral("ui/scaleHintShown")).toBool())
+            if (m_fitScroll || st.contains(QStringLiteral("ui/scalePercent"))
+                || st.value(QStringLiteral("ui/scaleHintShown")).toBool())
                 return;
             const QScreen *sc = screen();
             if (!sc)
@@ -1041,6 +1056,83 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
                       false);
         });
     }
+#endif
+}
+
+// Chiều cao thanh tiêu đề cửa sổ (macOS ~28 px, Windows ~31 px) — availableGeometry
+// đã trừ thanh menu/Dock/taskbar nhưng chưa trừ khung cửa sổ.
+static constexpr int kWindowFrameH = 32;
+
+void ControlWindow::fitToScreen()
+{
+    QScreen *sc = screen() ? screen() : QGuiApplication::primaryScreen();
+    if (!sc)
+        return;
+    const QRect av = sc->availableGeometry();
+    const QSize need = minimumSizeHint();
+    if (need.width() <= av.width() && need.height() + kWindowFrameH <= av.height())
+        return;
+    if (!m_fitScroll) {
+        // Nội dung giữ nguyên cỡ tối thiểu, cửa sổ thì vừa màn: phần dư cuộn được
+        // thay vì nút/khung bị đẩy ra ngoài màn hình (không bấm tới được).
+        QWidget *content = takeCentralWidget();
+        m_fitScroll = new QScrollArea;
+        m_fitScroll->setObjectName(QStringLiteral("fitScroll"));
+        m_fitScroll->setFrameShape(QFrame::NoFrame);
+        m_fitScroll->setWidgetResizable(true);
+        m_fitScroll->setStyleSheet(QStringLiteral("QScrollArea#fitScroll { background: transparent; border: none; }"));
+        m_fitScroll->viewport()->setAutoFillBackground(false);
+        m_fitScroll->setWidget(content);
+        setCentralWidget(m_fitScroll);
+    }
+    resize(qMin(width(), av.width()), qMin(height(), av.height() - kWindowFrameH));
+    move(av.left() + (av.width() - width()) / 2, av.top());
+    logConsole(QStringLiteral("Màn hình %1x%2 nhỏ hơn giao diện (%3x%4): bật cuộn. Tệp > Cỡ giao diện để thu nhỏ.")
+                   .arg(av.width()).arg(av.height()).arg(need.width()).arg(need.height()),
+               theme::hex(theme::C::textDim));
+}
+
+void ControlWindow::askScaleToFit()
+{
+    if (!m_fitScroll)
+        return; // vừa màn rồi
+    QSettings st;
+    if (st.value(QStringLiteral("ui/scaleFitAsked")).toBool())
+        return;
+    QScreen *sc = screen() ? screen() : QGuiApplication::primaryScreen();
+    if (!sc)
+        return;
+    const QRect av = sc->availableGeometry();
+    QWidget *content = m_fitScroll->widget();
+    const QSize need = content ? content->minimumSizeHint() + QSize(0, menuBar()->sizeHint().height())
+                               : minimumSizeHint();
+    if (need.isEmpty())
+        return;
+    const int cur = st.value(QStringLiteral("ui/scalePercent"), 100).toInt();
+    const double ratio = qMin(double(av.width()) / need.width(),
+                              double(av.height() - kWindowFrameH) / need.height());
+    int pick = 0;
+    for (int p : {60, 67, 75, 80, 90})
+        if (p <= cur * ratio)
+            pick = p;
+    if (pick == 0)
+        pick = 60;
+    if (pick >= cur)
+        return;
+    st.setValue(QStringLiteral("ui/scaleFitAsked"), true);
+    QMessageBox box(QMessageBox::Question, "Cỡ giao diện",
+                    QStringLiteral("Màn hình này nhỏ hơn giao diện app nên một phần bị khuất (đang cho cuộn tạm).\n\n"
+                                   "Thu nhỏ giao diện còn %1% cho vừa màn hình? Áp dụng khi mở lại app. "
+                                   "Đổi lại lúc nào cũng được ở Tệp > Cỡ giao diện.")
+                        .arg(pick),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setDefaultButton(QMessageBox::Yes);
+    box.button(QMessageBox::Yes)->setText(QStringLiteral("Thu nhỏ còn %1%").arg(pick));
+    box.button(QMessageBox::No)->setText("Để nguyên");
+    if (QMessageBox::StandardButton(box.exec()) != QMessageBox::Yes)
+        return;
+    st.setValue(QStringLiteral("ui/scalePercent"), pick);
+    setStatus(QStringLiteral("Đã chọn cỡ giao diện %1%. Đóng rồi mở lại app để áp dụng.").arg(pick), false);
 }
 
 ControlWindow::~ControlWindow()
