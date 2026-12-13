@@ -748,6 +748,276 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Retener picos</translation>
     </message>
+    <message>
+        <source>Một chạm:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Un toque:</translation>
+    </message>
+    <message>
+        <source>Chuột phải từng nút để chỉnh mức, thời gian và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Clic derecho en cada botón para ajustar nivel, tiempo y tecla.</translation>
+    </message>
+    <message>
+        <source>Lặp cả list</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Repetir lista</translation>
+    </message>
+    <message>
+        <source>Trộn bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Chuyển bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Cambio de pista</translation>
+    </message>
+    <message>
+        <source>Tắt (đổi ngay)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Desactivado (inmediato)</translation>
+    </message>
+    <message>
+        <source>Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Al cambiar de pista a mano mientras suena (otra pista, una tecla, Siguiente/Anterior), la actual baja durante este tiempo y luego sube la nueva. Desactivado = cambio inmediato, como antes.</translation>
+    </message>
+    <message>
+        <source>Phím điều khiển  ▾</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Teclas de control  ▾</translation>
+    </message>
+    <message>
+        <source>Bấm một dòng rồi nhấn phím muốn gán</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Haz clic en una línea y pulsa la tecla que quieras asignar</translation>
+    </message>
+    <message>
+        <source>(chưa gán)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>(sin asignar)</translation>
+    </message>
+    <message>
+        <source>Trả phím về mặc định</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Restablecer teclas</translation>
+    </message>
+    <message>
+        <source>Đã trả phím điều khiển về mặc định.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Teclas de control restablecidas.</translation>
+    </message>
+    <message>
+        <source>Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Teclas restablecidas, salvo las que usan pistas: %1</translation>
+    </message>
+    <message>
+        <source>Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>La tecla %1 está asignada a un botón de control y a una pista; al pulsarla se ejecuta el botón. Cámbiala en “Teclas de control” o reasigna la tecla de la pista.</translation>
+    </message>
+    <message>
+        <source>Đã tới bài cuối danh sách.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Es la última pista de la lista.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>La tecla [%1] la usa el botón “%2”. Elige otra (Esc = cancelar).</translation>
+    </message>
+    <message>
+        <source>MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Habla el MC</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fundido de salida</translation>
+    </message>
+    <message>
+        <source>Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Estribillo</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Repetir lista: SÍ</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Repetir lista: NO</translation>
+    </message>
+    <message>
+        <source>Trộn bài: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Aleatorio: SÍ</translation>
+    </message>
+    <message>
+        <source>Trộn bài: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Aleatorio: NO</translation>
+    </message>
+    <message>
+        <source>Chuột phải: chỉnh và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Clic derecho: ajustes y tecla.</translation>
+    </message>
+    <message>
+        <source>Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Baja la música al %1% para que hable el presentador; pulsa otra vez para subirla. Baja y sube en %2 s.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fundido %1 s</translation>
+    </message>
+    <message>
+        <source>Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Baja la música durante %1 s y luego se detiene, sin corte brusco. Pulsa otra vez durante el fundido para cancelar.</translation>
+    </message>
+    <message>
+        <source>Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Salta al estribillo marcado de la pista actual. Si no suena nada, reproduce la pista elegida desde el estribillo.</translation>
+    </message>
+    <message>
+        <source>Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tras la última pista, vuelve a la primera (con “Al terminar la pista” en Siguiente). Para repetir una pista, elige Repetir.</translation>
+    </message>
+    <message>
+        <source>Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>La siguiente pista se elige al azar, sin repetir hasta que suenen todas. La pista elegida tiene borde azul.</translation>
+    </message>
+    <message>
+        <source>Mức nhạc khi MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Nivel de la música mientras habla el MC</translation>
+    </message>
+    <message>
+        <source>Thời gian hạ / lên lại</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tiempo para bajar / subir</translation>
+    </message>
+    <message>
+        <source>Thời gian Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Duración del fundido</translation>
+    </message>
+    <message>
+        <source>Đánh dấu điệp khúc tại vị trí đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Marcar el estribillo en la posición actual</translation>
+    </message>
+    <message>
+        <source>Bỏ điểm điệp khúc của bài đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Quitar la marca de estribillo de la pista actual</translation>
+    </message>
+    <message>
+        <source>Đặt chính xác: chuột phải thẻ bài &gt; ⚙ &gt; Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Hora exacta: clic derecho en la tarjeta &gt; ⚙ &gt; Estribillo</translation>
+    </message>
+    <message>
+        <source>Gán phím…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Asignar tecla…</translation>
+    </message>
+    <message>
+        <source>Đổi phím… (đang là %1)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Cambiar tecla… (ahora %1)</translation>
+    </message>
+    <message>
+        <source>Bỏ phím</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Quitar tecla</translation>
+    </message>
+    <message>
+        <source>Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Pulsa la tecla para “%1”…  (Esc = cancelar · Retroceso = quitar tecla · cualquiera menos Espacio)</translation>
+    </message>
+    <message>
+        <source>Đã bỏ phím của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tecla de “%1” quitada.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>La tecla [%1] está asignada a la pista “%2”. Elige otra (Esc = cancelar).</translation>
+    </message>
+    <message>
+        <source>Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Tecla [%1] asignada a “%2” (quitada de “%3”).</translation>
+    </message>
+    <message>
+        <source>MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Habla el MC: música al %1%. Pulsa otra vez para subirla.</translation>
+    </message>
+    <message>
+        <source>Nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Música de nuevo arriba.</translation>
+    </message>
+    <message>
+        <source>Đã hủy Fade out, nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fundido cancelado, música de nuevo arriba.</translation>
+    </message>
+    <message>
+        <source>Chưa phát bài nào.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>No se está reproduciendo nada.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s… (bấm lại để hủy)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fundido de %1 s… (pulsa otra vez para cancelar)</translation>
+    </message>
+    <message>
+        <source>Đã Fade out và dừng.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fundido completado y detenido.</translation>
+    </message>
+    <message>
+        <source>Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc &gt; Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” no tiene marcado el estribillo. Clic derecho en Estribillo &gt; Marcar en la posición actual, o defínelo en ⚙ de la pista.</translation>
+    </message>
+    <message>
+        <source>Vào điệp khúc (%1).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Al estribillo (%1).</translation>
+    </message>
+    <message>
+        <source>Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Estribillo marcado en %1 para “%2”. Recuerda guardar el proyecto.</translation>
+    </message>
+    <message>
+        <source>Đã bỏ điểm điệp khúc của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Marca de estribillo de “%1” quitada.</translation>
+    </message>
+    <message>
+        <source>Chuyển bài: đang nhỏ dần bài hiện tại…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Cambio de pista: bajando la pista actual…</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -775,6 +1045,11 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Espectro&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Haz clic en &lt;b&gt;ESPECTRO&lt;/b&gt; para elegir el estilo. &lt;b&gt;Vúmetro&lt;/b&gt; es una aguja analógica como la de un medidor real.&lt;/li&gt;&lt;li&gt;Marca &lt;b&gt;Retener picos&lt;/b&gt; para que cada barra tenga una marca de pico que se mantiene un momento y luego baja despacio, y así ver hasta dónde llegan los picos (solo estilos de barras).&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Điều khiển một chạm (lúc đang dẫn)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC nói&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Điệp khúc&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút &lt;b&gt;Điệp khúc&lt;/b&gt; lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong &lt;b&gt;⚙&lt;/b&gt; của bài. Thẻ bài có điệp khúc hiện &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Lặp cả list&lt;/b&gt;: hết bài cuối quay lại bài đầu. &lt;b&gt;Trộn bài&lt;/b&gt;: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. Lặp một bài: &lt;b&gt;Khi hết bài → Lặp&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuyển bài&lt;/b&gt; (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. &lt;b&gt;Tắt&lt;/b&gt; = đổi ngay.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và &lt;b&gt;gán phím&lt;/b&gt;. Nút &lt;b&gt;Phím điều khiển&lt;/b&gt; liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: phím đã gán cho bài thì không gán cho nút được, và ngược lại.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Controles de un toque (mientras presentas)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Habla el MC&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): baja la música para que hable el presentador; pulsa otra vez para subirla. Sigue baja aunque cambie la pista.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fundido de salida&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): la música baja poco a poco y se detiene, sin corte brusco. Pulsa otra vez durante el fundido para cancelar.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Estribillo&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): salta al estribillo de la pista actual. Para marcarlo: clic derecho en &lt;b&gt;Estribillo&lt;/b&gt; cuando la música llegue a esa parte, o escribe el tiempo en &lt;b&gt;⚙&lt;/b&gt; de la pista. Las tarjetas con estribillo muestran &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Repetir lista&lt;/b&gt;: tras la última pista vuelve a la primera. &lt;b&gt;Aleatorio&lt;/b&gt;: la siguiente pista se elige al azar, sin repetir hasta terminar la ronda. Repetir una pista: &lt;b&gt;Al terminar la pista → Repetir&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cambio de pista&lt;/b&gt; (1–10 s): al cambiar de pista a mano mientras suena, la anterior baja y la nueva sube. &lt;b&gt;Desactivado&lt;/b&gt; = cambio inmediato.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clic derecho&lt;/b&gt; en cada botón para ajustar el nivel de la música con el MC, el tiempo del fundido y &lt;b&gt;asignar una tecla&lt;/b&gt;. El botón &lt;b&gt;Teclas de control&lt;/b&gt; muestra todas las teclas, también Siguiente / Anterior / Detener. Una tecla, una función: una tecla asignada a una pista no puede ir a un botón, ni al revés.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -962,6 +1237,11 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>fin de pista</translation>
     </message>
+    <message>
+        <source>Điệp khúc: </source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Estribillo: </translation>
+    </message>
 </context>
 <context>
     <name>TrackSettings</name>
@@ -1079,6 +1359,21 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <source>Xong</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Listo</translation>
+    </message>
+    <message>
+        <source>chưa đánh dấu</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>sin marcar</translation>
+    </message>
+    <message>
+        <source>Bỏ</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Điệp khúc:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Estribillo:</translation>
     </message>
 </context>
 <context>

@@ -748,6 +748,276 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Peak hold</translation>
     </message>
+    <message>
+        <source>Một chạm:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>One touch:</translation>
+    </message>
+    <message>
+        <source>Chuột phải từng nút để chỉnh mức, thời gian và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Right-click each button to set the level, time and key.</translation>
+    </message>
+    <message>
+        <source>Lặp cả list</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Loop list</translation>
+    </message>
+    <message>
+        <source>Trộn bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Shuffle</translation>
+    </message>
+    <message>
+        <source>Chuyển bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Track change</translation>
+    </message>
+    <message>
+        <source>Tắt (đổi ngay)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Off (instant)</translation>
+    </message>
+    <message>
+        <source>Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>When you change tracks by hand while playing (another track, a hotkey, Next/Previous), the playing track fades out over this time, then the new one fades in. Off = change at once, as before.</translation>
+    </message>
+    <message>
+        <source>Phím điều khiển  ▾</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Control keys  ▾</translation>
+    </message>
+    <message>
+        <source>Bấm một dòng rồi nhấn phím muốn gán</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Click a line, then press the key to assign</translation>
+    </message>
+    <message>
+        <source>(chưa gán)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>(not set)</translation>
+    </message>
+    <message>
+        <source>Trả phím về mặc định</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Reset keys to default</translation>
+    </message>
+    <message>
+        <source>Đã trả phím điều khiển về mặc định.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Control keys reset to default.</translation>
+    </message>
+    <message>
+        <source>Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Keys reset to default, except keys used by tracks: %1</translation>
+    </message>
+    <message>
+        <source>Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Key %1 is assigned to both a control button and a track; pressing it runs the control button. Change it under “Control keys” or reassign the track’s key.</translation>
+    </message>
+    <message>
+        <source>Đã tới bài cuối danh sách.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>This is the last track in the list.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Key [%1] is used by the “%2” button. Choose another key (Esc = cancel).</translation>
+    </message>
+    <message>
+        <source>MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC talk</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fade out</translation>
+    </message>
+    <message>
+        <source>Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Chorus</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Loop list: ON</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Loop list: OFF</translation>
+    </message>
+    <message>
+        <source>Trộn bài: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Shuffle: ON</translation>
+    </message>
+    <message>
+        <source>Trộn bài: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Shuffle: OFF</translation>
+    </message>
+    <message>
+        <source>Chuột phải: chỉnh và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Right-click: settings and key.</translation>
+    </message>
+    <message>
+        <source>Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Lowers the music to %1% so the MC can talk; press again to bring it back. Goes down and up over %2 s.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fade out %1 s</translation>
+    </message>
+    <message>
+        <source>Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fades the music out over %1 s, then stops, with no abrupt cut. Press again while fading to cancel.</translation>
+    </message>
+    <message>
+        <source>Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Jumps to the marked chorus of the playing track. If nothing is playing, plays the selected track from its chorus.</translation>
+    </message>
+    <message>
+        <source>Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>After the last track, start again from the first (when “At end of track” is Next). To loop one track, choose Loop.</translation>
+    </message>
+    <message>
+        <source>Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>The next track is picked at random, with no repeats until every track has played. The track picked next has a blue border.</translation>
+    </message>
+    <message>
+        <source>Mức nhạc khi MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Music level while the MC talks</translation>
+    </message>
+    <message>
+        <source>Thời gian hạ / lên lại</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Time to go down / back up</translation>
+    </message>
+    <message>
+        <source>Thời gian Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fade-out time</translation>
+    </message>
+    <message>
+        <source>Đánh dấu điệp khúc tại vị trí đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Mark the chorus at the current position</translation>
+    </message>
+    <message>
+        <source>Bỏ điểm điệp khúc của bài đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Remove the chorus mark of the playing track</translation>
+    </message>
+    <message>
+        <source>Đặt chính xác: chuột phải thẻ bài &gt; ⚙ &gt; Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Exact time: right-click the track card &gt; ⚙ &gt; Chorus</translation>
+    </message>
+    <message>
+        <source>Gán phím…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Assign key…</translation>
+    </message>
+    <message>
+        <source>Đổi phím… (đang là %1)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Change key… (now %1)</translation>
+    </message>
+    <message>
+        <source>Bỏ phím</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Remove key</translation>
+    </message>
+    <message>
+        <source>Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Press the key to assign to “%1”…  (Esc = cancel · Backspace = remove key · any key except Space)</translation>
+    </message>
+    <message>
+        <source>Đã bỏ phím của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Removed the key of “%1”.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Key [%1] is assigned to the track “%2”. Choose another key (Esc = cancel).</translation>
+    </message>
+    <message>
+        <source>Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Assigned key [%1] to “%2” (removed from “%3”).</translation>
+    </message>
+    <message>
+        <source>MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC talk: music down to %1%. Press again to bring it back.</translation>
+    </message>
+    <message>
+        <source>Nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Music back up.</translation>
+    </message>
+    <message>
+        <source>Đã hủy Fade out, nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fade out cancelled, music back up.</translation>
+    </message>
+    <message>
+        <source>Chưa phát bài nào.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Nothing is playing.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s… (bấm lại để hủy)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Fading out over %1 s… (press again to cancel)</translation>
+    </message>
+    <message>
+        <source>Đã Fade out và dừng.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Faded out and stopped.</translation>
+    </message>
+    <message>
+        <source>Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc &gt; Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” has no chorus mark. Right-click the Chorus button &gt; Mark chorus at the current position, or set it in the track’s ⚙.</translation>
+    </message>
+    <message>
+        <source>Vào điệp khúc (%1).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>To the chorus (%1).</translation>
+    </message>
+    <message>
+        <source>Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Chorus marked at %1 for “%2”. Remember to save the project.</translation>
+    </message>
+    <message>
+        <source>Đã bỏ điểm điệp khúc của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Removed the chorus mark of “%1”.</translation>
+    </message>
+    <message>
+        <source>Chuyển bài: đang nhỏ dần bài hiện tại…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Track change: fading out the current track…</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -775,6 +1045,11 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Spectrum&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Click &lt;b&gt;SPECTRUM&lt;/b&gt; to choose a style. &lt;b&gt;VU meter&lt;/b&gt; is an analog needle like a real meter.&lt;/li&gt;&lt;li&gt;Tick &lt;b&gt;Peak hold&lt;/b&gt; to give each bar a peak mark that holds for a moment, then falls slowly, so you can see how high the peaks reach (bar styles only).&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Điều khiển một chạm (lúc đang dẫn)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC nói&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Điệp khúc&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút &lt;b&gt;Điệp khúc&lt;/b&gt; lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong &lt;b&gt;⚙&lt;/b&gt; của bài. Thẻ bài có điệp khúc hiện &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Lặp cả list&lt;/b&gt;: hết bài cuối quay lại bài đầu. &lt;b&gt;Trộn bài&lt;/b&gt;: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. Lặp một bài: &lt;b&gt;Khi hết bài → Lặp&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuyển bài&lt;/b&gt; (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. &lt;b&gt;Tắt&lt;/b&gt; = đổi ngay.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và &lt;b&gt;gán phím&lt;/b&gt;. Nút &lt;b&gt;Phím điều khiển&lt;/b&gt; liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: phím đã gán cho bài thì không gán cho nút được, và ngược lại.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;One-touch controls (while hosting)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC talk&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): lowers the music so the MC can talk; press again to bring it back. It stays down when the track changes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): the music fades out, then stops, with no abrupt cut. Press again while fading to cancel.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chorus&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): jumps to the chorus of the playing track. To mark it, right-click the &lt;b&gt;Chorus&lt;/b&gt; button when the music reaches that part, or type the time in the track’s &lt;b&gt;⚙&lt;/b&gt;. Track cards with a chorus show &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Loop list&lt;/b&gt;: after the last track, starts again from the first. &lt;b&gt;Shuffle&lt;/b&gt;: the next track is picked at random, no repeats until the round ends. To loop one track: &lt;b&gt;At end of track → Loop&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Track change&lt;/b&gt; (1–10 s): when you change tracks by hand while playing, the old track fades out and the new one fades in. &lt;b&gt;Off&lt;/b&gt; = change at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Right-click&lt;/b&gt; each button to set the MC music level, the fade-out time and to &lt;b&gt;assign a key&lt;/b&gt;. The &lt;b&gt;Control keys&lt;/b&gt; button lists every key, including Next / Previous / Stop. One key does one thing: a key assigned to a track cannot go on a button, and the other way round.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -962,6 +1237,11 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>end of track</translation>
     </message>
+    <message>
+        <source>Điệp khúc: </source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Chorus: </translation>
+    </message>
 </context>
 <context>
     <name>TrackSettings</name>
@@ -1079,6 +1359,21 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <source>Xong</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Done</translation>
+    </message>
+    <message>
+        <source>chưa đánh dấu</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>not marked</translation>
+    </message>
+    <message>
+        <source>Bỏ</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Điệp khúc:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Chorus:</translation>
     </message>
 </context>
 <context>

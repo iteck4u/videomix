@@ -83,6 +83,8 @@ QJsonObject trackToJson(const Track &t)
     o["endBehavior"] = t.endBehavior;
     o["durationMs"] = double(t.durationMs);
     o["hotkey"] = t.hotkey;
+    if (t.chorusMs >= 0) // chỉ ghi khi có -> file của bản cũ không đổi
+        o["chorusMs"] = double(t.chorusMs);
     return o;
 }
 
@@ -113,6 +115,7 @@ Track trackFromJson(const QJsonObject &o, int fileVersion)
     t.endBehavior = o["endBehavior"].toString();
     t.durationMs = qint64(o["durationMs"].toDouble(-1));
     t.hotkey = o["hotkey"].toString();
+    t.chorusMs = qint64(o["chorusMs"].toDouble(-1));
     return t;
 }
 

@@ -43,6 +43,7 @@ private:
     QLabel *m_volLbl = nullptr;
     QLineEdit *m_inEdit = nullptr;
     QLineEdit *m_outEdit = nullptr;
+    QLineEdit *m_chorusEdit = nullptr; // điểm điệp khúc (nút "Điệp khúc" ở trang chính nhảy tới)
     QMetaObject::Connection m_primeConn;
     bool m_primed = false;
     QSlider *m_fadeIn = nullptr;

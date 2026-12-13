@@ -140,5 +140,18 @@ QString helpHtmlAudio()
         "<h3>Phổ tần</h3><ul>"
         "<li>Bấm chữ <b>PHỔ TẦN</b> để chọn kiểu vẽ. <b>Đồng hồ VU</b> là kim analog như đồng hồ thật.</li>"
         "<li>Tích <b>Giữ đỉnh</b> để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu "
-        "(chỉ cho các kiểu dạng cột).</li></ul>");
+        "(chỉ cho các kiểu dạng cột).</li></ul>")
+        + QCoreApplication::translate("Help",
+        "<h3>Điều khiển một chạm (lúc đang dẫn)</h3><ul>"
+        "<li><b>MC nói</b> (<kbd>F2</kbd>): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.</li>"
+        "<li><b>Fade out</b> (<kbd>F3</kbd>): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</li>"
+        "<li><b>Điệp khúc</b> (<kbd>F4</kbd>): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút "
+        "<b>Điệp khúc</b> lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong <b>⚙</b> của bài. Thẻ bài có điệp khúc hiện <b>♪</b>.</li>"
+        "<li><b>Lặp cả list</b>: hết bài cuối quay lại bài đầu. <b>Trộn bài</b>: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. "
+        "Lặp một bài: <b>Khi hết bài → Lặp</b>.</li>"
+        "<li><b>Chuyển bài</b> (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. "
+        "<b>Tắt</b> = đổi ngay.</li>"
+        "<li><b>Chuột phải</b> từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và <b>gán phím</b>. "
+        "Nút <b>Phím điều khiển</b> liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: "
+        "phím đã gán cho bài thì không gán cho nút được, và ngược lại.</li></ul>");
 }

@@ -23,6 +23,9 @@ class QPushButton;
 class QSlider;
 class QSplitter;
 class QEvent;
+class QMenu;
+class QPoint;
+class QToolButton;
 
 class AudioPage : public QWidget
 {
@@ -55,7 +58,8 @@ private:
     void probeTrackDurationAsync(const QString &trackId, const QString &path);
     void refreshAll();
     void armTrack(int i);
-    void playTrack(int i, Playlist *pl = nullptr); // pl = nullptr -> playlist đang xem
+    // pl = nullptr -> playlist đang xem. startMs >= 0: phát từ đó (nút Điệp khúc).
+    void playTrack(int i, Playlist *pl = nullptr, qint64 startMs = -1);
     void togglePlay();
     void stopPlayback();
     void nextTrack();
@@ -67,6 +71,31 @@ private:
     void moveTrack(int i, int d);
     void setGlobalEnd(const QString &v);
     bool handleAssignKey(QKeyEvent *e);
+
+    // ---------------- Điều khiển một chạm (MC nói, Fade out, Điệp khúc...) ----------------
+    // Thứ tự = thứ tự trong menu "Phím điều khiển". Id lưu QSettings: audio/ctlKeys/<id>.
+    enum Ctl { CtlMc = 0, CtlFadeOut, CtlChorus, CtlNext, CtlPrev, CtlStop, CtlLoopList, CtlShuffle, CtlCount };
+    static QString ctlId(int c);
+    static QString ctlDefaultKey(int c);
+    QString ctlLabel(int c) const;
+    void runCtl(int c);
+    bool handleAssignCtlKey(QKeyEvent *e);
+    void startAssignCtl(int c);
+    void refreshCtlUi();            // chữ phím trên nút + menu
+    void showCtlMenu(int c, QWidget *anchor, const QPoint &globalPos);
+    void toggleMcTalk();
+    void startFadeOut();            // bấm lần 2 trong lúc đang nhỏ dần = hủy, nhạc lên lại
+    void jumpToChorus();
+    void markChorusHere();
+    void clearChorusLive();
+    void setLoopList(bool on);
+    void setShuffle(bool on);
+    int nextIndex(Playlist *pl, int cur);   // bài kế theo Lặp cả list / Trộn; -1 = hết
+    void pickShuffleNext(Playlist *pl, int cur);
+    void switchTo(int i, Playlist *pl);     // đổi bài bằng tay: có "Chuyển bài" mượt nếu đang phát
+    void runPendingSwitch();
+    void cancelPending(bool restoreGain);
+    QString trackKeyOwner(const QString &key) const; // tên bài đang dùng phím này (mọi playlist)
     // MỘT hàm seek dùng chung cho waveform + thanh tiến trình (không bao giờ lệch).
     void seekAudio(qint64 ms);
     void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
@@ -130,4 +159,28 @@ private:
     int m_armed = -1;
     int m_live = -1;
     int m_listeningKey = -1;
+
+    // Điều khiển một chạm
+    QPushButton *m_mcBtn = nullptr;
+    QPushButton *m_fadeOutBtn = nullptr;
+    QPushButton *m_chorusBtn = nullptr;
+    QPushButton *m_loopListBtn = nullptr;
+    QPushButton *m_shuffleBtn = nullptr;
+    QToolButton *m_ctlKeysBtn = nullptr;
+    QComboBox *m_xfadeBox = nullptr;   // "Chuyển bài": ms nhỏ dần khi đổi bài bằng tay (0 = tắt)
+    int m_duckPct = 50;                // mức nhạc khi MC nói (thang thanh Âm lượng)
+    int m_duckRampMs = 600;
+    int m_fadeOutMs = 3000;
+    bool m_loopList = false;
+    bool m_shuffle = false;
+    QStringList m_shufflePlayed;       // id bài đã phát trong vòng trộn hiện tại
+    QString m_shuffleNextId;           // bài trộn kế tiếp (đã chọn sẵn, hiện viền "chọn sẵn")
+    QStringList m_history;             // id bài đã phát (Bài trước khi đang trộn)
+    QString m_ctlKeys[CtlCount];
+    int m_listeningCtl = -1;
+    enum class Pending { None, StopAfterFade, Switch, ChorusSeek };
+    Pending m_pending = Pending::None;
+    int m_pendingGen = 0;
+    int m_pendingIndex = -1;
+    QString m_pendingPlaylistId;
 };

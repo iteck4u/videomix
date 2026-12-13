@@ -455,6 +455,7 @@ QByteArray AudioMainWindow::contentSignature() const
             add(QString::number(t.fadeOutMs));
             add(t.endBehavior);
             add(t.hotkey);
+            add(QString::number(t.chorusMs));
         }
     }
     return h.result();

@@ -34,6 +34,11 @@
         <file>icons/arrow-up.svg</file>
         <file>icons/arrow-down.svg</file>
         <file>icons/info.svg</file>
+        <file>icons/mic.svg</file>
+        <file>icons/trending-down.svg</file>
+        <file>icons/music.svg</file>
+        <file>icons/repeat.svg</file>
+        <file>icons/shuffle.svg</file>
         <file>fonts/Inter-Regular.ttf</file>
         <file>fonts/Inter-SemiBold.ttf</file>
         <file>fonts/Inter-Bold.ttf</file>

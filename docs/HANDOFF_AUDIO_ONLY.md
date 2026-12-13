@@ -36,6 +36,7 @@ Bản đầy đủ HTE ProPlayer KHÔNG bị ảnh hưởng: mặc định `HTE_
   - Tệp > Mở gần đây. Mở dự án ở máy khác: bài nào bị đổi chỗ sẽ được tìm lại theo tên file trong thư mục dự án.
 - **10 ngôn ngữ giao diện**: Việt (gốc), Anh, Thái, Trung giản thể, Trung phồn thể, Indonesia, Nhật, Hàn, Tây Ban Nha, Bồ Đào Nha (Brazil). Tự chọn theo ngôn ngữ Windows; đổi tay ở **Tệp > Ngôn ngữ / Language** (nhớ lại, mở lại app để áp dụng). Phông Thái/Trung/Nhật/Hàn dùng phông có sẵn của Windows.
   - ⚠️ Bản dịch là **máy dịch**, mỗi câu trong `translations/hte_audio_*.ts` có ghi chú "Machine translation — needs review by a native speaker". Nên nhờ người bản xứ xem lại (mở file .ts bằng Qt Linguist).
+- **Điều khiển một chạm khi dẫn chương trình**: MC nói, Fade out, Điệp khúc, Lặp cả list, Trộn bài, Chuyển bài mượt, gán phím cho từng nút (xem mục 11).
 - **Dùng thử 7 ngày rồi mua** (xem mục 4).
 - Trợ giúp > **Giấy phép phần mềm nguồn mở** hiện đủ thông báo bản quyền (Qt, libVLC, FFmpeg, KISS FFT, phông Inter/Oswald, biểu tượng Lucide).
 
@@ -341,3 +342,30 @@ Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
 - Trả 404 hoặc `"ok": false` thì app coi như đang dùng bản mới nhất. Mất mạng lúc mở app thì im lặng.
 - Trên server: thêm thư mục/route `hte-audio` song song với `hte`, đặt file `HTEAudioSetup-<phiên bản>.exe` (lấy từ artifact `HTEAudio-Windows-Setup`, đổi tên kèm số phiên bản) và cập nhật JSON mỗi lần ra bản mới. Kênh `hte` của bản đầy đủ để nguyên hoặc ngừng cập nhật tùy anh, bản âm thanh không đọc kênh đó.
 - Mỗi bản mới: tăng `HTE_VERSION` trong `CMakeLists.txt`, số trong `resources/app_audio.rc` và `AppVersion` trong `installer_audio.iss`, build, rồi đưa file lên server. Bản Store nộp gói .msix mới trên Partner Center.
+
+## 11. Điều khiển một chạm (nhánh `mc-controls`, 13/12/2026, CHƯA build)
+
+Ý từ quảng cáo app nhạc MC đám cưới anh Tuấn gửi. Có ở cả ba bản (trang nhạc dùng chung).
+
+**Đã có từ trước:** phím tắt từng bài, Phím cách = phát/tạm dừng, lặp một bài (Khi hết bài → Lặp), fade vào/ra từng bài, Kế tiếp, Dừng.
+
+**Thêm mới** (hàng "Một chạm:" dưới thanh chọn thiết bị):
+
+| Nút | Phím mặc định | Làm gì |
+|---|---|---|
+| MC nói | F2 | Hạ nhạc còn N % (20–70 %, mặc định 50) trong 0,3–2 s (mặc định 0,6); bấm lại nhạc lên. Giữ nguyên khi sang bài khác. |
+| Fade out | F3 | Nhỏ dần trong 1–10 s (mặc định 3) rồi Dừng. Bấm lại lúc đang nhỏ dần để hủy (nhạc lên lại trong 0,4 s). |
+| Điệp khúc | F4 | Đang phát: hạ nhanh 150 ms, nhảy tới `chorusMs`, lên lại 350 ms. Chưa phát: phát bài đang chọn từ điệp khúc. |
+| Lặp cả list | (chưa gán) | Hết bài cuối (khi "Khi hết bài" = Kế tiếp) quay về bài đầu; Bài trước ở bài đầu thì về bài cuối. |
+| Trộn bài | (chưa gán) | Bài kế chọn ngẫu nhiên, không lặp lại tới hết vòng; bài chọn sẵn có viền xanh; Bài trước đi theo lịch sử. |
+| Chuyển bài | ô chọn | Đổi bài bằng tay lúc đang phát (bấm bài, phím bài, Kế tiếp/Bài trước): bài cũ nhỏ dần trong X s rồi bài mới lên dần trong clamp(X/2, 0,3–3 s). Tắt = đổi ngay như cũ. |
+
+- Chuột phải từng nút: chỉnh mức/thời gian, **Gán phím… / Bỏ phím**. Nút **Phím điều khiển ▾** liệt kê cả Bài kế / Bài trước / Dừng (gán được phím), và "Trả phím về mặc định" (bỏ qua phím đang dùng cho bài).
+- Đánh dấu điệp khúc: chuột phải nút Điệp khúc → "Đánh dấu điệp khúc tại vị trí đang phát", hoặc gõ giờ trong ⚙ của bài (ô "Điệp khúc:", nút "Lấy tại đây", "Bỏ"). Thẻ bài hiện chip `♪ m:ss`.
+- Phím: dùng chung `keyName()` với phím bài (không Ctrl/Alt; không Space/Esc/Backspace/Delete/Tab/Enter). Một phím một việc: gán trùng bị từ chối; mở dự án cũ có trùng thì báo trên dòng trạng thái và phím chạy nút điều khiển.
+- Lưu: QSettings nhóm `audio`: `duckPct`, `duckRampMs`, `fadeOutMs`, `loopList`, `shuffle`, `xfadeMs`, `ctlKeys/<id>` (id: mcTalk, fadeOut, chorus, next, prev, stop, loopList, shuffle). Điệp khúc lưu trong dự án (`chorusMs`).
+- Mã: `AudioEngine::setDuck`, `rampUserGain` (2 hệ số nhân thêm vào gain, đường cong smoothstep theo `QElapsedTimer`, chạy trong `applyFadeVolume`); `AudioPage::runCtl`, `switchTo`, `nextIndex`, `m_pending` (StopAfterFade / Switch / ChorusSeek, có `m_pendingGen` để hủy).
+- **Giới hạn**: "Chuyển bài" là nhỏ dần rồi lên dần nối tiếp, KHÔNG chồng hai bài (máy phát chỉ có một player). Muốn chồng thật cần player thứ hai, việc sau. Chưa có dấu điệp khúc trên dạng sóng.
+- 59 chuỗi mới đã dịch máy ra 9 ngôn ngữ (có ghi chú cần người bản xứ xem lại).
+
+**Thử khi build:** F2 hạ/lên mượt, không lụp bụp; F2 rồi đổi bài vẫn nhỏ; F3 nhỏ dần rồi dừng, F3 lần 2 hủy; đánh dấu điệp khúc, F4 nhảy tới; Lặp cả list + Trộn bài hết bài tự sang đúng; Chuyển bài 3 s khi bấm bài khác; gán F2 cho một bài phải bị từ chối; đóng mở app các lựa chọn còn nguyên; lưu dự án mở lại điệp khúc còn.

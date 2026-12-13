@@ -32,6 +32,7 @@
 #include <QLabel>
 #include <QPointer>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QSlider>
@@ -430,6 +431,93 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     }
     botRow->addLayout(deviceRow);
 
+    // ---- Điều khiển MỘT CHẠM lúc đang dẫn: MC nói / Fade out / Điệp khúc / Lặp cả list /
+    //      Trộn bài / Chuyển bài mượt. Chuột phải từng nút: chỉnh mức, thời gian, gán phím.
+    auto *quickRow = new QHBoxLayout;
+    quickRow->setSpacing(8);
+    auto *qhdr = new QLabel(QCoreApplication::translate("AudioPage", "Một chạm:"));
+    qhdr->setObjectName("dimLabel");
+    qhdr->setToolTip(QCoreApplication::translate("AudioPage", "Chuột phải từng nút để chỉnh mức, thời gian và gán phím."));
+    quickRow->addWidget(qhdr);
+    m_mcBtn = new QPushButton;
+    m_fadeOutBtn = new QPushButton;
+    m_chorusBtn = new QPushButton;
+    m_loopListBtn = new QPushButton(QCoreApplication::translate("AudioPage", "Lặp cả list"));
+    m_shuffleBtn = new QPushButton(QCoreApplication::translate("AudioPage", "Trộn bài"));
+    setUiIcon(m_mcBtn, "mic", 16);
+    setUiIcon(m_fadeOutBtn, "trending-down", 16);
+    setUiIcon(m_chorusBtn, "music", 16);
+    setUiIcon(m_loopListBtn, "repeat", 16);
+    setUiIcon(m_shuffleBtn, "shuffle", 16);
+    for (QPushButton *b : {m_mcBtn, m_fadeOutBtn, m_loopListBtn, m_shuffleBtn})
+        b->setCheckable(true);
+    for (QPushButton *b : {m_mcBtn, m_fadeOutBtn, m_chorusBtn, m_loopListBtn, m_shuffleBtn}) {
+        b->setFocusPolicy(Qt::NoFocus); // phím Cách luôn là phát/dừng, không "bấm" nhầm nút
+        b->setContextMenuPolicy(Qt::CustomContextMenu);
+    }
+    quickRow->addWidget(m_mcBtn);
+    quickRow->addWidget(m_fadeOutBtn);
+    quickRow->addWidget(m_chorusBtn);
+    quickRow->addSpacing(theme::kSp8);
+    quickRow->addWidget(m_loopListBtn);
+    quickRow->addWidget(m_shuffleBtn);
+    quickRow->addSpacing(theme::kSp8);
+    auto *xfLbl = new QLabel(QCoreApplication::translate("AudioPage", "Chuyển bài"));
+    quickRow->addWidget(xfLbl);
+    // ComboBox (không phải ô gõ số) -> phím tắt vẫn chạy khi vừa bấm vào nó.
+    auto *xf = new QComboBox;
+    xf->setObjectName("xfadeBox");
+    xf->addItem(QCoreApplication::translate("AudioPage", "Tắt (đổi ngay)"), 0);
+    for (int sec : {1, 2, 3, 4, 5, 6, 8, 10})
+        xf->addItem(QStringLiteral("%1 s").arg(sec), sec * 1000);
+    xf->setToolTip(QCoreApplication::translate("AudioPage", "Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): "
+        "bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước."));
+    xfLbl->setToolTip(xf->toolTip());
+    quickRow->addWidget(xf);
+    m_xfadeBox = xf;
+    quickRow->addStretch(1);
+    m_ctlKeysBtn = new QToolButton;
+    m_ctlKeysBtn->setObjectName("specTitleBtn");
+    m_ctlKeysBtn->setText(QCoreApplication::translate("AudioPage", "Phím điều khiển  ▾"));
+    m_ctlKeysBtn->setIcon(uiIcon("keyboard"));
+    m_ctlKeysBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_ctlKeysBtn->setPopupMode(QToolButton::InstantPopup);
+    m_ctlKeysBtn->setCursor(Qt::PointingHandCursor);
+    m_ctlKeysBtn->setFocusPolicy(Qt::NoFocus);
+    auto *ctlMenu = new QMenu(m_ctlKeysBtn);
+    m_ctlKeysBtn->setMenu(ctlMenu);
+    connect(ctlMenu, &QMenu::aboutToShow, this, [this, ctlMenu]() {
+        ctlMenu->clear();
+        QAction *hint = ctlMenu->addAction(QCoreApplication::translate("AudioPage", "Bấm một dòng rồi nhấn phím muốn gán"));
+        hint->setEnabled(false);
+        ctlMenu->addSeparator();
+        for (int c = 0; c < CtlCount; ++c) {
+            const QString k = m_ctlKeys[c].isEmpty() ? QCoreApplication::translate("AudioPage", "(chưa gán)") : m_ctlKeys[c];
+            ctlMenu->addAction(ctlLabel(c) + QLatin1Char('\t') + k, this, [this, c]() { startAssignCtl(c); });
+        }
+        ctlMenu->addSeparator();
+        ctlMenu->addAction(QCoreApplication::translate("AudioPage", "Trả phím về mặc định"), this, [this]() {
+            QStringList skipped;
+            for (int c = 0; c < CtlCount; ++c) {
+                const QString d = ctlDefaultKey(c);
+                const QString owner = d.isEmpty() ? QString() : trackKeyOwner(d);
+                if (!owner.isEmpty()) {
+                    skipped << QStringLiteral("%1 (%2)").arg(d, owner);
+                    continue; // phím mặc định đang dùng cho một bài -> giữ nguyên
+                }
+                m_ctlKeys[c] = d;
+            }
+            saveAppSettings();
+            refreshCtlUi();
+            emit status(skipped.isEmpty()
+                            ? QCoreApplication::translate("AudioPage", "Đã trả phím điều khiển về mặc định.")
+                            : QCoreApplication::translate("AudioPage", "Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1").arg(skipped.join(", ")),
+                        !skipped.isEmpty());
+        });
+    });
+    quickRow->addWidget(m_ctlKeysBtn);
+    botRow->addLayout(quickRow);
+
     // ---- Fade MẶC ĐỊNH cho cả playlist (áp cho bài CHƯA chỉnh riêng qua ⚙) ----
     auto *fadeRow = new QHBoxLayout;
     fadeRow->setSpacing(8);
@@ -551,6 +639,23 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     connect(m_endNext, &QPushButton::clicked, this, [this]() { setGlobalEnd("next"); });
     connect(m_endLoop, &QPushButton::clicked, this, [this]() { setGlobalEnd("loop"); });
     connect(m_endStop, &QPushButton::clicked, this, [this]() { setGlobalEnd("stop"); });
+    // Một chạm
+    connect(m_mcBtn, &QPushButton::clicked, this, [this]() { toggleMcTalk(); });
+    connect(m_fadeOutBtn, &QPushButton::clicked, this, [this]() { startFadeOut(); });
+    connect(m_chorusBtn, &QPushButton::clicked, this, [this]() { jumpToChorus(); });
+    connect(m_loopListBtn, &QPushButton::clicked, this, [this](bool on) { setLoopList(on); });
+    connect(m_shuffleBtn, &QPushButton::clicked, this, [this](bool on) { setShuffle(on); });
+    const QPair<QPushButton *, int> ctlBtns[] = {{m_mcBtn, CtlMc}, {m_fadeOutBtn, CtlFadeOut}, {m_chorusBtn, CtlChorus},
+                                                 {m_loopListBtn, CtlLoopList}, {m_shuffleBtn, CtlShuffle}};
+    for (const auto &cb : ctlBtns) {
+        QPushButton *b = cb.first;
+        const int c = cb.second;
+        connect(b, &QWidget::customContextMenuRequested, this,
+                [this, b, c](const QPoint &pos) { showCtlMenu(c, b, b->mapToGlobal(pos)); });
+    }
+    for (int c = 0; c < CtlCount; ++c)
+        m_ctlKeys[c] = ctlDefaultKey(c); // loadAppSettings() nạp phím đã gán (nếu có)
+    refreshCtlUi();
     connect(m_vol, &QSlider::valueChanged, this, [this](int v) {
         if (v > 0)
             m_lastNonZeroVolume = v;
@@ -616,9 +721,10 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     });
 
     connect(m_grid, &TrackGridWidget::armRequested, this, &AudioPage::armTrack);
-    connect(m_grid, &TrackGridWidget::goRequested, this, [this](int i) { armTrack(i); playTrack(i); });
+    connect(m_grid, &TrackGridWidget::goRequested, this, [this](int i) { armTrack(i); switchTo(i, activePlaylist()); });
     connect(m_grid, &TrackGridWidget::editRequested, this, &AudioPage::editTrack);
     connect(m_grid, &TrackGridWidget::assignKeyRequested, this, [this](int i) {
+        m_listeningCtl = -1;
         m_listeningKey = i;
         refreshAll();
         emit status(QCoreApplication::translate("AudioPage", "Nhấn phím muốn gán cho bài này…  (Esc = hủy · Backspace = xóa phím · trừ phím Cách)"), false);
@@ -711,7 +817,13 @@ void AudioPage::probeTrackDurationAsync(const QString &trackId, const QString &p
 
 void AudioPage::reloadFromState()
 {
+    cancelPending(false);
     m_engine->stop();
+    m_engine->setUserGain(1.0);
+    m_shufflePlayed.clear();
+    m_shuffleNextId.clear();
+    m_history.clear();
+    m_listeningCtl = -1;
     m_live = -1;
     m_armed = -1;
     m_livePlaylistId.clear();
@@ -725,6 +837,16 @@ void AudioPage::reloadFromState()
     if (!m_state->playlists.isEmpty() && !m_state->playlists.first().tracks.isEmpty())
         m_armed = 0;
     refreshAll();
+    // Dự án cũ có bài dùng trùng phím với nút điều khiển (vd F2): phím chạy nút điều khiển.
+    QStringList clash;
+    for (int c = 0; c < CtlCount; ++c)
+        if (!m_ctlKeys[c].isEmpty() && !trackKeyOwner(m_ctlKeys[c]).isEmpty())
+            clash << m_ctlKeys[c];
+    if (!clash.isEmpty())
+        emit status(QCoreApplication::translate("AudioPage", "Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. "
+                                                             "Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.")
+                        .arg(clash.join(", ")),
+                    true);
 }
 
 void AudioPage::armTrack(int i)
@@ -758,12 +880,20 @@ void AudioPage::seekAudio(qint64 ms)
     }
 }
 
-void AudioPage::playTrack(int i, Playlist *pl)
+void AudioPage::playTrack(int i, Playlist *pl, qint64 startMs)
 {
     if (!pl)
         pl = activePlaylist();
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
+    if (m_pending == Pending::StopAfterFade || m_pending == Pending::ChorusSeek) {
+        cancelPending(false); // đang Fade out mà chọn bài khác -> bài mới phát bình thường
+        m_engine->setUserGain(1.0);
+    }
+    if (pl->id != m_livePlaylistId) {
+        m_shufflePlayed.clear(); // sang playlist khác: vòng trộn mới
+        m_history.clear();
+    }
     const Track &t = pl->tracks[i];
     // Ưu tiên: fade RIÊNG của bài (>= 0) > Fade MẶC ĐỊNH của playlist. Bài chưa
     // chỉnh riêng có fadeInMs/fadeOutMs == -1.
@@ -774,11 +904,21 @@ void AudioPage::playTrack(int i, Playlist *pl)
         eff.fadeOutMs = m_defFadeOut ? m_defFadeOut->value() : 0;
     m_engine->setActiveTrack(eff);
     m_engine->setMasterVolume(m_vol->value());
-    m_engine->open(eff, eff.inPointMs > 0 ? eff.inPointMs : 0);
+    m_engine->open(eff, startMs >= 0 ? startMs : (eff.inPointMs > 0 ? eff.inPointMs : 0));
     m_live = i;
     m_livePlaylistId = pl->id;
-    if (pl == activePlaylist()) // m_armed là chỉ số trong playlist đang XEM
-        m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
+    if (m_history.isEmpty() || m_history.last() != t.id) {
+        m_history << t.id;
+        while (m_history.size() > 200)
+            m_history.removeFirst();
+    }
+    if (m_shuffle && !m_shufflePlayed.contains(t.id))
+        m_shufflePlayed << t.id;
+    pickShuffleNext(pl, i);
+    if (pl == activePlaylist()) { // m_armed là chỉ số trong playlist đang XEM
+        const int n = nextIndex(pl, i); // theo Lặp cả list / Trộn
+        m_armed = n >= 0 ? n : qMin(i + 1, int(pl->tracks.size()) - 1);
+    }
     m_lenMs = t.durationMs > 0 ? t.durationMs : 0;
     m_wave->load(t.filePath);
     m_wave->setPlayhead(0, m_lenMs);
@@ -810,7 +950,10 @@ void AudioPage::togglePlay()
 
 void AudioPage::stopPlayback()
 {
+    cancelPending(false);
     m_engine->stop();
+    m_engine->setUserGain(1.0); // Fade out / chuyển bài dở dang không ảnh hưởng lần phát sau
+    m_shuffleNextId.clear();
     m_stopBtn->setChecked(true);
     m_live = -1;
     m_spectrum->setActive(false);
@@ -829,12 +972,26 @@ void AudioPage::nextTrack()
         emit status(QCoreApplication::translate("AudioPage", "Playlist đang trống — hãy thêm nhạc trước."), false);
         return;
     }
-    const int base = m_live < 0 ? m_armed : m_live;
-    const int n = qMin(base + 1, int(pl->tracks.size()) - 1);
-    if (n >= 0 && n != m_live) {
+    if (m_live < 0) { // chưa phát: như cũ, phát bài sau bài đang chọn sẵn
+        const int n = qMin(m_armed + 1, int(pl->tracks.size()) - 1);
+        if (n >= 0) {
+            if (pl == activePlaylist())
+                armTrack(n);
+            playTrack(n, pl);
+        }
+        return;
+    }
+    // Đang chờ chuyển bài mượt: bấm tiếp thì đi tiếp từ bài sắp phát
+    const int cur = (m_pending == Pending::Switch && m_pendingPlaylistId == pl->id) ? m_pendingIndex : m_live;
+    const int n = nextIndex(pl, cur);
+    if (n < 0) {
+        emit status(QCoreApplication::translate("AudioPage", "Đã tới bài cuối danh sách."), false);
+        return;
+    }
+    if (n != m_live || m_shuffle || m_loopList) {
         if (pl == activePlaylist())
             armTrack(n);
-        playTrack(n, pl);
+        switchTo(n, pl);
     }
 }
 
@@ -846,14 +1003,38 @@ void AudioPage::prevTrack()
         return;
     }
     const int base = m_live < 0 ? m_armed : m_live;
-    const int n = qMax(0, base - 1);
+    int n = qMax(0, base - 1);
+    if (m_live >= 0 && m_shuffle && m_history.size() >= 2) {
+        // Đang trộn: Bài trước = bài vừa phát trước đó (không phải bài đứng trước trong list)
+        const QString prevId = m_history.at(m_history.size() - 2);
+        for (int k = 0; k < pl->tracks.size(); ++k)
+            if (pl->tracks[k].id == prevId) {
+                m_history.removeLast(); // bỏ bài hiện tại; playTrack thêm lại bài trước
+                m_history.removeLast();
+                n = k;
+                break;
+            }
+    } else if (m_live >= 0 && m_loopList && base == 0) {
+        n = int(pl->tracks.size()) - 1; // Lặp cả list: từ bài đầu lùi về bài cuối
+    }
     if (pl == activePlaylist())
         armTrack(n);
-    playTrack(n, pl);
+    if (m_live >= 0)
+        switchTo(n, pl);
+    else
+        playTrack(n, pl);
 }
 
 void AudioPage::handleTrackEnd()
 {
+    if (m_pending == Pending::StopAfterFade) { // đang Fade out thì bài hết luôn -> dừng
+        stopPlayback();
+        return;
+    }
+    if (m_pending == Pending::Switch) { // đang chuyển bài mượt mà bài cũ hết -> sang bài mới ngay
+        runPendingSwitch();
+        return;
+    }
     Playlist *pl = livePlaylist();
     if (!pl || m_live < 0 || m_live >= pl->tracks.size()) {
         stopPlayback();
@@ -867,8 +1048,9 @@ void AudioPage::handleTrackEnd()
     } else if (beh == "stop") {
         stopPlayback();
     } else {
-        if (m_live + 1 < pl->tracks.size())
-            playTrack(m_live + 1, pl);
+        const int n = nextIndex(pl, m_live); // theo Lặp cả list / Trộn bài
+        if (n >= 0)
+            playTrack(n, pl);
         else
             stopPlayback();
     }
@@ -911,6 +1093,8 @@ void AudioPage::deleteTrack(int i)
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
     const bool inLive = pl->id == m_livePlaylistId;
+    if (m_pending == Pending::Switch && m_pendingPlaylistId == pl->id)
+        cancelPending(true); // chỉ số bài sắp chuyển tới không còn đúng
     if (i == m_live && inLive)
         stopPlayback();
     pl->tracks.remove(i);
@@ -939,6 +1123,8 @@ void AudioPage::moveTrack(int i, int d)
     pl->tracks.swapItemsAt(i, j);
     auto fix = [&](int &v) { if (v == i) v = j; else if (v == j) v = i; };
     fix(m_armed);
+    if (m_pendingPlaylistId == pl->id)
+        fix(m_pendingIndex);
     if (pl->id == m_livePlaylistId)
         fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
     fix(m_listeningKey);
@@ -983,6 +1169,22 @@ void AudioPage::loadAppSettings()
         m_grid->setTextScale(m_tileFontPct);
     }
     setSizeMode(m_sizeModeFont); // nạp lại giá trị lên thanh kéo
+    // Một chạm
+    m_duckPct = qBound(0, s.value("duckPct", m_duckPct).toInt(), 90);
+    m_duckRampMs = qBound(0, s.value("duckRampMs", m_duckRampMs).toInt(), 5000);
+    m_fadeOutMs = qBound(500, s.value("fadeOutMs", m_fadeOutMs).toInt(), 20000);
+    setLoopList(s.value("loopList", false).toBool());
+    setShuffle(s.value("shuffle", false).toBool());
+    if (m_xfadeBox) {
+        const int xi = m_xfadeBox->findData(s.value("xfadeMs", 0).toInt());
+        m_xfadeBox->setCurrentIndex(xi >= 0 ? xi : 0);
+    }
+    s.beginGroup(QStringLiteral("ctlKeys"));
+    for (int c = 0; c < CtlCount; ++c)
+        if (s.contains(ctlId(c)))
+            m_ctlKeys[c] = s.value(ctlId(c)).toString(); // "" = người dùng đã bỏ phím
+    s.endGroup();
+    refreshCtlUi();
     s.endGroup();
 }
 
@@ -1005,6 +1207,17 @@ void AudioPage::saveAppSettings()
         s.setValue("specOffsetMs", m_specOffset->value());
     s.setValue("tileWidth", m_tileWidthVal);
     s.setValue("tileFontPct", m_tileFontPct);
+    s.setValue("duckPct", m_duckPct);
+    s.setValue("duckRampMs", m_duckRampMs);
+    s.setValue("fadeOutMs", m_fadeOutMs);
+    s.setValue("loopList", m_loopList);
+    s.setValue("shuffle", m_shuffle);
+    if (m_xfadeBox)
+        s.setValue("xfadeMs", m_xfadeBox->currentData().toInt());
+    s.beginGroup(QStringLiteral("ctlKeys"));
+    for (int c = 0; c < CtlCount; ++c)
+        s.setValue(ctlId(c), m_ctlKeys[c]);
+    s.endGroup();
     s.endGroup();
 }
 
@@ -1256,6 +1469,13 @@ bool AudioPage::handleAssignKey(QKeyEvent *e)
         emit status(QCoreApplication::translate("AudioPage", "Phím này không gán được (phím Cách để dành cho phát/dừng)."), true);
         return true; // vẫn đang chờ, không thoát
     }
+    for (int c = 0; c < CtlCount; ++c)
+        if (m_ctlKeys[c] == name) {
+            emit status(QCoreApplication::translate("AudioPage", "Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).")
+                            .arg(name, ctlLabel(c)),
+                        true);
+            return true; // vẫn đang chờ
+        }
     // gỡ phím trùng ở bài khác
     for (Track &tr : pl->tracks)
         if (tr.hotkey == name)
@@ -1270,6 +1490,8 @@ bool AudioPage::handleAssignKey(QKeyEvent *e)
 
 bool AudioPage::handleKey(QKeyEvent *e)
 {
+    if (m_listeningCtl >= 0)
+        return handleAssignCtlKey(e);
     if (m_listeningKey >= 0)
         return handleAssignKey(e);
 
@@ -1279,18 +1501,549 @@ bool AudioPage::handleKey(QKeyEvent *e)
         return true;
     }
 
-    // Mọi phím khác: nếu khớp hotkey của một bài thì phát bài đó.
     const QString name = keyName(e);
     if (name.isEmpty())
         return false;
+    // Phím của nút điều khiển (MC nói, Fade out...) trước, rồi mới tới phím của bài.
+    if (!e->isAutoRepeat()) {
+        for (int c = 0; c < CtlCount; ++c)
+            if (m_ctlKeys[c] == name) {
+                runCtl(c);
+                return true;
+            }
+    } else {
+        for (int c = 0; c < CtlCount; ++c)
+            if (m_ctlKeys[c] == name)
+                return true; // giữ phím lâu: không bật/tắt liên tục
+    }
+    // Mọi phím khác: nếu khớp hotkey của một bài thì phát bài đó.
     Playlist *pl = activePlaylist();
     if (!pl)
         return false;
     for (int i = 0; i < pl->tracks.size(); ++i)
         if (pl->tracks[i].hotkey == name) {
             armTrack(i);
-            playTrack(i);
+            switchTo(i, pl);
             return true;
         }
     return false;
+}
+
+// =====================================================================
+// Điều khiển một chạm: MC nói, Fade out, Điệp khúc, Lặp cả list, Trộn bài,
+// Chuyển bài mượt, phím điều khiển gán được.
+// =====================================================================
+
+QString AudioPage::ctlId(int c)
+{
+    switch (c) {
+    case CtlMc: return QStringLiteral("mcTalk");
+    case CtlFadeOut: return QStringLiteral("fadeOut");
+    case CtlChorus: return QStringLiteral("chorus");
+    case CtlNext: return QStringLiteral("next");
+    case CtlPrev: return QStringLiteral("prev");
+    case CtlStop: return QStringLiteral("stop");
+    case CtlLoopList: return QStringLiteral("loopList");
+    case CtlShuffle: return QStringLiteral("shuffle");
+    default: return QString();
+    }
+}
+
+QString AudioPage::ctlDefaultKey(int c)
+{
+    // Phím F (ít khi gán cho bài) để không đè phím của các dự án cũ.
+    switch (c) {
+    case CtlMc: return QStringLiteral("F2");
+    case CtlFadeOut: return QStringLiteral("F3");
+    case CtlChorus: return QStringLiteral("F4");
+    default: return QString();
+    }
+}
+
+QString AudioPage::ctlLabel(int c) const
+{
+    switch (c) {
+    case CtlMc: return QCoreApplication::translate("AudioPage", "MC nói");
+    case CtlFadeOut: return QCoreApplication::translate("AudioPage", "Fade out");
+    case CtlChorus: return QCoreApplication::translate("AudioPage", "Điệp khúc");
+    case CtlNext: return QCoreApplication::translate("AudioPage", "Bài tiếp theo");
+    case CtlPrev: return QCoreApplication::translate("AudioPage", "Bài trước");
+    case CtlStop: return QCoreApplication::translate("AudioPage", "Dừng phát");
+    case CtlLoopList: return QCoreApplication::translate("AudioPage", "Lặp cả list");
+    case CtlShuffle: return QCoreApplication::translate("AudioPage", "Trộn bài");
+    default: return QString();
+    }
+}
+
+QString AudioPage::trackKeyOwner(const QString &key) const
+{
+    if (key.isEmpty())
+        return QString();
+    for (const Playlist &pl : m_state->playlists)
+        for (const Track &t : pl.tracks)
+            if (t.hotkey == key)
+                return t.name;
+    return QString();
+}
+
+void AudioPage::runCtl(int c)
+{
+    switch (c) {
+    case CtlMc: toggleMcTalk(); break;
+    case CtlFadeOut: startFadeOut(); break;
+    case CtlChorus: jumpToChorus(); break;
+    case CtlNext: nextTrack(); break;
+    case CtlPrev: prevTrack(); break;
+    case CtlStop: stopPlayback(); break;
+    case CtlLoopList:
+        setLoopList(!m_loopList);
+        emit status(m_loopList ? QCoreApplication::translate("AudioPage", "Lặp cả list: BẬT") : QCoreApplication::translate("AudioPage", "Lặp cả list: TẮT"), false);
+        break;
+    case CtlShuffle:
+        setShuffle(!m_shuffle);
+        emit status(m_shuffle ? QCoreApplication::translate("AudioPage", "Trộn bài: BẬT") : QCoreApplication::translate("AudioPage", "Trộn bài: TẮT"), false);
+        break;
+    default: break;
+    }
+}
+
+void AudioPage::refreshCtlUi()
+{
+    auto withKey = [this](int c, const QString &text) {
+        return m_ctlKeys[c].isEmpty() ? text : QStringLiteral("%1  [%2]").arg(text, m_ctlKeys[c]);
+    };
+    const QString rightClick = QCoreApplication::translate("AudioPage", "Chuột phải: chỉnh và gán phím.");
+    if (m_mcBtn) {
+        m_mcBtn->setText(withKey(CtlMc, ctlLabel(CtlMc)));
+        m_mcBtn->setChecked(m_engine && m_engine->isDucked());
+        m_mcBtn->setToolTip(QCoreApplication::translate("AudioPage", "Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.")
+                                .arg(m_duckPct)
+                                .arg(QString::number(m_duckRampMs / 1000.0, 'g', 2))
+                            + QLatin1Char('\n') + rightClick);
+        m_mcBtn->setAccessibleName(ctlLabel(CtlMc));
+    }
+    if (m_fadeOutBtn) {
+        const QString sec = QString::number(m_fadeOutMs / 1000.0, 'g', 3);
+        m_fadeOutBtn->setText(withKey(CtlFadeOut, QCoreApplication::translate("AudioPage", "Fade out %1 s").arg(sec)));
+        m_fadeOutBtn->setChecked(m_pending == Pending::StopAfterFade);
+        m_fadeOutBtn->setToolTip(QCoreApplication::translate("AudioPage", "Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.").arg(sec)
+                                 + QLatin1Char('\n') + rightClick);
+        m_fadeOutBtn->setAccessibleName(ctlLabel(CtlFadeOut));
+    }
+    if (m_chorusBtn) {
+        m_chorusBtn->setText(withKey(CtlChorus, ctlLabel(CtlChorus)));
+        m_chorusBtn->setToolTip(QCoreApplication::translate("AudioPage", "Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.")
+                                + QLatin1Char('\n') + rightClick);
+        m_chorusBtn->setAccessibleName(ctlLabel(CtlChorus));
+    }
+    if (m_loopListBtn) {
+        m_loopListBtn->setText(withKey(CtlLoopList, ctlLabel(CtlLoopList)));
+        m_loopListBtn->setChecked(m_loopList);
+        m_loopListBtn->setToolTip(QCoreApplication::translate("AudioPage", "Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.")
+                                  + QLatin1Char('\n') + rightClick);
+        m_loopListBtn->setAccessibleName(ctlLabel(CtlLoopList));
+    }
+    if (m_shuffleBtn) {
+        m_shuffleBtn->setText(withKey(CtlShuffle, ctlLabel(CtlShuffle)));
+        m_shuffleBtn->setChecked(m_shuffle);
+        m_shuffleBtn->setToolTip(QCoreApplication::translate("AudioPage", "Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.")
+                                 + QLatin1Char('\n') + rightClick);
+        m_shuffleBtn->setAccessibleName(ctlLabel(CtlShuffle));
+    }
+}
+
+void AudioPage::showCtlMenu(int c, QWidget *anchor, const QPoint &globalPos)
+{
+    QMenu menu(anchor);
+    if (c == CtlMc) {
+        QMenu *lv = menu.addMenu(QCoreApplication::translate("AudioPage", "Mức nhạc khi MC nói"));
+        for (int pct : {20, 30, 40, 50, 60, 70}) {
+            QAction *a = lv->addAction(QStringLiteral("%1%").arg(pct));
+            a->setCheckable(true);
+            a->setChecked(pct == m_duckPct);
+            connect(a, &QAction::triggered, this, [this, pct]() {
+                m_duckPct = pct;
+                if (m_engine->isDucked())
+                    m_engine->setDuck(true, pct / 100.0, m_duckRampMs);
+                saveAppSettings();
+                refreshCtlUi();
+            });
+        }
+        QMenu *rp = menu.addMenu(QCoreApplication::translate("AudioPage", "Thời gian hạ / lên lại"));
+        for (int ms : {300, 600, 1000, 2000}) {
+            QAction *a = rp->addAction(QString::number(ms / 1000.0, 'g', 2) + QStringLiteral(" s"));
+            a->setCheckable(true);
+            a->setChecked(ms == m_duckRampMs);
+            connect(a, &QAction::triggered, this, [this, ms]() {
+                m_duckRampMs = ms;
+                saveAppSettings();
+                refreshCtlUi();
+            });
+        }
+    } else if (c == CtlFadeOut) {
+        QMenu *d = menu.addMenu(QCoreApplication::translate("AudioPage", "Thời gian Fade out"));
+        for (int sec : {1, 2, 3, 5, 8, 10}) {
+            QAction *a = d->addAction(QStringLiteral("%1 s").arg(sec));
+            a->setCheckable(true);
+            a->setChecked(sec * 1000 == m_fadeOutMs);
+            connect(a, &QAction::triggered, this, [this, sec]() {
+                m_fadeOutMs = sec * 1000;
+                saveAppSettings();
+                refreshCtlUi();
+            });
+        }
+    } else if (c == CtlChorus) {
+        Playlist *pl = livePlaylist();
+        const bool live = pl && m_live >= 0 && m_live < pl->tracks.size();
+        QAction *mk = menu.addAction(QCoreApplication::translate("AudioPage", "Đánh dấu điệp khúc tại vị trí đang phát"),
+                                     this, [this]() { markChorusHere(); });
+        mk->setEnabled(live);
+        QAction *rm = menu.addAction(QCoreApplication::translate("AudioPage", "Bỏ điểm điệp khúc của bài đang phát"),
+                                     this, [this]() { clearChorusLive(); });
+        rm->setEnabled(live && pl->tracks[m_live].chorusMs >= 0);
+        QAction *hint = menu.addAction(QCoreApplication::translate("AudioPage", "Đặt chính xác: chuột phải thẻ bài > ⚙ > Điệp khúc"));
+        hint->setEnabled(false);
+    }
+    if (!menu.isEmpty())
+        menu.addSeparator();
+    const QString k = m_ctlKeys[c];
+    menu.addAction(uiIcon("keyboard"),
+                   k.isEmpty() ? QCoreApplication::translate("AudioPage", "Gán phím…")
+                               : QCoreApplication::translate("AudioPage", "Đổi phím… (đang là %1)").arg(k),
+                   this, [this, c]() { startAssignCtl(c); });
+    if (!k.isEmpty())
+        menu.addAction(QCoreApplication::translate("AudioPage", "Bỏ phím"), this, [this, c]() {
+            m_ctlKeys[c].clear();
+            saveAppSettings();
+            refreshCtlUi();
+        });
+    menu.exec(globalPos);
+}
+
+void AudioPage::startAssignCtl(int c)
+{
+    if (c < 0 || c >= CtlCount)
+        return;
+    m_listeningKey = -1;
+    m_listeningCtl = c;
+    refreshAll();
+    emit status(QCoreApplication::translate("AudioPage", "Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)").arg(ctlLabel(c)),
+                false);
+}
+
+bool AudioPage::handleAssignCtlKey(QKeyEvent *e)
+{
+    const int c = m_listeningCtl;
+    if (c < 0 || c >= CtlCount) {
+        m_listeningCtl = -1;
+        return true;
+    }
+    if (e->key() == Qt::Key_Escape) {
+        m_listeningCtl = -1;
+        emit status(QCoreApplication::translate("AudioPage", "Đã hủy gán phím."), false);
+        return true;
+    }
+    if (e->key() == Qt::Key_Backspace || e->key() == Qt::Key_Delete) {
+        m_ctlKeys[c].clear();
+        m_listeningCtl = -1;
+        saveAppSettings();
+        refreshCtlUi();
+        emit status(QCoreApplication::translate("AudioPage", "Đã bỏ phím của “%1”.").arg(ctlLabel(c)), false);
+        return true;
+    }
+    const QString name = keyName(e);
+    if (name.isEmpty()) {
+        emit status(QCoreApplication::translate("AudioPage", "Phím này không gán được (phím Cách để dành cho phát/dừng)."), true);
+        return true; // vẫn đang chờ
+    }
+    const QString owner = trackKeyOwner(name);
+    if (!owner.isEmpty()) {
+        emit status(QCoreApplication::translate("AudioPage", "Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).").arg(name, owner),
+                    true);
+        return true; // vẫn đang chờ
+    }
+    QString movedFrom;
+    for (int d = 0; d < CtlCount; ++d)
+        if (d != c && m_ctlKeys[d] == name) {
+            m_ctlKeys[d].clear();
+            movedFrom = ctlLabel(d);
+        }
+    m_ctlKeys[c] = name;
+    m_listeningCtl = -1;
+    saveAppSettings();
+    refreshCtlUi();
+    emit status(movedFrom.isEmpty()
+                    ? QCoreApplication::translate("AudioPage", "Đã gán phím [%1] cho “%2”.").arg(name, ctlLabel(c))
+                    : QCoreApplication::translate("AudioPage", "Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).").arg(name, ctlLabel(c), movedFrom),
+                false);
+    return true;
+}
+
+void AudioPage::toggleMcTalk()
+{
+    const bool on = !m_engine->isDucked();
+    m_engine->setDuck(on, m_duckPct / 100.0, m_duckRampMs);
+    refreshCtlUi();
+    emit status(on ? QCoreApplication::translate("AudioPage", "MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.").arg(m_duckPct)
+                   : QCoreApplication::translate("AudioPage", "Nhạc lên lại."),
+                false);
+}
+
+void AudioPage::cancelPending(bool restoreGain)
+{
+    const bool had = m_pending != Pending::None;
+    m_pending = Pending::None;
+    ++m_pendingGen; // hẹn giờ cũ (nếu có) tự bỏ
+    m_pendingIndex = -1;
+    m_pendingPlaylistId.clear();
+    if (had && restoreGain)
+        m_engine->rampUserGain(1.0, 400);
+    refreshCtlUi();
+}
+
+void AudioPage::startFadeOut()
+{
+    if (m_pending == Pending::StopAfterFade) {
+        cancelPending(true);
+        emit status(QCoreApplication::translate("AudioPage", "Đã hủy Fade out, nhạc lên lại."), false);
+        return;
+    }
+    if (m_live < 0) {
+        refreshCtlUi();
+        emit status(QCoreApplication::translate("AudioPage", "Chưa phát bài nào."), false);
+        return;
+    }
+    if (!m_engine->isPlaying()) { // đang tạm dừng: không có tiếng để nhỏ dần
+        stopPlayback();
+        return;
+    }
+    if (m_pending != Pending::None)
+        cancelPending(false);
+    m_pending = Pending::StopAfterFade;
+    const int gen = ++m_pendingGen;
+    m_engine->rampUserGain(0.0, m_fadeOutMs);
+    refreshCtlUi();
+    emit status(QCoreApplication::translate("AudioPage", "Fade out %1 s… (bấm lại để hủy)").arg(QString::number(m_fadeOutMs / 1000.0, 'g', 3)),
+                false);
+    QTimer::singleShot(m_fadeOutMs + 50, this, [this, gen]() {
+        if (gen != m_pendingGen || m_pending != Pending::StopAfterFade)
+            return;
+        stopPlayback();
+        emit status(QCoreApplication::translate("AudioPage", "Đã Fade out và dừng."), false);
+    });
+}
+
+void AudioPage::jumpToChorus()
+{
+    const QString noMark = QCoreApplication::translate("AudioPage",
+        "Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc > Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.");
+    if (m_live >= 0) {
+        Playlist *pl = livePlaylist();
+        if (!pl || m_live >= pl->tracks.size() || m_pending == Pending::Switch)
+            return;
+        const Track &t = pl->tracks[m_live];
+        if (t.chorusMs < 0) {
+            emit status(noMark.arg(t.name), true);
+            return;
+        }
+        const qint64 at = t.chorusMs;
+        if (!m_engine->isPlaying()) {
+            seekAudio(at);
+            return;
+        }
+        // nhỏ rất nhanh -> tua -> lên lại: không nghe tiếng "cục" khi nhảy
+        cancelPending(false);
+        m_pending = Pending::ChorusSeek;
+        const int gen = ++m_pendingGen;
+        m_engine->rampUserGain(0.0, 150);
+        QTimer::singleShot(170, this, [this, gen, at]() {
+            if (gen != m_pendingGen || m_pending != Pending::ChorusSeek)
+                return;
+            m_pending = Pending::None;
+            ++m_pendingGen;
+            seekAudio(at);
+            m_engine->rampUserGain(1.0, 350);
+        });
+        emit status(QCoreApplication::translate("AudioPage", "Vào điệp khúc (%1).").arg(fmtT(at)), false);
+        return;
+    }
+    // Chưa phát: phát bài đang chọn sẵn, bắt đầu từ điệp khúc.
+    Playlist *pl = activePlaylist();
+    if (!pl || m_armed < 0 || m_armed >= pl->tracks.size()) {
+        emit status(QCoreApplication::translate("AudioPage", "Playlist đang trống — hãy thêm nhạc trước."), false);
+        return;
+    }
+    const Track &t = pl->tracks[m_armed];
+    if (t.chorusMs < 0) {
+        emit status(noMark.arg(t.name), true);
+        return;
+    }
+    const qint64 at = t.chorusMs;
+    m_engine->setUserGain(0.0);
+    playTrack(m_armed, pl, at);
+    m_engine->rampUserGain(1.0, 350);
+}
+
+void AudioPage::markChorusHere()
+{
+    Playlist *pl = livePlaylist();
+    if (!pl || m_live < 0 || m_live >= pl->tracks.size()) {
+        emit status(QCoreApplication::translate("AudioPage", "Chưa phát bài nào."), false);
+        return;
+    }
+    Track &t = pl->tracks[m_live];
+    t.chorusMs = qMax<qint64>(0, m_engine->time());
+    refreshAll();
+    emit status(QCoreApplication::translate("AudioPage", "Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.").arg(fmtT(t.chorusMs), t.name),
+                false);
+}
+
+void AudioPage::clearChorusLive()
+{
+    Playlist *pl = livePlaylist();
+    if (!pl || m_live < 0 || m_live >= pl->tracks.size())
+        return;
+    pl->tracks[m_live].chorusMs = -1;
+    refreshAll();
+    emit status(QCoreApplication::translate("AudioPage", "Đã bỏ điểm điệp khúc của “%1”.").arg(pl->tracks[m_live].name), false);
+}
+
+void AudioPage::pickShuffleNext(Playlist *pl, int cur)
+{
+    m_shuffleNextId.clear();
+    if (!m_shuffle || !pl || pl->tracks.isEmpty())
+        return;
+    const int n = int(pl->tracks.size());
+    const QString curId = (cur >= 0 && cur < n) ? pl->tracks[cur].id : QString();
+    QVector<int> cand;
+    for (int k = 0; k < n; ++k)
+        if (k != cur && !m_shufflePlayed.contains(pl->tracks[k].id))
+            cand << k;
+    if (cand.isEmpty()) {
+        if (!m_loopList)
+            return; // hết vòng trộn, không lặp -> hết bài thì dừng
+        // Lặp cả list: vòng trộn mới (không lặp ngay bài vừa phát nếu còn bài khác)
+        m_shufflePlayed.clear();
+        if (!curId.isEmpty())
+            m_shufflePlayed << curId;
+        for (int k = 0; k < n; ++k)
+            if (k != cur)
+                cand << k;
+        if (cand.isEmpty() && cur >= 0)
+            cand << cur; // list chỉ có 1 bài
+    }
+    if (cand.isEmpty())
+        return;
+    m_shuffleNextId = pl->tracks[cand.at(int(QRandomGenerator::global()->bounded(cand.size())))].id;
+}
+
+int AudioPage::nextIndex(Playlist *pl, int cur)
+{
+    if (!pl || pl->tracks.isEmpty())
+        return -1;
+    const int n = int(pl->tracks.size());
+    if (m_shuffle) {
+        if (cur != m_live || pl->id != m_livePlaylistId) {
+            // tính từ bài khác bài đang phát (đang chờ chuyển bài): chọn mới, chưa lưu
+            const QString keep = m_shuffleNextId;
+            pickShuffleNext(pl, cur);
+            const QString id = m_shuffleNextId;
+            m_shuffleNextId = keep;
+            for (int k = 0; k < n; ++k)
+                if (pl->tracks[k].id == id)
+                    return k;
+            return -1;
+        }
+        for (int k = 0; k < n; ++k)
+            if (pl->tracks[k].id == m_shuffleNextId)
+                return k;
+        return -1;
+    }
+    if (cur + 1 < n)
+        return cur + 1;
+    return m_loopList ? 0 : -1;
+}
+
+void AudioPage::setLoopList(bool on)
+{
+    m_loopList = on;
+    if (Playlist *pl = livePlaylist())
+        pickShuffleNext(pl, m_live);
+    if (m_live >= 0 && livePlaylist() && livePlaylist() == activePlaylist()) {
+        const int n = nextIndex(livePlaylist(), m_live);
+        if (n >= 0)
+            m_armed = n;
+    }
+    refreshCtlUi();
+    if (m_grid)
+        refreshAll();
+}
+
+void AudioPage::setShuffle(bool on)
+{
+    m_shuffle = on;
+    m_shufflePlayed.clear();
+    m_shuffleNextId.clear();
+    if (Playlist *pl = livePlaylist()) {
+        if (m_live >= 0 && m_live < pl->tracks.size())
+            m_shufflePlayed << pl->tracks[m_live].id;
+        pickShuffleNext(pl, m_live);
+        if (pl == activePlaylist()) {
+            const int n = nextIndex(pl, m_live);
+            m_armed = n >= 0 ? n : qMin(m_live + 1, int(pl->tracks.size()) - 1);
+        }
+    }
+    refreshCtlUi();
+    if (m_grid)
+        refreshAll();
+}
+
+void AudioPage::switchTo(int i, Playlist *pl)
+{
+    if (!pl || i < 0 || i >= pl->tracks.size())
+        return;
+    if (m_pending == Pending::Switch) { // đang nhỏ dần bài cũ: chỉ đổi bài sẽ phát
+        m_pendingIndex = i;
+        m_pendingPlaylistId = pl->id;
+        return;
+    }
+    const int xf = m_xfadeBox ? m_xfadeBox->currentData().toInt() : 0;
+    if (xf <= 0 || m_live < 0 || !m_engine->isPlaying()) {
+        playTrack(i, pl);
+        return;
+    }
+    if (m_pending != Pending::None)
+        cancelPending(false); // đang Fade out / nhảy điệp khúc: nhỏ tiếp từ mức đang nghe
+    m_pending = Pending::Switch;
+    m_pendingIndex = i;
+    m_pendingPlaylistId = pl->id;
+    const int gen = ++m_pendingGen;
+    m_engine->rampUserGain(0.0, xf);
+    QTimer::singleShot(xf + 30, this, [this, gen]() {
+        if (gen == m_pendingGen && m_pending == Pending::Switch)
+            runPendingSwitch();
+    });
+    emit status(QCoreApplication::translate("AudioPage", "Chuyển bài: đang nhỏ dần bài hiện tại…"), false);
+}
+
+void AudioPage::runPendingSwitch()
+{
+    const int i = m_pendingIndex;
+    const QString plId = m_pendingPlaylistId;
+    const int xf = m_xfadeBox ? m_xfadeBox->currentData().toInt() : 0;
+    m_pending = Pending::None;
+    ++m_pendingGen;
+    m_pendingIndex = -1;
+    m_pendingPlaylistId.clear();
+    Playlist *pl = nullptr;
+    for (Playlist &p : m_state->playlists)
+        if (p.id == plId)
+            pl = &p;
+    if (!pl || i < 0 || i >= pl->tracks.size()) {
+        m_engine->setUserGain(1.0);
+        return;
+    }
+    m_engine->setUserGain(0.0);
+    playTrack(i, pl);
+    m_engine->rampUserGain(1.0, qBound(300, xf / 2, 3000)); // bài mới lên dần (nửa thời gian chuyển)
 }

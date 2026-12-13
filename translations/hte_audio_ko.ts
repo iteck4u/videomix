@@ -745,6 +745,276 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>피크 홀드</translation>
     </message>
+    <message>
+        <source>Một chạm:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>원터치:</translation>
+    </message>
+    <message>
+        <source>Chuột phải từng nút để chỉnh mức, thời gian và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>각 버튼을 우클릭해 레벨, 시간, 키를 설정하세요.</translation>
+    </message>
+    <message>
+        <source>Lặp cả list</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>목록 반복</translation>
+    </message>
+    <message>
+        <source>Trộn bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>셔플</translation>
+    </message>
+    <message>
+        <source>Chuyển bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>곡 전환</translation>
+    </message>
+    <message>
+        <source>Tắt (đổi ngay)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>끔 (바로 전환)</translation>
+    </message>
+    <message>
+        <source>Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>재생 중 수동으로 곡을 바꾸면(다른 곡, 단축키, 다음/이전) 재생 중인 곡이 이 시간 동안 줄어든 뒤 새 곡이 서서히 커집니다. 끔 = 예전처럼 바로 전환.</translation>
+    </message>
+    <message>
+        <source>Phím điều khiển  ▾</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>제어 키  ▾</translation>
+    </message>
+    <message>
+        <source>Bấm một dòng rồi nhấn phím muốn gán</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>줄을 클릭한 뒤 지정할 키를 누르세요</translation>
+    </message>
+    <message>
+        <source>(chưa gán)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>(지정 안 됨)</translation>
+    </message>
+    <message>
+        <source>Trả phím về mặc định</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키를 기본값으로</translation>
+    </message>
+    <message>
+        <source>Đã trả phím điều khiển về mặc định.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>제어 키를 기본값으로 되돌렸습니다.</translation>
+    </message>
+    <message>
+        <source>Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키를 기본값으로 되돌렸습니다. 곡에서 쓰는 키는 제외: %1</translation>
+    </message>
+    <message>
+        <source>Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 %1이(가) 제어 버튼과 곡에 모두 지정되어 있어 누르면 제어 버튼이 실행됩니다. “제어 키”에서 바꾸거나 곡의 키를 다시 지정하세요.</translation>
+    </message>
+    <message>
+        <source>Đã tới bài cuối danh sách.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>목록의 마지막 곡입니다.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 [%1]은(는) “%2” 버튼에 쓰이고 있습니다. 다른 키를 고르세요 (Esc = 취소).</translation>
+    </message>
+    <message>
+        <source>MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC 멘트</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>페이드 아웃</translation>
+    </message>
+    <message>
+        <source>Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>후렴</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>목록 반복: 켬</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>목록 반복: 끔</translation>
+    </message>
+    <message>
+        <source>Trộn bài: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>셔플: 켬</translation>
+    </message>
+    <message>
+        <source>Trộn bài: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>셔플: 끔</translation>
+    </message>
+    <message>
+        <source>Chuột phải: chỉnh và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>우클릭: 설정 및 키 지정.</translation>
+    </message>
+    <message>
+        <source>Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC가 말할 수 있게 음악을 %1%로 낮추고, 다시 누르면 원래대로 올립니다. %2초 동안 낮추고 올립니다.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>페이드 아웃 %1초</translation>
+    </message>
+    <message>
+        <source>Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>%1초 동안 음악을 서서히 줄인 뒤 멈춥니다. 뚝 끊기지 않습니다. 줄이는 중에 다시 누르면 취소됩니다.</translation>
+    </message>
+    <message>
+        <source>Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>재생 중인 곡의 표시된 후렴으로 이동합니다. 재생 중이 아니면 선택한 곡을 후렴부터 재생합니다.</translation>
+    </message>
+    <message>
+        <source>Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>마지막 곡이 끝나면 첫 곡으로 돌아갑니다(“곡이 끝나면”이 다음일 때). 한 곡 반복: 반복 선택.</translation>
+    </message>
+    <message>
+        <source>Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>다음 곡을 무작위로 고르며, 한 바퀴 돌 때까지 같은 곡을 반복하지 않습니다. 미리 골라진 곡은 파란 테두리로 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Mức nhạc khi MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC 멘트 중 음악 크기</translation>
+    </message>
+    <message>
+        <source>Thời gian hạ / lên lại</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>낮추기 / 다시 올리기 시간</translation>
+    </message>
+    <message>
+        <source>Thời gian Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>페이드 아웃 시간</translation>
+    </message>
+    <message>
+        <source>Đánh dấu điệp khúc tại vị trí đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>재생 중인 위치를 후렴으로 표시</translation>
+    </message>
+    <message>
+        <source>Bỏ điểm điệp khúc của bài đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>재생 중인 곡의 후렴 위치 삭제</translation>
+    </message>
+    <message>
+        <source>Đặt chính xác: chuột phải thẻ bài &gt; ⚙ &gt; Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>정확히 설정: 곡 카드 우클릭 &gt; ⚙ &gt; 후렴</translation>
+    </message>
+    <message>
+        <source>Gán phím…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 지정…</translation>
+    </message>
+    <message>
+        <source>Đổi phím… (đang là %1)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 변경… (현재 %1)</translation>
+    </message>
+    <message>
+        <source>Bỏ phím</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 해제</translation>
+    </message>
+    <message>
+        <source>Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”에 지정할 키를 누르세요…  (Esc = 취소 · Backspace = 해제 · 스페이스 제외)</translation>
+    </message>
+    <message>
+        <source>Đã bỏ phím của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”의 키를 해제했습니다.</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 [%1]은(는) 곡 “%2”에 지정되어 있습니다. 다른 키를 고르세요 (Esc = 취소).</translation>
+    </message>
+    <message>
+        <source>Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>키 [%1]을(를) “%2”에 지정했습니다 (“%3”에서 해제).</translation>
+    </message>
+    <message>
+        <source>MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>MC 멘트: 음악을 %1%로 낮췄습니다. 다시 누르면 올라갑니다.</translation>
+    </message>
+    <message>
+        <source>Nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>음악을 다시 올렸습니다.</translation>
+    </message>
+    <message>
+        <source>Đã hủy Fade out, nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>페이드 아웃을 취소하고 음악을 다시 올렸습니다.</translation>
+    </message>
+    <message>
+        <source>Chưa phát bài nào.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>재생 중인 곡이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s… (bấm lại để hủy)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>%1초 동안 페이드 아웃 중… (다시 누르면 취소)</translation>
+    </message>
+    <message>
+        <source>Đã Fade out và dừng.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>페이드 아웃 후 정지했습니다.</translation>
+    </message>
+    <message>
+        <source>Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc &gt; Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”에 후렴 위치가 없습니다. 후렴 버튼 우클릭 &gt; 재생 중인 위치를 후렴으로 표시, 또는 곡의 ⚙에서 설정하세요.</translation>
+    </message>
+    <message>
+        <source>Vào điệp khúc (%1).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>후렴으로 이동 (%1).</translation>
+    </message>
+    <message>
+        <source>Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%2”의 후렴을 %1에 표시했습니다. 프로젝트를 저장하세요.</translation>
+    </message>
+    <message>
+        <source>Đã bỏ điểm điệp khúc của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”의 후렴 위치를 삭제했습니다.</translation>
+    </message>
+    <message>
+        <source>Chuyển bài: đang nhỏ dần bài hiện tại…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>곡 전환: 현재 곡을 줄이는 중…</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -772,6 +1042,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;스펙트럼&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;스펙트럼&lt;/b&gt; 을 클릭해 표시 스타일을 고릅니다. &lt;b&gt;VU 미터&lt;/b&gt; 는 실제 미터처럼 움직이는 아날로그 바늘입니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;피크 홀드&lt;/b&gt; 를 체크하면 막대마다 피크 표시가 잠시 머문 뒤 천천히 내려와, 피크가 어디까지 올라갔는지 볼 수 있습니다 (막대형 스타일만).&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Điều khiển một chạm (lúc đang dẫn)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC nói&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Điệp khúc&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút &lt;b&gt;Điệp khúc&lt;/b&gt; lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong &lt;b&gt;⚙&lt;/b&gt; của bài. Thẻ bài có điệp khúc hiện &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Lặp cả list&lt;/b&gt;: hết bài cuối quay lại bài đầu. &lt;b&gt;Trộn bài&lt;/b&gt;: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. Lặp một bài: &lt;b&gt;Khi hết bài → Lặp&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuyển bài&lt;/b&gt; (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. &lt;b&gt;Tắt&lt;/b&gt; = đổi ngay.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và &lt;b&gt;gán phím&lt;/b&gt;. Nút &lt;b&gt;Phím điều khiển&lt;/b&gt; liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: phím đã gán cho bài thì không gán cho nút được, và ngược lại.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;원터치 조작 (진행 중)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC 멘트&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): MC가 말할 수 있게 음악을 낮추고, 다시 누르면 올립니다. 곡이 바뀌어도 낮춘 상태가 유지됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;페이드 아웃&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): 음악이 서서히 줄어든 뒤 멈춥니다. 뚝 끊기지 않습니다. 줄이는 중에 다시 누르면 취소됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;후렴&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): 재생 중인 곡의 후렴으로 이동합니다. 표시 방법: 음악이 그 부분에 왔을 때 &lt;b&gt;후렴&lt;/b&gt; 버튼을 우클릭하거나, 곡의 &lt;b&gt;⚙&lt;/b&gt;에 시간을 입력하세요. 후렴이 있는 곡 카드에는 &lt;b&gt;♪&lt;/b&gt;가 표시됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;목록 반복&lt;/b&gt;: 마지막 곡이 끝나면 첫 곡으로 돌아갑니다. &lt;b&gt;셔플&lt;/b&gt;: 다음 곡을 무작위로 고르며 한 바퀴가 끝날 때까지 반복하지 않습니다. 한 곡 반복: &lt;b&gt;곡이 끝나면 → 반복&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;곡 전환&lt;/b&gt; (1–10초): 재생 중 수동으로 곡을 바꾸면 이전 곡이 줄어든 뒤 새 곡이 커집니다. &lt;b&gt;끔&lt;/b&gt; = 바로 전환.&lt;/li&gt;&lt;li&gt;각 버튼을 &lt;b&gt;우클릭&lt;/b&gt;해 MC 멘트 중 음악 크기, 페이드 아웃 시간, &lt;b&gt;키 지정&lt;/b&gt;을 설정하세요. &lt;b&gt;제어 키&lt;/b&gt; 버튼에 다음 / 이전 / 정지를 포함한 모든 키가 나옵니다. 키 하나는 한 가지 일만: 곡에 지정한 키는 버튼에 쓸 수 없고, 그 반대도 마찬가지입니다.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -959,6 +1234,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>곡 끝</translation>
     </message>
+    <message>
+        <source>Điệp khúc: </source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>후렴: </translation>
+    </message>
 </context>
 <context>
     <name>TrackSettings</name>
@@ -1076,6 +1356,21 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>Xong</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>완료</translation>
+    </message>
+    <message>
+        <source>chưa đánh dấu</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>표시 안 됨</translation>
+    </message>
+    <message>
+        <source>Bỏ</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>지우기</translation>
+    </message>
+    <message>
+        <source>Điệp khúc:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>후렴:</translation>
     </message>
 </context>
 <context>

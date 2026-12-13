@@ -745,6 +745,276 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>峰值保持</translation>
     </message>
+    <message>
+        <source>Một chạm:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>一鍵：</translation>
+    </message>
+    <message>
+        <source>Chuột phải từng nút để chỉnh mức, thời gian và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>右鍵點擊各按鈕可調整音量、時間並分配按鍵。</translation>
+    </message>
+    <message>
+        <source>Lặp cả list</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>清單循環</translation>
+    </message>
+    <message>
+        <source>Trộn bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>隨機播放</translation>
+    </message>
+    <message>
+        <source>Chuyển bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>切歌</translation>
+    </message>
+    <message>
+        <source>Tắt (đổi ngay)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>關（立即切換）</translation>
+    </message>
+    <message>
+        <source>Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>播放中手動切歌（點擊其他曲目、快速鍵、上一首/下一首）時，目前曲目在這段時間內淡出，然後新曲目淡入。關 = 立即切換（與以前相同）。</translation>
+    </message>
+    <message>
+        <source>Phím điều khiển  ▾</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>控制按鍵  ▾</translation>
+    </message>
+    <message>
+        <source>Bấm một dòng rồi nhấn phím muốn gán</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>點擊一行，然後按下要分配的鍵</translation>
+    </message>
+    <message>
+        <source>(chưa gán)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>（未分配）</translation>
+    </message>
+    <message>
+        <source>Trả phím về mặc định</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>恢復預設按鍵</translation>
+    </message>
+    <message>
+        <source>Đã trả phím điều khiển về mặc định.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已恢復預設控制按鍵。</translation>
+    </message>
+    <message>
+        <source>Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已恢復預設按鍵，曲目正在使用的按鍵除外：%1</translation>
+    </message>
+    <message>
+        <source>Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>按鍵 %1 同時分配給了控制按鈕和曲目：按下時執行控制按鈕。請在「控制按鍵」中變更，或重新分配曲目的按鍵。</translation>
+    </message>
+    <message>
+        <source>Đã tới bài cuối danh sách.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已是清單最後一首。</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>按鍵 [%1] 已用於「%2」按鈕。請選擇其他鍵（Esc = 取消）。</translation>
+    </message>
+    <message>
+        <source>MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>主持人講話</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>淡出</translation>
+    </message>
+    <message>
+        <source>Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>副歌</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>清單循環：開</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>清單循環：關</translation>
+    </message>
+    <message>
+        <source>Trộn bài: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>隨機播放：開</translation>
+    </message>
+    <message>
+        <source>Trộn bài: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>隨機播放：關</translation>
+    </message>
+    <message>
+        <source>Chuột phải: chỉnh và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>右鍵：設定並分配按鍵。</translation>
+    </message>
+    <message>
+        <source>Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>把音樂降到 %1% 方便主持人講話，再按一次恢復。降低和恢復用時 %2 秒。</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>淡出 %1 秒</translation>
+    </message>
+    <message>
+        <source>Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>音樂在 %1 秒內漸弱後停止，不會突然中斷。淡出過程中再按一次可取消。</translation>
+    </message>
+    <message>
+        <source>Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>跳到目前曲目已標記的副歌。未播放時，從副歌開始播放已選取的曲目。</translation>
+    </message>
+    <message>
+        <source>Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>最後一首結束後回到第一首（「曲目結束時」為「下一首」時）。單曲循環：選擇「迴圈」。</translation>
+    </message>
+    <message>
+        <source>Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>隨機選擇下一首，整輪播完前不重複。已預選的曲目帶藍色邊框。</translation>
+    </message>
+    <message>
+        <source>Mức nhạc khi MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>主持人講話時的音樂音量</translation>
+    </message>
+    <message>
+        <source>Thời gian hạ / lên lại</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>降低 / 恢復時間</translation>
+    </message>
+    <message>
+        <source>Thời gian Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>淡出時間</translation>
+    </message>
+    <message>
+        <source>Đánh dấu điệp khúc tại vị trí đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>在目前播放位置標記副歌</translation>
+    </message>
+    <message>
+        <source>Bỏ điểm điệp khúc của bài đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>移除目前曲目的副歌標記</translation>
+    </message>
+    <message>
+        <source>Đặt chính xác: chuột phải thẻ bài &gt; ⚙ &gt; Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>精確設定：右鍵點擊曲目卡片 &gt; ⚙ &gt; 副歌</translation>
+    </message>
+    <message>
+        <source>Gán phím…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>分配按鍵…</translation>
+    </message>
+    <message>
+        <source>Đổi phím… (đang là %1)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>變更按鍵…（目前 %1）</translation>
+    </message>
+    <message>
+        <source>Bỏ phím</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>移除按鍵</translation>
+    </message>
+    <message>
+        <source>Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>請按下要分配給「%1」的鍵…（Esc = 取消 · Backspace = 移除按鍵 · 空白鍵除外）</translation>
+    </message>
+    <message>
+        <source>Đã bỏ phím của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已移除「%1」的按鍵。</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>按鍵 [%1] 已分配給曲目「%2」。請選擇其他鍵（Esc = 取消）。</translation>
+    </message>
+    <message>
+        <source>Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已將按鍵 [%1] 分配給「%2」（已從「%3」移除）。</translation>
+    </message>
+    <message>
+        <source>MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>主持人講話：音樂降到 %1%。再按一次恢復。</translation>
+    </message>
+    <message>
+        <source>Nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>音樂已恢復。</translation>
+    </message>
+    <message>
+        <source>Đã hủy Fade out, nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已取消淡出，音樂恢復。</translation>
+    </message>
+    <message>
+        <source>Chưa phát bài nào.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>目前沒有播放曲目。</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s… (bấm lại để hủy)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>正在淡出 %1 秒…（再按一次取消）</translation>
+    </message>
+    <message>
+        <source>Đã Fade out và dừng.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已淡出並停止。</translation>
+    </message>
+    <message>
+        <source>Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc &gt; Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”尚未標記副歌。右鍵點擊「副歌」按鈕 &gt; 在目前播放位置標記，或在曲目的 ⚙ 中設定。</translation>
+    </message>
+    <message>
+        <source>Vào điệp khúc (%1).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>跳到副歌（%1）。</translation>
+    </message>
+    <message>
+        <source>Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已為「%2」在 %1 標記副歌。記得儲存專案。</translation>
+    </message>
+    <message>
+        <source>Đã bỏ điểm điệp khúc của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已移除「%1」的副歌標記。</translation>
+    </message>
+    <message>
+        <source>Chuyển bài: đang nhỏ dần bài hiện tại…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>切歌：正在淡出目前曲目…</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -772,6 +1042,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;頻譜&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;點選 &lt;b&gt;頻譜&lt;/b&gt; 選擇顯示樣式。&lt;b&gt;VU 表&lt;/b&gt; 是像真實儀表一樣的類比指針。&lt;/li&gt;&lt;li&gt;勾選 &lt;b&gt;峰值保持&lt;/b&gt;，每根柱會有一條峰值線停留片刻後慢慢下落，方便看到峰值到達的位置（僅限柱狀樣式）。&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Điều khiển một chạm (lúc đang dẫn)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC nói&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Điệp khúc&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút &lt;b&gt;Điệp khúc&lt;/b&gt; lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong &lt;b&gt;⚙&lt;/b&gt; của bài. Thẻ bài có điệp khúc hiện &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Lặp cả list&lt;/b&gt;: hết bài cuối quay lại bài đầu. &lt;b&gt;Trộn bài&lt;/b&gt;: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. Lặp một bài: &lt;b&gt;Khi hết bài → Lặp&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuyển bài&lt;/b&gt; (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. &lt;b&gt;Tắt&lt;/b&gt; = đổi ngay.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và &lt;b&gt;gán phím&lt;/b&gt;. Nút &lt;b&gt;Phím điều khiển&lt;/b&gt; liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: phím đã gán cho bài thì không gán cho nút được, và ngược lại.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;一鍵控制（主持過程中）&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;主持人講話&lt;/b&gt;（&lt;kbd&gt;F2&lt;/kbd&gt;）：降低音樂讓主持人講話，再按一次恢復。切換曲目後仍保持降低。&lt;/li&gt;&lt;li&gt;&lt;b&gt;淡出&lt;/b&gt;（&lt;kbd&gt;F3&lt;/kbd&gt;）：音樂漸弱後停止，不會突然中斷。淡出過程中再按一次可取消。&lt;/li&gt;&lt;li&gt;&lt;b&gt;副歌&lt;/b&gt;（&lt;kbd&gt;F4&lt;/kbd&gt;）：跳到目前曲目的副歌。標記方法：音樂播到該處時右鍵點擊 &lt;b&gt;副歌&lt;/b&gt; 按鈕，或在曲目的 &lt;b&gt;⚙&lt;/b&gt; 中輸入時間。有副歌的曲目卡片顯示 &lt;b&gt;♪&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;清單循環&lt;/b&gt;：最後一首結束後回到第一首。&lt;b&gt;隨機播放&lt;/b&gt;：隨機選擇下一首，整輪結束前不重複。單曲循環：&lt;b&gt;曲目結束時 → 迴圈&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;切歌&lt;/b&gt;（1–10 秒）：播放中手動切歌時，舊曲目淡出，新曲目淡入。&lt;b&gt;關&lt;/b&gt; = 立即切換。&lt;/li&gt;&lt;li&gt;&lt;b&gt;右鍵點擊&lt;/b&gt;各按鈕可設定主持人講話時的音樂音量、淡出時間並&lt;b&gt;分配按鍵&lt;/b&gt;。&lt;b&gt;控制按鍵&lt;/b&gt;按鈕列出所有按鍵，包括下一首 / 上一首 / 停止。一個鍵只做一件事：已分配給曲目的鍵不能用於按鈕，反之亦然。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -959,6 +1234,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>曲目結尾</translation>
     </message>
+    <message>
+        <source>Điệp khúc: </source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>副歌：</translation>
+    </message>
 </context>
 <context>
     <name>TrackSettings</name>
@@ -1076,6 +1356,21 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>Xong</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>完成</translation>
+    </message>
+    <message>
+        <source>chưa đánh dấu</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>未標記</translation>
+    </message>
+    <message>
+        <source>Bỏ</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <source>Điệp khúc:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>副歌：</translation>
     </message>
 </context>
 <context>

@@ -11,6 +11,7 @@
 #include <QAudioDevice>
 #include <QAudioFormat>
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QPair>
 #include <QThread>
@@ -41,6 +42,17 @@ public:
     void warmUp();                            // mở card (gọi khi vào trang Âm thanh)
     void setMasterVolume(int percent);        // 0..150 (âm lượng chung)
     void setActiveTrack(const Track &t) { m_track = t; }
+
+    // --- Điều khiển một chạm (nhân thêm vào âm lượng, tính trên từng mẫu như fade) ---
+    // MC nói: hạ nhạc về `level` (0..1, cùng thang với thanh Âm lượng: 0.5 = như kéo
+    // âm lượng về một nửa) trong rampMs; tắt thì lên lại mức cũ trong rampMs.
+    // Giữ nguyên qua các lần đổi bài cho tới khi tắt.
+    void setDuck(bool on, double level, int rampMs);
+    bool isDucked() const { return m_duckOn; }
+    // Mức nhân "của người dùng": Fade out một chạm, chuyển bài mượt, nhảy điệp khúc.
+    // 1 = bình thường. Đường lên/xuống tính theo đồng hồ -> sau đúng `ms` là tới đích.
+    void rampUserGain(double target, int ms);
+    void setUserGain(double v) { rampUserGain(v, 0); }
 
     // --- Card âm thanh (danh sách lấy từ Qt, không còn từ VLC) ---
     // id rỗng = "Mặc định hệ thống" (tự theo card mặc định khi hệ thống đổi).
@@ -81,6 +93,15 @@ private:
     static int cbSetup(void **opaque, char *format, unsigned *rate, unsigned *channels);
 
     void applyFadeVolume();
+    struct GainRamp
+    {
+        double from = 1.0;
+        double to = 1.0;
+        qint64 startMs = 0;
+        int durMs = 0;
+        double value(qint64 nowMs) const;
+    };
+    double extraGain() const; // MC nói x mức của người dùng (0..1)
     QAudioDevice resolveDevice(bool *fellBack) const;
     void requestOutput(const QAudioDevice &dev, const QString &noteOnSuccess);
     void onOutputOpened(int gen, const QAudioDevice &dev, const QAudioFormat &fmt, const QString &err,
@@ -121,4 +142,8 @@ private:
     qint64 m_lastDriftLogMs = 0;
     Track m_track;
     int m_master = 100;
+    QElapsedTimer m_rampClock;
+    GainRamp m_duck;
+    GainRamp m_user;
+    bool m_duckOn = false;
 };

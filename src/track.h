@@ -19,6 +19,7 @@ struct Track
     QString endBehavior;              // "" = theo mặc định; "next" | "loop" | "stop"
     qint64 durationMs = -1;
     QString hotkey;
+    qint64 chorusMs = -1;             // điểm điệp khúc (nút "Điệp khúc" nhảy tới); -1 = chưa đánh dấu
 };
 
 struct Playlist

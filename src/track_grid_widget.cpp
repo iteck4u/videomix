@@ -203,6 +203,10 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
             marks->addWidget(chip("↘ " + secs(t.fadeOutMs), "fade"));
             tip << "Fade ra: " + secs(t.fadeOutMs);
         }
+        if (t.chorusMs >= 0) {
+            marks->addWidget(chip("♪ " + fmt(t.chorusMs), "trim"));
+            tip << QCoreApplication::translate("TrackGrid", "Điệp khúc: ") + fmt(t.chorusMs);
+        }
         if (t.inPointMs > 0 || t.outPointMs >= 0) {
             marks->addWidget(chip("✂", "trim"));
             tip << QCoreApplication::translate("TrackGrid", "Đã cắt đoạn: ") + fmt(t.inPointMs) + " → "

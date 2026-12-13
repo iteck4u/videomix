@@ -151,6 +151,15 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
     iog->addWidget(m_outEdit, 1, 1);
     iog->addWidget(setOut, 1, 2);
     iog->addWidget(rstOut, 1, 3);
+    // Điệp khúc: nút "Điệp khúc" ở trang chính nhảy thẳng tới đây khi đang phát.
+    m_chorusEdit = new QLineEdit(this);
+    m_chorusEdit->setPlaceholderText(QCoreApplication::translate("TrackSettings", "chưa đánh dấu"));
+    auto *setChorus = new QPushButton(QCoreApplication::translate("TrackSettings", "Lấy tại đây"), this);
+    auto *rstChorus = new QPushButton(QCoreApplication::translate("TrackSettings", "Bỏ"), this);
+    iog->addWidget(new QLabel(QCoreApplication::translate("TrackSettings", "Điệp khúc:"), this), 2, 0);
+    iog->addWidget(m_chorusEdit, 2, 1);
+    iog->addWidget(setChorus, 2, 2);
+    iog->addWidget(rstChorus, 2, 3);
     root->addWidget(io);
 
     // fade
@@ -300,6 +309,23 @@ TrackSettingsDialog::TrackSettingsDialog(const Track &track, const QString &glob
         updateLabels();
     });
     connect(rstOut, &QPushButton::clicked, this, [this]() { m_t.outPointMs = -1; updateLabels(); });
+    connect(m_chorusEdit, &QLineEdit::editingFinished, this, [this]() {
+        if (m_chorusEdit->text().trimmed().isEmpty()) {
+            m_t.chorusMs = -1;
+            updateLabels();
+            return;
+        }
+        bool ok = false;
+        const qint64 ms = parseTime(m_chorusEdit->text(), &ok);
+        if (ok)
+            m_t.chorusMs = qMax<qint64>(0, ms);
+        updateLabels(); // gõ sai -> khôi phục
+    });
+    connect(setChorus, &QPushButton::clicked, this, [this]() {
+        m_t.chorusMs = m_scrub->value();
+        updateLabels();
+    });
+    connect(rstChorus, &QPushButton::clicked, this, [this]() { m_t.chorusMs = -1; updateLabels(); });
     connect(m_fadeIn, &QSlider::valueChanged, this, [this](int v) { m_t.fadeInMs = v; updateLabels(); });
     connect(m_fadeOut, &QSlider::valueChanged, this, [this](int v) { m_t.fadeOutMs = v; updateLabels(); });
     connect(m_endDef, &QPushButton::clicked, this, [this]() { setEnd(""); });
@@ -330,6 +356,8 @@ void TrackSettingsDialog::updateLabels()
         m_inEdit->setText(fmt(m_t.inPointMs));
     if (!m_outEdit->hasFocus())
         m_outEdit->setText(m_t.outPointMs >= 0 ? fmt(m_t.outPointMs) : QString());
+    if (m_chorusEdit && !m_chorusEdit->hasFocus())
+        m_chorusEdit->setText(m_t.chorusMs >= 0 ? fmt(m_t.chorusMs) : QString());
     m_fadeInLbl->setText(QString::number(m_t.fadeInMs / 1000.0, 'g', 2) + "s");
     m_fadeOutLbl->setText(QString::number(m_t.fadeOutMs / 1000.0, 'g', 2) + "s");
 
@@ -349,6 +377,8 @@ void TrackSettingsDialog::updateLabels()
                               QString::number(m_t.fadeOutMs / 1000.0, 'g', 2));
         if (m_t.volume != 100)
             parts << QString("<span style='color:#9fe8c2'>🔊 %1%</span>").arg(m_t.volume);
+        if (m_t.chorusMs >= 0)
+            parts << QString("<span style='color:#ffd36a'>♪ %1</span>").arg(fmt(m_t.chorusMs));
 
         const QString beh = m_t.endBehavior.isEmpty() ? m_globalEnd : m_t.endBehavior;
         parts << QCoreApplication::translate("TrackSettings", "<span style='color:#c9b6ff'>Hết bài: %1%2</span>")

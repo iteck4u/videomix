@@ -27,6 +27,13 @@ App C++17 / Qt 6.8 / libVLC 3.0.21. Chủ repo: anh Tuấn. Trả lời anh bằ
   - macOS: chỉ bắt trong app (⌘⇧0..9; ⌘⇧3/4/5 là phím chụp màn hình của macOS).
 - Chưa build/thử trên Windows. Khi thử: bật màn chiếu ra Màn 1, bấm Ctrl+Shift+0 phải tắt; Ctrl+Shift+2 phải chuyển sang màn 2.
 
+## Điều khiển một chạm trên trang nhạc (13/12/2026, nhánh `mc-controls`, CHƯA build)
+
+- Có ở cả ba bản (trang nhạc dùng chung). Hàng nút "Một chạm" dưới thanh thiết bị: **MC nói** (F2), **Fade out** (F3), **Điệp khúc** (F4), **Lặp cả list**, **Trộn bài**, ô **Chuyển bài** (Tắt/1–10 s), nút **Phím điều khiển ▾**. Chi tiết: `docs/HANDOFF_AUDIO_ONLY.md` mục 11.
+- Mã: `AudioPage` (enum `Ctl`, `runCtl`, `switchTo`, `nextIndex`), `AudioEngine::setDuck` / `rampUserGain` (2 hệ số gain nhân thêm, đổi mượt theo thời gian), `Track::chorusMs` (lưu trong `.phatnhac` khoá `chorusMs`, chỉ ghi khi >= 0).
+- Một phím chỉ một việc: phím của bài và phím của nút điều khiển không được trùng (gán thì app từ chối).
+- Nhánh `mc-controls` tách từ `audio-only` @ fd8df3b. Anh thử build xong thì gộp vào `audio-only`.
+
 ## Build — CHỈ khi anh Tuấn bảo
 
 - **Không tự build trên GitHub**, không thêm trigger `push` cho workflow: lượt CI để dành cho macOS. Mọi commit kèm `[skip ci]`.

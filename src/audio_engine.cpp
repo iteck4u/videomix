@@ -63,6 +63,7 @@ AudioEngine::AudioEngine(QObject *parent) : QObject(parent)
     // KHÔNG mở card lúc khởi động: chỉ mở khi trang Âm thanh được dùng (warmUp()/open()).
     // Ai chỉ dùng trang Video thì phần âm thanh 0.8 không chạy gì cả.
 
+    m_rampClock.start();
     m_fadeTimer = new QTimer(this);
     m_fadeTimer->setInterval(30); // gain được nội suy trên TỪNG MẪU giữa 2 nhịp -> fade mượt
     connect(m_fadeTimer, &QTimer::timeout, this, &AudioEngine::applyFadeVolume);
@@ -217,7 +218,7 @@ void AudioEngine::open(const Track &track, qint64 startMs)
     m_spec.reset();
     // Bài có fade-in: bắt đầu ở 0 (tránh 'bụp' to khung đầu); không thì vào thẳng mức đặt.
     const double base = (m_master / 100.0) * (m_track.volume / 100.0);
-    const double v = qBound(0.0, base, 1.5);
+    const double v = qBound(0.0, base * extraGain(), 1.5);
     m_bridge.setGain(m_track.fadeInMs > 0 ? 0.0f : float(v * v * v), true);
     m_haveMedia = true;
     warmUp();
@@ -304,6 +305,44 @@ void AudioEngine::setMasterVolume(int percent)
     applyFadeVolume();
 }
 
+double AudioEngine::GainRamp::value(qint64 nowMs) const
+{
+    if (durMs <= 0 || nowMs >= startMs + durMs)
+        return to;
+    if (nowMs <= startMs)
+        return from;
+    const double x = double(nowMs - startMs) / durMs;
+    const double k = x * x * (3.0 - 2.0 * x); // đầu/cuối êm, không gãy tiếng
+    return from + (to - from) * k;
+}
+
+double AudioEngine::extraGain() const
+{
+    const qint64 now = m_rampClock.elapsed();
+    return qBound(0.0, m_duck.value(now), 1.0) * qBound(0.0, m_user.value(now), 1.0);
+}
+
+void AudioEngine::setDuck(bool on, double level, int rampMs)
+{
+    const qint64 now = m_rampClock.elapsed();
+    m_duckOn = on;
+    m_duck.from = m_duck.value(now); // bấm giữa chừng: đi tiếp từ mức đang nghe
+    m_duck.to = on ? qBound(0.0, level, 1.0) : 1.0;
+    m_duck.startMs = now;
+    m_duck.durMs = qMax(0, rampMs);
+    applyFadeVolume();
+}
+
+void AudioEngine::rampUserGain(double target, int ms)
+{
+    const qint64 now = m_rampClock.elapsed();
+    m_user.from = m_user.value(now);
+    m_user.to = qBound(0.0, target, 1.0);
+    m_user.startMs = now;
+    m_user.durMs = qMax(0, ms);
+    applyFadeVolume();
+}
+
 void AudioEngine::applyFadeVolume()
 {
     // âm lượng gốc = chung * riêng-bài
@@ -329,7 +368,7 @@ void AudioEngine::applyFadeVolume()
     // GIỮ ĐÚNG đường cong âm lượng của bản cũ: VLC (mmdevice trên Windows, auhal trên
     // Mac) lấy mức^3 làm biên độ. >100% trên Windows được khuếch đại thêm; trên Mac
     // auhal chặn ở 1.0 -> giữ nguyên như vậy để show cũ không đổi độ to.
-    const double v = qBound(0.0, base * mult, 1.5);
+    const double v = qBound(0.0, base * mult * extraGain(), 1.5);
     double amp = v * v * v;
 #ifdef Q_OS_MACOS
     amp = qMin(amp, 1.0);

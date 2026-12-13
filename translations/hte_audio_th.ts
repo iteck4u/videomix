@@ -745,6 +745,276 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>ค้างค่าสูงสุด</translation>
     </message>
+    <message>
+        <source>Một chạm:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>กดครั้งเดียว:</translation>
+    </message>
+    <message>
+        <source>Chuột phải từng nút để chỉnh mức, thời gian và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คลิกขวาแต่ละปุ่มเพื่อปรับระดับ เวลา และกำหนดปุ่ม</translation>
+    </message>
+    <message>
+        <source>Lặp cả list</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>วนทั้งลิสต์</translation>
+    </message>
+    <message>
+        <source>Trộn bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>สุ่มเพลง</translation>
+    </message>
+    <message>
+        <source>Chuyển bài</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เปลี่ยนเพลง</translation>
+    </message>
+    <message>
+        <source>Tắt (đổi ngay)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ปิด (เปลี่ยนทันที)</translation>
+    </message>
+    <message>
+        <source>Đổi bài bằng tay lúc đang phát (bấm bài khác, phím tắt, Bài kế/Bài trước): bài đang phát nhỏ dần trong thời gian này rồi bài mới lên dần. Tắt = đổi ngay như trước.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เมื่อเปลี่ยนเพลงเองขณะเล่น (กดเพลงอื่น ปุ่มลัด ถัดไป/ก่อนหน้า) เพลงที่เล่นอยู่จะค่อยๆ ลดเสียงตามเวลานี้ แล้วเพลงใหม่ค่อยๆ ดังขึ้น ปิด = เปลี่ยนทันทีเหมือนเดิม</translation>
+    </message>
+    <message>
+        <source>Phím điều khiển  ▾</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ปุ่มควบคุม  ▾</translation>
+    </message>
+    <message>
+        <source>Bấm một dòng rồi nhấn phím muốn gán</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คลิกบรรทัด แล้วกดปุ่มที่ต้องการกำหนด</translation>
+    </message>
+    <message>
+        <source>(chưa gán)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>(ยังไม่กำหนด)</translation>
+    </message>
+    <message>
+        <source>Trả phím về mặc định</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คืนค่าปุ่มเริ่มต้น</translation>
+    </message>
+    <message>
+        <source>Đã trả phím điều khiển về mặc định.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คืนค่าปุ่มควบคุมเริ่มต้นแล้ว</translation>
+    </message>
+    <message>
+        <source>Đã trả phím về mặc định, trừ phím đang dùng cho bài: %1</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คืนค่าปุ่มเริ่มต้นแล้ว ยกเว้นปุ่มที่เพลงใช้อยู่: %1</translation>
+    </message>
+    <message>
+        <source>Phím %1 vừa là phím của nút điều khiển vừa là phím của bài: bấm sẽ chạy nút điều khiển. Đổi ở “Phím điều khiển” hoặc gán lại phím cho bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ปุ่ม %1 ถูกใช้ทั้งกับปุ่มควบคุมและกับเพลง กดแล้วจะทำงานเป็นปุ่มควบคุม เปลี่ยนได้ที่ “ปุ่มควบคุม” หรือกำหนดปุ่มของเพลงใหม่</translation>
+    </message>
+    <message>
+        <source>Đã tới bài cuối danh sách.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>นี่คือเพลงสุดท้ายในลิสต์</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang dùng cho nút “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ปุ่ม [%1] ถูกใช้กับปุ่ม “%2” แล้ว เลือกปุ่มอื่น (Esc = ยกเลิก)</translation>
+    </message>
+    <message>
+        <source>MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>พิธีกรพูด</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เฟดออก</translation>
+    </message>
+    <message>
+        <source>Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ท่อนฮุก</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>วนทั้งลิสต์: เปิด</translation>
+    </message>
+    <message>
+        <source>Lặp cả list: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>วนทั้งลิสต์: ปิด</translation>
+    </message>
+    <message>
+        <source>Trộn bài: BẬT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>สุ่มเพลง: เปิด</translation>
+    </message>
+    <message>
+        <source>Trộn bài: TẮT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>สุ่มเพลง: ปิด</translation>
+    </message>
+    <message>
+        <source>Chuột phải: chỉnh và gán phím.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>คลิกขวา: ตั้งค่าและกำหนดปุ่ม</translation>
+    </message>
+    <message>
+        <source>Hạ nhạc xuống %1% cho MC nói, bấm lại là nhạc lên. Hạ và lên trong %2 s.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลดเสียงเพลงเหลือ %1% ให้พิธีกรพูด กดอีกครั้งเพื่อเพิ่มเสียงกลับ ลดและเพิ่มภายใน %2 วิ</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เฟดออก %1 วิ</translation>
+    </message>
+    <message>
+        <source>Nhạc nhỏ dần trong %1 s rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ค่อยๆ ลดเสียงใน %1 วิ แล้วหยุด ไม่ตัดกะทันหัน กดอีกครั้งระหว่างลดเสียงเพื่อยกเลิก</translation>
+    </message>
+    <message>
+        <source>Nhảy tới điệp khúc đã đánh dấu của bài đang phát. Chưa phát thì phát bài đang chọn từ điệp khúc.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ข้ามไปท่อนฮุกที่มาร์กไว้ของเพลงที่กำลังเล่น ถ้ายังไม่เล่น จะเล่นเพลงที่เลือกไว้จากท่อนฮุก</translation>
+    </message>
+    <message>
+        <source>Hết bài cuối thì quay lại bài đầu (khi “Khi hết bài” là Kế tiếp). Lặp một bài: chọn Lặp.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>จบเพลงสุดท้ายแล้วกลับไปเพลงแรก (เมื่อ “เมื่อจบเพลง” เป็น ถัดไป) เล่นซ้ำเพลงเดียว: เลือก เล่นซ้ำ</translation>
+    </message>
+    <message>
+        <source>Bài kế tiếp chọn ngẫu nhiên, không lặp lại bài đã phát cho tới hết vòng. Bài được chọn sẵn có viền xanh.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>สุ่มเพลงถัดไป ไม่ซ้ำเพลงที่เล่นแล้วจนกว่าจะครบรอบ เพลงที่เลือกไว้จะมีขอบสีฟ้า</translation>
+    </message>
+    <message>
+        <source>Mức nhạc khi MC nói</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ระดับเสียงเพลงขณะพิธีกรพูด</translation>
+    </message>
+    <message>
+        <source>Thời gian hạ / lên lại</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เวลาลด / เพิ่มเสียงกลับ</translation>
+    </message>
+    <message>
+        <source>Thời gian Fade out</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เวลาเฟดออก</translation>
+    </message>
+    <message>
+        <source>Đánh dấu điệp khúc tại vị trí đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>มาร์กท่อนฮุกที่ตำแหน่งที่กำลังเล่น</translation>
+    </message>
+    <message>
+        <source>Bỏ điểm điệp khúc của bài đang phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลบมาร์กท่อนฮุกของเพลงที่กำลังเล่น</translation>
+    </message>
+    <message>
+        <source>Đặt chính xác: chuột phải thẻ bài &gt; ⚙ &gt; Điệp khúc</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ตั้งเวลาแม่นยำ: คลิกขวาการ์ดเพลง &gt; ⚙ &gt; ท่อนฮุก</translation>
+    </message>
+    <message>
+        <source>Gán phím…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>กำหนดปุ่ม…</translation>
+    </message>
+    <message>
+        <source>Đổi phím… (đang là %1)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เปลี่ยนปุ่ม… (ตอนนี้ %1)</translation>
+    </message>
+    <message>
+        <source>Bỏ phím</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลบปุ่ม</translation>
+    </message>
+    <message>
+        <source>Nhấn phím muốn gán cho “%1”…  (Esc = hủy · Backspace = bỏ phím · trừ phím Cách)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>กดปุ่มที่ต้องการกำหนดให้ “%1”…  (Esc = ยกเลิก · Backspace = ลบปุ่ม · ยกเว้น Space)</translation>
+    </message>
+    <message>
+        <source>Đã bỏ phím của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลบปุ่มของ “%1” แล้ว</translation>
+    </message>
+    <message>
+        <source>Phím [%1] đang gán cho bài “%2”. Chọn phím khác (Esc = hủy).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ปุ่ม [%1] ถูกกำหนดให้เพลง “%2” แล้ว เลือกปุ่มอื่น (Esc = ยกเลิก)</translation>
+    </message>
+    <message>
+        <source>Đã gán phím [%1] cho “%2” (bỏ khỏi “%3”).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>กำหนดปุ่ม [%1] ให้ “%2” แล้ว (ลบจาก “%3”)</translation>
+    </message>
+    <message>
+        <source>MC nói: nhạc hạ còn %1%. Bấm lại để nhạc lên.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>พิธีกรพูด: ลดเสียงเพลงเหลือ %1% กดอีกครั้งเพื่อเพิ่มเสียงกลับ</translation>
+    </message>
+    <message>
+        <source>Nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เพิ่มเสียงเพลงกลับแล้ว</translation>
+    </message>
+    <message>
+        <source>Đã hủy Fade out, nhạc lên lại.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ยกเลิกเฟดออก เพิ่มเสียงเพลงกลับแล้ว</translation>
+    </message>
+    <message>
+        <source>Chưa phát bài nào.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ยังไม่มีเพลงที่กำลังเล่น</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s… (bấm lại để hủy)</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>กำลังเฟดออก %1 วิ… (กดอีกครั้งเพื่อยกเลิก)</translation>
+    </message>
+    <message>
+        <source>Đã Fade out và dừng.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เฟดออกและหยุดแล้ว</translation>
+    </message>
+    <message>
+        <source>Bài “%1” chưa đánh dấu điệp khúc. Chuột phải nút Điệp khúc &gt; Đánh dấu tại vị trí đang phát, hoặc đặt trong ⚙ của bài.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” ยังไม่ได้มาร์กท่อนฮุก คลิกขวาปุ่ม ท่อนฮุก &gt; มาร์กที่ตำแหน่งที่กำลังเล่น หรือตั้งใน ⚙ ของเพลง</translation>
+    </message>
+    <message>
+        <source>Vào điệp khúc (%1).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ไปที่ท่อนฮุก (%1)</translation>
+    </message>
+    <message>
+        <source>Đã đánh dấu điệp khúc ở %1 cho “%2”. Nhớ lưu dự án.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>มาร์กท่อนฮุกที่ %1 ให้ “%2” แล้ว อย่าลืมบันทึกโปรเจกต์</translation>
+    </message>
+    <message>
+        <source>Đã bỏ điểm điệp khúc của “%1”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลบมาร์กท่อนฮุกของ “%1” แล้ว</translation>
+    </message>
+    <message>
+        <source>Chuyển bài: đang nhỏ dần bài hiện tại…</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>เปลี่ยนเพลง: กำลังค่อยๆ ลดเสียงเพลงปัจจุบัน…</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -772,6 +1042,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>&lt;h3&gt;Phổ tần&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Bấm chữ &lt;b&gt;PHỔ TẦN&lt;/b&gt; để chọn kiểu vẽ. &lt;b&gt;Đồng hồ VU&lt;/b&gt; là kim analog như đồng hồ thật.&lt;/li&gt;&lt;li&gt;Tích &lt;b&gt;Giữ đỉnh&lt;/b&gt; để mỗi cột có vạch đỉnh giữ một lúc rồi rơi chậm, xem đỉnh lên tới đâu (chỉ cho các kiểu dạng cột).&lt;/li&gt;&lt;/ul&gt;</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;สเปกตรัม&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;คลิก &lt;b&gt;สเปกตรัม&lt;/b&gt; เพื่อเลือกรูปแบบ &lt;b&gt;มาตร VU&lt;/b&gt; เป็นเข็มแบบอนาล็อกเหมือนมาตรจริง&lt;/li&gt;&lt;li&gt;ติ๊ก &lt;b&gt;ค้างค่าสูงสุด&lt;/b&gt; เพื่อให้แต่ละแท่งมีขีดค่าสูงสุดค้างไว้ครู่หนึ่งแล้วค่อย ๆ ตกลง จะได้เห็นว่ายอดขึ้นไปถึงไหน (เฉพาะรูปแบบแท่ง)&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Điều khiển một chạm (lúc đang dẫn)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC nói&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): nhạc hạ nhỏ để MC nói, bấm lại là nhạc lên. Vẫn giữ khi sang bài khác.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): nhạc nhỏ dần rồi dừng, không bị cụt. Bấm lại lúc đang nhỏ dần để hủy.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Điệp khúc&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): nhảy tới điệp khúc của bài đang phát. Đánh dấu: chuột phải nút &lt;b&gt;Điệp khúc&lt;/b&gt; lúc nhạc đang tới đoạn đó, hoặc gõ thời gian trong &lt;b&gt;⚙&lt;/b&gt; của bài. Thẻ bài có điệp khúc hiện &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Lặp cả list&lt;/b&gt;: hết bài cuối quay lại bài đầu. &lt;b&gt;Trộn bài&lt;/b&gt;: bài kế chọn ngẫu nhiên, hết vòng mới lặp lại. Lặp một bài: &lt;b&gt;Khi hết bài → Lặp&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuyển bài&lt;/b&gt; (1–10 s): đổi bài bằng tay lúc đang phát thì bài cũ nhỏ dần rồi bài mới lên dần. &lt;b&gt;Tắt&lt;/b&gt; = đổi ngay.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chuột phải&lt;/b&gt; từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và &lt;b&gt;gán phím&lt;/b&gt;. Nút &lt;b&gt;Phím điều khiển&lt;/b&gt; liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: phím đã gán cho bài thì không gán cho nút được, và ngược lại.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;การควบคุมแบบกดครั้งเดียว (ระหว่างดำเนินรายการ)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;พิธีกรพูด&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): ลดเสียงเพลงให้พิธีกรพูด กดอีกครั้งเพื่อเพิ่มเสียงกลับ ยังคงลดอยู่แม้เปลี่ยนเพลง&lt;/li&gt;&lt;li&gt;&lt;b&gt;เฟดออก&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): เพลงค่อยๆ เบาลงแล้วหยุด ไม่ตัดกะทันหัน กดอีกครั้งระหว่างเฟดเพื่อยกเลิก&lt;/li&gt;&lt;li&gt;&lt;b&gt;ท่อนฮุก&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): ข้ามไปท่อนฮุกของเพลงที่กำลังเล่น วิธีมาร์ก: คลิกขวาปุ่ม &lt;b&gt;ท่อนฮุก&lt;/b&gt; เมื่อเพลงถึงท่อนนั้น หรือพิมพ์เวลาใน &lt;b&gt;⚙&lt;/b&gt; ของเพลง การ์ดเพลงที่มีท่อนฮุกจะแสดง &lt;b&gt;♪&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;วนทั้งลิสต์&lt;/b&gt;: จบเพลงสุดท้ายแล้วกลับไปเพลงแรก &lt;b&gt;สุ่มเพลง&lt;/b&gt;: สุ่มเพลงถัดไป ไม่ซ้ำจนครบรอบ เล่นซ้ำเพลงเดียว: &lt;b&gt;เมื่อจบเพลง → เล่นซ้ำ&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;เปลี่ยนเพลง&lt;/b&gt; (1–10 วิ): เมื่อเปลี่ยนเพลงเองขณะเล่น เพลงเดิมจะค่อยๆ เบาลงแล้วเพลงใหม่ค่อยๆ ดังขึ้น &lt;b&gt;ปิด&lt;/b&gt; = เปลี่ยนทันที&lt;/li&gt;&lt;li&gt;&lt;b&gt;คลิกขวา&lt;/b&gt; แต่ละปุ่มเพื่อปรับระดับเพลงขณะพิธีกรพูด เวลาเฟดออก และ &lt;b&gt;กำหนดปุ่ม&lt;/b&gt; ปุ่ม &lt;b&gt;ปุ่มควบคุม&lt;/b&gt; แสดงทุกปุ่ม รวมถึง ถัดไป / ก่อนหน้า / หยุด หนึ่งปุ่มใช้ได้กับงานเดียว: ปุ่มที่กำหนดให้เพลงแล้วจะใช้กับปุ่มควบคุมไม่ได้ และกลับกัน&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
 </context>
 <context>
@@ -959,6 +1234,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>จบเพลง</translation>
     </message>
+    <message>
+        <source>Điệp khúc: </source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ท่อนฮุก: </translation>
+    </message>
 </context>
 <context>
     <name>TrackSettings</name>
@@ -1076,6 +1356,21 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>Xong</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>เสร็จ</translation>
+    </message>
+    <message>
+        <source>chưa đánh dấu</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ยังไม่มาร์ก</translation>
+    </message>
+    <message>
+        <source>Bỏ</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ล้าง</translation>
+    </message>
+    <message>
+        <source>Điệp khúc:</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ท่อนฮุก:</translation>
     </message>
 </context>
 <context>
