@@ -38,6 +38,9 @@ public:
     void togglePause();
     void stop();
     void seek(qint64 ms);
+    // Lặp bài: mở lại bài đang phát từ ms (dừng hẳn rồi mở lại). Dùng khi hết bài,
+    // vì lúc VLC đã tới cuối file thì seek()+play() không phát lại được.
+    void restartAt(qint64 ms);
 
     void warmUp();                            // mở card (gọi khi vào trang Âm thanh)
     void setMasterVolume(int percent);        // 0..150 (âm lượng chung)

@@ -1079,8 +1079,17 @@ void AudioPage::handleTrackEnd()
     const Track &t = pl->tracks[m_live];
     const QString beh = t.endBehavior.isEmpty() ? m_globalEnd : t.endBehavior;
     if (beh == "loop") {
-        m_engine->seek(t.inPointMs > 0 ? t.inPointMs : 0);
-        m_engine->play();
+        const qint64 inP = t.inPointMs > 0 ? t.inPointMs : 0;
+        const qint64 len = m_engine->length();
+        if (t.outPointMs >= 0 && len > 0 && t.outPointMs < len - 1000) {
+            // Có out-point trước cuối file: VLC vẫn đang phát -> tua về là đủ (liền mạch).
+            m_engine->seek(inP);
+            m_engine->play();
+        } else {
+            // Tới cuối file: seek()+play() không phát lại được (lỗi "bật Lặp mà không lặp",
+            // 13/12) -> mở lại bài từ in-point.
+            m_engine->restartAt(inP);
+        }
     } else if (beh == "stop") {
         stopPlayback();
     } else {

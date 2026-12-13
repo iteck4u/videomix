@@ -373,3 +373,9 @@ Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
 **Thêm 13/12 (tối, theo ý anh Tuấn):**
 - Kiểu **Đồng hồ VU** không có logo chìm trong nền như các kiểu cột, nên hiện logo cạnh nút PHỔ TẦN (`m_specLogo`): bản Audio/Pro là chữ "HTE ProPlayer" **màu trắng** (`theme::C::text`, giống logo chìm cũ; anh Tuấn chọn 13/12 sau khi thử bản icon vàng + chữ vàng, đổi từ bản build sau, chưa build); bản Store chỉ chữ "Music Play Show" màu xanh ngọc. Kiểu khác thì ẩn. Khung hẹp thì logo bị cắt, không đẩy rộng cột.
 - Bấm vào **đồng hồ đỏ** để đổi: thời gian còn lại hiện số âm (`-03:26`, mặc định) / thời gian đã phát (`01:41`); nhãn dưới đổi ĐẾM NGƯỢC / ĐÃ PHÁT. Lưu ở QSettings `audio/countdownElapsed`.
+
+**Sửa 13/12 (khuya): bật Lặp cho bài (cài đặt riêng bài hoặc "Khi hết bài" = Lặp) mà không lặp.**
+- Nguyên nhân: hết bài, `handleTrackEnd()` gọi `seek(in-point)` + `play()`; lúc đó VLC đã tới cuối file (đang xả bộ đệm cuối hoặc đã Ended) nên lệnh tua bị bỏ qua, bài đứng im.
+- Sửa: thêm `AudioEngine::restartAt(ms)` (dừng hẳn rồi mở lại bài đang phát từ in-point). `handleTrackEnd()` dùng nó khi lặp ở cuối file. Bài có out-point sớm hơn cuối file ≥1 s thì vẫn tua như cũ (VLC còn đang phát, nối liền).
+- Selftest thêm C7 (lặp phải phát lại đủ lần 2, chỗ nối ≤400 ms) và C8 (chỉ ghi lại cách lặp cũ để so). Chưa build.
+

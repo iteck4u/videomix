@@ -512,6 +512,53 @@ RunResult runScenario(AudioEngine &eng, const QString &wav, int masterVol, qint6
     return res;
 }
 
+// Lặp bài như trang nhạc: tới cuối bài (vị trí >= độ dài - 40 ms, hoặc VLC báo hết)
+// thì gọi loopFn một lần; đợi lần hết bài thứ hai rồi dừng.
+RunResult runLoopScenario(AudioEngine &eng, const QString &wav, qint64 maxMs,
+                          const std::function<void()> &loopFn)
+{
+    RunResult res;
+    PcmBridge &b = AudioSelfTestAccess::bridge(eng);
+    FakeCard card(b);
+    QEventLoop loop;
+    bool looped = false;
+    auto doLoop = [&]() {
+        if (looped)
+            return false;
+        looped = true;
+        loopFn();
+        return true;
+    };
+    auto c1 = QObject::connect(&eng, &AudioEngine::endReached, &loop, [&]() {
+        if (doLoop())
+            return;
+        if (res.endAtMs < 0)
+            res.endAtMs = card.elapsedMs();
+        QTimer::singleShot(400, &loop, &QEventLoop::quit);
+    });
+    auto c2 = QObject::connect(&eng, &AudioEngine::positionChanged, &loop, [&](qint64 t, qint64 len) {
+        if (len > 0 && t >= len - 40)
+            doLoop();
+    });
+    eng.setMasterVolume(100);
+    Track t;
+    t.filePath = wav;
+    t.name = QStringLiteral("selftest-loop");
+    t.fadeInMs = 0;
+    t.fadeOutMs = 0;
+    card.start();
+    eng.open(t, 0);
+    QTimer::singleShot(int(maxMs), &loop, &QEventLoop::quit);
+    loop.exec();
+    eng.stop();
+    QThread::msleep(50);
+    card.stop();
+    QObject::disconnect(c1);
+    QObject::disconnect(c2);
+    res.an = analyse(card.samples());
+    return res;
+}
+
 QString desc(const RunResult &r)
 {
     return QStringLiteral("tieng %1 ms, bat dau %2 ms, het %3 ms, bao het bai %4 ms, ho %5 (%6 ms), %7 Hz, dinh %8, nhay %9")
@@ -604,6 +651,22 @@ void testFullPath(Report &r)
         RunResult x = runScenario(eng, wav48, 100, 8000, {});
         r.check(std::fabs(x.an.soundMs - 3000) <= 60 && x.an.gaps == 0, "C6 van phat binh thuong sau khi mo/dung nhieu",
                 QStringLiteral("%1 ms, %2 ho").arg(x.an.soundMs).arg(x.an.gaps));
+    }
+    { // C7 Lặp bài (Khi hết bài = Lặp): hết bài phải phát lại từ đầu (lỗi 13/12)
+        RunResult x = runLoopScenario(eng, wav48, 12000, [&]() { eng.restartAt(0); });
+        r.note(QStringLiteral("C7 ") + desc(x));
+        r.check(std::fabs(x.an.soundMs - 6000) <= 150, "C7a lap bai -> phat lai du lan 2",
+                QStringLiteral("%1 ms, can ~6000 ms").arg(x.an.soundMs));
+        r.check(x.endAtMs >= 0, "C7b lan 2 van bao het bai", QString());
+        r.check(x.an.gaps <= 1 && x.an.gapMs <= 400, "C7c cho noi vong lap ngan",
+                QStringLiteral("%1 cho, %2 ms").arg(x.an.gaps).arg(x.an.gapMs));
+    }
+    { // C8 (chỉ ghi lại, không tính lỗi) cách lặp cũ: seek(0) + play() lúc hết bài
+        RunResult x = runLoopScenario(eng, wav48, 9000, [&]() {
+            eng.seek(0);
+            eng.play();
+        });
+        r.note(QStringLiteral("C8 cach lap cu (seek+play): ") + desc(x));
     }
 }
 

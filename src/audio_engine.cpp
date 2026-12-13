@@ -299,6 +299,20 @@ void AudioEngine::seek(qint64 ms)
     m_main->seek(ms); // VLC gọi cbFlush -> bỏ mẫu cũ trong bộ đệm
 }
 
+void AudioEngine::restartAt(qint64 ms)
+{
+    if (!m_haveMedia)
+        return;
+    // Hết bài (VLC đang xả bộ đệm cuối hoặc đã Ended): seek bị VLC bỏ qua nên bài
+    // đứng im. Mở lại từ đầu (in-point) thì chắc chắn phát lại.
+    m_deferStart = false;
+    m_spec.reset();
+    const double base = (m_master / 100.0) * (m_track.volume / 100.0);
+    const double v = qBound(0.0, base * extraGain(), 1.5);
+    m_bridge.setGain(m_track.fadeInMs > 0 ? 0.0f : float(v * v * v), true);
+    startMedia(qMax<qint64>(0, ms));
+}
+
 void AudioEngine::setMasterVolume(int percent)
 {
     m_master = qBound(0, percent, 150);
