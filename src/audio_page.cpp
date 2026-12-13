@@ -30,7 +30,6 @@
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QMouseEvent>
-#include <QIcon>
 #include <QLabel>
 #include <QPointer>
 #include <QPushButton>
@@ -246,13 +245,10 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         txt->setText(QStringLiteral("Music Play Show"));
         txt->setStyleSheet(QStringLiteral("color:#4FD1D9; background:transparent;"));
 #else
-        auto *img = new QLabel;
-        img->setPixmap(QIcon(QStringLiteral(":/icon.ico")).pixmap(24, 24));
-        img->setFixedSize(24, 24);
-        img->setStyleSheet(QStringLiteral("background:transparent;"));
-        lh->addWidget(img);
+        // Chữ trắng như logo chìm cũ trong khung phổ (anh Tuấn chọn 13/12: đẹp hơn icon vàng).
         txt->setText(QStringLiteral("HTE ProPlayer"));
-        txt->setStyleSheet(QStringLiteral("color:#D4AF5F; background:transparent;"));
+        txt->setStyleSheet(QStringLiteral("color:%1; background:transparent;")
+                               .arg(theme::color(theme::C::text).name()));
 #endif
         lh->addWidget(txt);
         lh->addStretch(1);
