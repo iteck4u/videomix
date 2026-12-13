@@ -1018,6 +1018,16 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Cambio de pista: bajando la pista actual…</translation>
     </message>
+    <message>
+        <source>Bấm để đổi: thời gian còn lại (số âm) / đã phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Haz clic para cambiar: tiempo restante (negativo) / transcurrido</translation>
+    </message>
+    <message>
+        <source>ĐÃ PHÁT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>TRANSCURRIDO</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>

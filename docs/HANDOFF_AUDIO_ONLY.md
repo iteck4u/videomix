@@ -369,3 +369,7 @@ Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
 - 59 chuỗi mới đã dịch máy ra 9 ngôn ngữ (có ghi chú cần người bản xứ xem lại).
 
 **Thử khi build:** F2 hạ/lên mượt, không lụp bụp; F2 rồi đổi bài vẫn nhỏ; F3 nhỏ dần rồi dừng, F3 lần 2 hủy; đánh dấu điệp khúc, F4 nhảy tới; Lặp cả list + Trộn bài hết bài tự sang đúng; Chuyển bài 3 s khi bấm bài khác; gán F2 cho một bài phải bị từ chối; đóng mở app các lựa chọn còn nguyên; lưu dự án mở lại điệp khúc còn.
+
+**Thêm 13/12 (tối, theo ý anh Tuấn):**
+- Kiểu **Đồng hồ VU** không có logo chìm trong nền như các kiểu cột, nên hiện logo cạnh nút PHỔ TẦN (`m_specLogo`): bản Audio/Pro là ảnh `:/icon.ico` + chữ "HTE ProPlayer" màu vàng; bản Store chỉ chữ "Music Play Show" màu xanh ngọc. Kiểu khác thì ẩn. Khung hẹp thì logo bị cắt, không đẩy rộng cột.
+- Bấm vào **đồng hồ đỏ** để đổi: thời gian còn lại hiện số âm (`-03:26`, mặc định) / thời gian đã phát (`01:41`); nhãn dưới đổi ĐẾM NGƯỢC / ĐÃ PHÁT. Lưu ở QSettings `audio/countdownElapsed`.

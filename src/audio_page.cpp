@@ -29,6 +29,8 @@
 #include <QInputDialog>
 #include <QKeyEvent>
 #include <QKeySequence>
+#include <QMouseEvent>
+#include <QIcon>
 #include <QLabel>
 #include <QPointer>
 #include <QPushButton>
@@ -227,7 +229,41 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         m_spectrum->setPeakHold(on);
         QSettings().setValue(QStringLiteral("audio/specPeakHold"), on);
     });
-    auto syncPeakEnabled = [this]() { m_specPeakAct->setEnabled(m_spectrum->style() != SpectrumWidget::Vu); };
+    // Logo cạnh nút PHỔ TẦN: kiểu Đồng hồ VU không có logo chìm trong nền như các kiểu
+    // dạng cột, nên hiện logo ở đây. Bản Store: chỉ chữ "Music Play Show", không có HTE.
+    {
+        m_specLogo = new QWidget;
+        auto *lh = new QHBoxLayout(m_specLogo);
+        lh->setContentsMargins(0, 0, 0, 0);
+        lh->setSpacing(6);
+        QFont lf(QStringLiteral("Oswald"));
+        lf.setBold(true);
+        lf.setPixelSize(15);
+        lf.setLetterSpacing(QFont::AbsoluteSpacing, 0.5);
+        auto *txt = new QLabel;
+        txt->setFont(lf);
+#ifdef HTE_STORE_EDITION
+        txt->setText(QStringLiteral("Music Play Show"));
+        txt->setStyleSheet(QStringLiteral("color:#4FD1D9; background:transparent;"));
+#else
+        auto *img = new QLabel;
+        img->setPixmap(QIcon(QStringLiteral(":/icon.ico")).pixmap(24, 24));
+        img->setFixedSize(24, 24);
+        img->setStyleSheet(QStringLiteral("background:transparent;"));
+        lh->addWidget(img);
+        txt->setText(QStringLiteral("HTE ProPlayer"));
+        txt->setStyleSheet(QStringLiteral("color:#D4AF5F; background:transparent;"));
+#endif
+        lh->addWidget(txt);
+        lh->addStretch(1);
+        m_specLogo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        m_specLogo->setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+    auto syncPeakEnabled = [this]() {
+        const bool vu = m_spectrum->style() == SpectrumWidget::Vu;
+        m_specPeakAct->setEnabled(!vu);
+        m_specLogo->setVisible(vu);
+    };
     syncPeakEnabled();
     connect(m_specStyleGroup, &QActionGroup::triggered, this, [this, syncPeakEnabled](QAction *a) {
         m_spectrum->setStyle(a->data().toInt());
@@ -235,7 +271,12 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         syncPeakEnabled();
     });
     specHdr->setMenu(specMenu);
-    scv->addWidget(specHdr, 0, Qt::AlignLeft);
+    auto *specHdrRow = new QHBoxLayout;
+    specHdrRow->setContentsMargins(0, 0, 0, 0);
+    specHdrRow->setSpacing(theme::kSp8);
+    specHdrRow->addWidget(specHdr);
+    specHdrRow->addWidget(m_specLogo, 1, Qt::AlignVCenter); // khung hẹp: logo bị cắt, không đẩy rộng cột
+    scv->addLayout(specHdrRow);
     scv->addWidget(m_spectrum, 1);
     topRow->addWidget(specCol);
 
@@ -253,8 +294,14 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_countdown = new QLabel("00:00");
     m_countdown->setObjectName("countdown");
     m_countdown->setAlignment(Qt::AlignCenter);
+    // Bấm vào đồng hồ: đổi giữa thời gian còn lại (-03:26) và đã phát (01:41). Nhớ lại giữa các lần mở.
+    m_cdElapsed = QSettings().value(QStringLiteral("audio/countdownElapsed"), false).toBool();
+    m_countdown->setCursor(Qt::PointingHandCursor);
+    m_countdown->setToolTip(QCoreApplication::translate("AudioPage", "Bấm để đổi: thời gian còn lại (số âm) / đã phát"));
+    m_countdown->installEventFilter(this);
     icv->addWidget(m_countdown);
-    auto *cdLbl = new QLabel(QCoreApplication::translate("AudioPage", "ĐẾM NGƯỢC"));
+    auto *cdLbl = new QLabel(m_cdElapsed ? QCoreApplication::translate("AudioPage", "ĐÃ PHÁT")
+                                         : QCoreApplication::translate("AudioPage", "ĐẾM NGƯỢC"));
     cdLbl->setObjectName("sectionLabel");
     cdLbl->setAlignment(Qt::AlignCenter);
     icv->addWidget(cdLbl);
@@ -600,11 +647,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
             m_seekBar->setPlayhead(t, m_lenMs);
         }
         m_timeLbl->setText(fmtT(t) + " / " + fmtT(m_lenMs));
-        if (m_countdown) {
-            const qint64 rem = qMax<qint64>(0, m_lenMs - t);
-            const QTime q = QTime(0, 0).addMSecs(int(rem));
-            m_countdown->setText(q.hour() > 0 ? q.toString("h:mm:ss") : q.toString("mm:ss"));
-        }
+        updateCountdown(t, m_lenMs);
         if (m_totalDur && m_lenMs > 0)
             m_totalDur->setText(fmtT(m_lenMs));
         if (m_live >= 0) {
@@ -873,11 +916,8 @@ void AudioPage::seekAudio(qint64 ms)
     m_wave->setPlayhead(ms, len);
     m_seekBar->setPlayhead(ms, len);
     m_timeLbl->setText(fmtT(ms) + " / " + fmtT(len));
-    if (m_countdown && len > 0) {
-        const qint64 rem = qMax<qint64>(0, len - ms);
-        const QTime q = QTime(0, 0).addMSecs(int(rem));
-        m_countdown->setText(q.hour() > 0 ? q.toString("h:mm:ss") : q.toString("mm:ss"));
-    }
+    if (len > 0)
+        updateCountdown(ms, len);
 }
 
 void AudioPage::playTrack(int i, Playlist *pl, qint64 startMs)
@@ -1296,8 +1336,39 @@ void AudioPage::updateSizeLabels()
                                                : QString::number(m_tileWidthVal) + " px");
 }
 
+void AudioPage::updateCountdown(qint64 posMs, qint64 lenMs)
+{
+    m_cdPos = posMs;
+    m_cdLen = lenMs;
+    if (!m_countdown)
+        return;
+    const qint64 v = m_cdElapsed ? qBound<qint64>(0, posMs, qMax<qint64>(0, lenMs))
+                                 : qMax<qint64>(0, lenMs - posMs);
+    const QTime q = QTime(0, 0).addMSecs(int(v));
+    const QString s = q.hour() > 0 ? q.toString("h:mm:ss") : q.toString("mm:ss");
+    // Còn lại: có dấu trừ để không nhầm với thời gian đã phát (khi khu trên thu gọn mất nhãn).
+    m_countdown->setText((!m_cdElapsed && lenMs > 0) ? QStringLiteral("-") + s : s);
+}
+
+void AudioPage::toggleCountdownMode()
+{
+    m_cdElapsed = !m_cdElapsed;
+    QSettings().setValue(QStringLiteral("audio/countdownElapsed"), m_cdElapsed);
+    if (m_cdLbl)
+        m_cdLbl->setText(m_cdElapsed ? QCoreApplication::translate("AudioPage", "ĐÃ PHÁT")
+                                     : QCoreApplication::translate("AudioPage", "ĐẾM NGƯỢC"));
+    updateCountdown(m_cdPos, m_cdLen);
+}
+
 bool AudioPage::eventFilter(QObject *obj, QEvent *ev)
 {
+    if (obj == m_countdown && ev->type() == QEvent::MouseButtonPress) {
+        auto *me = static_cast<QMouseEvent *>(ev);
+        if (me->button() == Qt::LeftButton) {
+            toggleCountdownMode();
+            return true;
+        }
+    }
     if (obj == m_topWrap && ev->type() == QEvent::Resize)
         applyTopCompact(m_topWrap->height() < 215);
     else if (obj == m_vsplit && ev->type() == QEvent::Resize && !m_vsplitInit && isVisible())

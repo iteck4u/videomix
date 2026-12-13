@@ -1015,6 +1015,16 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Ganti lagu: lagu sekarang sedang mengecil…</translation>
     </message>
+    <message>
+        <source>Bấm để đổi: thời gian còn lại (số âm) / đã phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Klik untuk ganti: sisa waktu (negatif) / sudah diputar</translation>
+    </message>
+    <message>
+        <source>ĐÃ PHÁT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>SUDAH DIPUTAR</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>

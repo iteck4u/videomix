@@ -1015,6 +1015,16 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>切歌：正在淡出当前曲目…</translation>
     </message>
+    <message>
+        <source>Bấm để đổi: thời gian còn lại (số âm) / đã phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>点击切换：剩余时间（负数）/ 已播放时间</translation>
+    </message>
+    <message>
+        <source>ĐÃ PHÁT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已播放</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>

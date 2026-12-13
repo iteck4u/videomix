@@ -1018,6 +1018,16 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Track change: fading out the current track…</translation>
     </message>
+    <message>
+        <source>Bấm để đổi: thời gian còn lại (số âm) / đã phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Click to switch: time remaining (negative) / elapsed</translation>
+    </message>
+    <message>
+        <source>ĐÃ PHÁT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ELAPSED</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>

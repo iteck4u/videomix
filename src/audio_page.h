@@ -100,6 +100,8 @@ private:
     void seekAudio(qint64 ms);
     void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
 
+    void updateCountdown(qint64 posMs, qint64 lenMs); // đồng hồ đỏ: còn lại (-mm:ss) hoặc đã phát
+    void toggleCountdownMode();
     void applyTopCompact(bool compact); // màn nhỏ: thu gọn khu sóng nhạc / phổ / đếm ngược
     void initTopSplit();
     void setSizeMode(bool font);        // false = Cỡ ô, true = Cỡ chữ
@@ -116,6 +118,9 @@ private:
     int m_tileFontPct = 100;      // kéo được giữa khu trên và danh sách nhạc
     QWidget *m_topWrap = nullptr;
     QLabel *m_cdLbl = nullptr;
+    QWidget *m_specLogo = nullptr; // logo cạnh nút PHỔ TẦN, chỉ hiện ở kiểu Đồng hồ VU
+    bool m_cdElapsed = false;      // true = đồng hồ đỏ hiện thời gian ĐÃ PHÁT; false = còn lại (số âm)
+    qint64 m_cdPos = 0, m_cdLen = 0;
     QWidget *m_srKey = nullptr;
     bool m_topCompact = false;
     bool m_vsplitInit = false;

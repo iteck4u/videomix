@@ -1018,6 +1018,16 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>Troca de faixa: abaixando a faixa atual…</translation>
     </message>
+    <message>
+        <source>Bấm để đổi: thời gian còn lại (số âm) / đã phát</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Clique para alternar: tempo restante (negativo) / decorrido</translation>
+    </message>
+    <message>
+        <source>ĐÃ PHÁT</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>DECORRIDO</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
