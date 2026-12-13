@@ -3770,13 +3770,11 @@ void ControlWindow::testOpenProject(const QString &path)
     reloadVideoFromState();
     m_audioPage->reloadFromState();
 
-    // Mở xong thì đưa người dùng tới đúng trang có nội dung (trước đây vẫn đứng ở
-    // màn chọn hướng -> nhìn như chưa mở được gì).
+    // Không tự chuyển trang: mở app bằng file thì vẫn ở màn chọn hướng (Video /
+    // Âm thanh) để người dùng tự chọn; đang ở trang nào thì giữ trang đó.
     int tracks = 0;
     for (const Playlist &pl : m_state->playlists)
         tracks += pl.tracks.size();
-    const bool hasVideo = !m_state->cues.isEmpty() || !m_state->ytQueue.isEmpty();
-    m_switchPage(hasVideo || tracks == 0 ? 1 : 2);
 
     QString msg = QString("Đã mở: %1 (%2 cue, %3 playlist, %4 bài)")
                       .arg(QFileInfo(path).fileName())
