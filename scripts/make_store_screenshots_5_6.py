@@ -1,5 +1,6 @@
 # Ảnh Store số 5: điều khiển một chạm (MC nói, Fade out, Điệp khúc...). Chạy:
-#   python3 scripts/make_store_screenshot5.py <ảnh-5.png> <ảnh-6.png> <thư-mục-ra>
+#   python3 scripts/make_store_screenshots_5_6.py <ảnh-5.png> <ảnh-6.png> <thư-mục-ra> [ảnh-5-EN.png] [ảnh-6-EN.png]
+# (ảnh tiếng Việt dùng cho cả bản EN nếu không có ảnh EN)
 # ảnh 5: chụp app 1238x780 (hàng Một chạm). ảnh 6: chụp cả cửa sổ đang mở menu Phím điều khiển
 # (bỏ thanh tiêu đề có chữ HTE, chỉ lấy nội dung app + menu).
 # Cùng kiểu với scripts/make_store_screenshots.py (nền, bóng, chữ trên, ảnh dưới 1:1).
@@ -7,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys, os
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'resources', 'fonts') + '/'
 SHOT, SHOT6, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+SHOT_EN = sys.argv[4] if len(sys.argv) > 4 else None
+SHOT6_EN = sys.argv[5] if len(sys.argv) > 5 else None  # ảnh 5 giao diện tiếng Anh (cả cửa sổ, có thanh tiêu đề)
 os.makedirs(OUT, exist_ok=True)
 W, H = 1920, 1080
 ACC = (79, 209, 217)
@@ -40,10 +43,15 @@ T = {
     'en': ('One-touch music control for live hosting',
            'Duck for the MC, fade out, jump to the chorus, loop or shuffle, smooth track changes. Every button takes a hotkey.'),
 }
-shot = Image.open(SHOT).convert('RGB')
+vi_shot = Image.open(SHOT).convert('RGB')
 # Hàng "Một chạm" trong ảnh chụp 1238x780 (bản 13/12): y ~ 668..708
-ROW = (3, 666, shot.width - 4, 709)
+SHOTS = {'vi': (vi_shot, (3, 666, vi_shot.width - 4, 709))}
+if SHOT_EN:
+    en = Image.open(SHOT_EN).convert('RGB')
+    en = en.crop((0, 30, en.width, en.height))  # bỏ thanh tiêu đề có chữ HTE
+    SHOTS['en'] = (en, (3, 664, en.width - 4, 704))
 for lang, (h1, h2) in T.items():
+    shot, ROW = SHOTS.get(lang, SHOTS['vi'])
     im = bg(); d = ImageDraw.Draw(im)
     text(d, (W // 2, 88), h1, 68, anchor='mm')
     text(d, (W // 2, 156), h2, 28, 'Inter-Regular.ttf', (185, 205, 215), anchor='mm')
@@ -60,11 +68,14 @@ T6 = {
     'en': ('A hotkey for every control',
            'MC duck F2, fade out F3, chorus F4. Next, previous, stop, loop and shuffle can each get their own key.'),
 }
-raw = Image.open(SHOT6).convert('RGB')
-app = raw.crop((6, 36, 1246, 816))
-menu = raw.crop((1072, 364, 1398, 700))
-mx, my = 1072 - 6, 364 - 36
+def cut6(path, appbox, menubox):
+    raw = Image.open(path).convert('RGB')
+    return raw.crop(appbox), raw.crop(menubox), menubox[0] - appbox[0], menubox[1] - appbox[1]
+S6 = {'vi': cut6(SHOT6, (6, 36, 1246, 816), (1072, 364, 1398, 700))}
+if SHOT6_EN:  # ảnh EN 13/12: cửa sổ 1238 rộng, menu Control keys mở
+    S6['en'] = cut6(SHOT6_EN, (6, 30, 1244, 808), (1093, 358, 1408, 694))
 for lang, (h1, h2) in T6.items():
+    app, menu, mx, my = S6.get(lang, S6['vi'])
     im = bg(); d = ImageDraw.Draw(im)
     text(d, (W // 2, 88), h1, 68, anchor='mm')
     text(d, (W // 2, 156), h2, 28, 'Inter-Regular.ttf', (185, 205, 215), anchor='mm')
