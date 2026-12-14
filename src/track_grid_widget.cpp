@@ -14,6 +14,7 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QScrollBar>
+#include <QStyle>
 #include <QEvent>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -266,6 +267,34 @@ void TrackGridWidget::hideDropMark()
         m_dropMark->hide();
 }
 
+QString TrackGridWidget::tileSignature(const Track &t, int i, int listeningKey, const QString &gEnd) const
+{
+    // Mọi thứ refresh() vẽ lên ô, trừ viền armed/live (viền đổi bằng applyTileState).
+    return QStringList{t.id, t.name, t.filePath, t.hotkey, t.endBehavior, gEnd,
+                       QString::number(t.durationMs), QString::number(t.volume),
+                       QString::number(t.fadeInMs), QString::number(t.fadeOutMs),
+                       QString::number(t.chorusMs), QString::number(t.inPointMs),
+                       QString::number(t.outPointMs), i == listeningKey ? QStringLiteral("L") : QString()}
+        .join(QChar(0x1f));
+}
+
+void TrackGridWidget::applyTileState(QWidget *tile, int i, int armed, int live, int listeningKey) const
+{
+    if (!tile)
+        return;
+    const QString state = i == listeningKey ? QStringLiteral("listening")
+                          : i == live       ? QStringLiteral("live")
+                          : i == armed      ? QStringLiteral("armed")
+                                            : QString();
+    if (tile->property("state").toString() == state)
+        return;
+    tile->setProperty("state", state);
+    // Màu viền nằm ở style.qss (#trackTile[state=...]) -> áp lại style cho riêng ô này.
+    tile->style()->unpolish(tile);
+    tile->style()->polish(tile);
+    tile->update();
+}
+
 void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live, int listeningKey,
                              const QString &globalEnd)
 {
@@ -274,6 +303,28 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
     m_live = live;
     m_listeningKey = listeningKey;
     m_globalEnd = globalEnd;
+    const QString gEndSig = globalEnd.isEmpty() ? QStringLiteral("next") : globalEnd;
+
+    QStringList sigs;
+    sigs.reserve(tracks.size());
+    for (int i = 0; i < tracks.size(); ++i)
+        sigs << tileSignature(tracks[i], i, listeningKey, gEndSig);
+
+    // Đường NHẸ: nội dung các ô không đổi (vd. chỉ bấm chọn bài / đổi bài đang phát)
+    // -> chỉ tô lại viền. KHÔNG xoá/dựng lại ô, nên danh sách không bị cuộn về đầu
+    // và ô dưới con trỏ vẫn là ô cũ giữa 2 lần bấm của nháy đúp (trước đây mỗi lần
+    // bấm dựng lại cả lưới -> nhảy lên đầu -> nháy đúp trúng bài khác).
+    if (!m_needRebuild && sigs == m_tileSigs && m_list->count() == tracks.size()) {
+        for (int i = 0; i < tracks.size(); ++i)
+            applyTileState(m_list->itemWidget(m_list->item(i)), i, armed, live, listeningKey);
+        return;
+    }
+    m_tileSigs = sigs;
+    m_needRebuild = false;
+
+    // Dựng lại (thêm/xoá/đổi chỗ bài, đổi cỡ ô…): giữ nguyên chỗ đang cuộn.
+    QScrollBar *vsb = m_list->verticalScrollBar();
+    const int keepScroll = vsb->value();
     // Cao thêm cho đủ 4 hàng (phím/loại · tên · thời lượng · nhãn fade/cắt) ở mọi cỡ ô.
     // Chữ to hơn 100% -> ô cao thêm cho tên bài và thời lượng khỏi bị cắt.
     const int tileHeight = qMax(88, (m_tileWidth * 92 + 70) / 140 + 12) + qMax(0, (m_textPct - 100) * 2 / 5);
@@ -403,6 +454,10 @@ void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live,
         m_list->addItem(item);
         m_list->setItemWidget(item, tile);
     }
+    // Xếp ô ngay (không chờ vòng sự kiện) để thanh cuộn có đủ chiều dài, rồi trả
+    // về chỗ cũ — nếu danh sách ngắn đi thì Qt tự kẹp vào cuối.
+    m_list->doItemsLayout();
+    vsb->setValue(keepScroll);
 }
 
 void TrackGridWidget::setTextScale(int percent)
@@ -411,6 +466,7 @@ void TrackGridWidget::setTextScale(int percent)
     if (p == m_textPct)
         return;
     m_textPct = p;
+    m_needRebuild = true;
     refresh(m_tracks, m_armed, m_live, m_listeningKey, m_globalEnd);
 }
 
@@ -420,5 +476,6 @@ void TrackGridWidget::setTileWidth(int width)
     if (boundedWidth == m_tileWidth)
         return;
     m_tileWidth = boundedWidth;
+    m_needRebuild = true;
     refresh(m_tracks, m_armed, m_live, m_listeningKey, m_globalEnd);
 }

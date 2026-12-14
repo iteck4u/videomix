@@ -53,7 +53,13 @@ private:
     void startDrag(int idx, QWidget *tile);
     int dropIndexAt(const QPoint &viewportPos, QRect *markRect) const;
     void hideDropMark();
+    // Chuỗi tóm tắt những gì một ô hiển thị (tên, phím, thời lượng, nhãn…), KHÔNG gồm
+    // trạng thái armed/live. Giống hệt lần trước -> chỉ tô lại viền, không dựng lại ô.
+    QString tileSignature(const Track &t, int i, int listeningKey, const QString &gEnd) const;
+    void applyTileState(QWidget *tile, int i, int armed, int live, int listeningKey) const;
     QListWidget *m_list = nullptr;
+    QStringList m_tileSigs; // chữ ký từng ô của lần dựng gần nhất
+    bool m_needRebuild = true; // đổi cỡ ô / cỡ chữ -> phải dựng lại
     QVector<Track> m_tracks;
     int m_tileWidth = 140;
     int m_textPct = 100;

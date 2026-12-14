@@ -1,4 +1,6 @@
 #include "playlist_panel.h"
+
+#include <QScrollBar>
 #include "theme.h"
 #include "app_icons.h"
 #include "track_grid_widget.h"
@@ -120,11 +122,18 @@ void PlaylistPanel::refresh(const QVector<Playlist> &playlists, const QString &a
 {
     QSignalBlocker block(m_list);
     m_dropItem = nullptr; // các dòng cũ bị xoá
+    // Giữ chỗ đang cuộn: refresh chạy cả khi chỉ bấm chọn bài bên lưới.
+    const int keepScroll = m_list->verticalScrollBar()->value();
     m_list->clear();
+    QListWidgetItem *current = nullptr;
     for (const Playlist &pl : playlists) {
         auto *it = new QListWidgetItem(QString("%1  [%2]").arg(pl.name).arg(pl.tracks.size()), m_list);
         it->setData(Qt::UserRole, pl.id);
         if (pl.id == activeId)
-            m_list->setCurrentItem(it);
+            current = it;
     }
+    m_list->doItemsLayout();
+    m_list->verticalScrollBar()->setValue(keepScroll);
+    if (current)
+        m_list->setCurrentItem(current); // chỉ cuộn nếu playlist đang chọn bị khuất
 }
