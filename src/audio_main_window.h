@@ -24,7 +24,8 @@ public:
     explicit AudioMainWindow(QWidget *parent = nullptr);
 
     void addFiles(const QStringList &paths);    // tham số dòng lệnh / kéo-thả / mở bằng app
-    void openProjectFile(const QString &path);  // .phatnhac: bấm đúp, Finder (QFileOpenEvent)
+    void openProjectFile(const QString &path);
+    void skipAutoSaveRecovery() { m_skipRecovery = true; } // mở app bằng 1 file -> không hỏi khôi phục  // .phatnhac: bấm đúp, Finder (QFileOpenEvent)
     void testPlayFirst();                       // --audioplay
 
 protected:
@@ -77,6 +78,7 @@ private:
     QLabel *m_status = nullptr;
     QTimer *m_autoSaveTimer = nullptr;
     QString m_projectPath;
+    bool m_skipRecovery = false; // đã mở 1 file dự án (Finder/menu) -> bỏ hỏi khôi phục bản nháp
     QByteArray m_savedSig;           // dấu nội dung lúc lưu/mở gần nhất
     QString m_backedUpPath;          // đã sao lưu .bak cho file này trong phiên chưa
     QMenu *m_recentMenu = nullptr;

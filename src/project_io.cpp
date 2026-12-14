@@ -4,6 +4,10 @@
 
 #include <QCoreApplication>
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QHash>
+#include <QDirIterator>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -227,4 +231,53 @@ QString ProjectIO::load(AppState &state, const QString &path)
             state.ytQueue.push_back(y);
     }
     return QString();
+}
+
+QString ProjectIO::fileNameAnyOs(const QString &path)
+{
+    const int cut = qMax(path.lastIndexOf(QLatin1Char('/')), path.lastIndexOf(QLatin1Char('\\')));
+    return cut >= 0 ? path.mid(cut + 1) : path;
+}
+
+int ProjectIO::relinkMissing(AppState &state, const QString &projectPath, int *stillMissing)
+{
+    *stillMissing = 0;
+    QList<QString *> missing;
+    for (Cue &c : state.cues)
+        if (!c.isCapture() && !c.filePath.isEmpty() && !QFileInfo::exists(c.filePath))
+            missing << &c.filePath;
+    for (Playlist &pl : state.playlists)
+        for (Track &t : pl.tracks)
+            if (!t.filePath.isEmpty() && !QFileInfo::exists(t.filePath))
+                missing << &t.filePath;
+    if (missing.isEmpty())
+        return 0;
+
+    QHash<QString, QString> byName; // tên file (chữ thường) -> đường dẫn đầu tiên tìm thấy
+    if (!projectPath.isEmpty()) {
+        const QString root = QFileInfo(projectPath).absolutePath();
+        const int rootDepth = QDir::cleanPath(root).count(QLatin1Char('/'));
+        QDirIterator it(root, QDir::Files | QDir::Readable, QDirIterator::Subdirectories);
+        int scanned = 0;
+        while (it.hasNext() && scanned < 20000) { // giới hạn: dự án đặt ở gốc ổ đĩa
+            const QString p = it.next();
+            ++scanned;
+            if (QDir::cleanPath(p).count(QLatin1Char('/')) - rootDepth > 4)
+                continue;
+            const QString key = it.fileName().toLower();
+            if (!byName.contains(key))
+                byName.insert(key, p);
+        }
+    }
+    int fixed = 0;
+    for (QString *fp : missing) {
+        const QString found = byName.value(fileNameAnyOs(*fp).toLower());
+        if (!found.isEmpty()) {
+            *fp = found;
+            ++fixed;
+        } else {
+            ++*stillMissing;
+        }
+    }
+    return fixed;
 }

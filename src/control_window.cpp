@@ -51,6 +51,7 @@
 #include <QMenuBar>
 #include <QActionGroup>
 #include <QMessageBox>
+#include <QScrollArea>
 #include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -969,7 +970,13 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
         auto *grp = new QActionGroup(scaleMenu);
         grp->setExclusive(true);
         for (int pct : {60, 67, 75, 80, 90, 100, 110, 125}) {
-            QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral("100% (theo Windows)")
+            QAction *a = scaleMenu->addAction(pct == 100 ? QStringLiteral(
+#ifdef Q_OS_MACOS
+                                                             "100% (theo macOS)"
+#else
+                                                             "100% (theo Windows)"
+#endif
+                                                             )
                                                          : QStringLiteral("%1%").arg(pct));
             a->setCheckable(true);
             a->setChecked(pct == cur);
@@ -1007,16 +1014,32 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_autoSaveTimer->setInterval(3 * 60 * 1000);
     connect(m_autoSaveTimer, &QTimer::timeout, this, &ControlWindow::autoSaveProject);
     m_autoSaveTimer->start();
-    if (QCoreApplication::arguments().size() == 1)
+    if (QCoreApplication::arguments().size() == 1) {
+#ifdef Q_OS_MACOS
+        // macOS: file bấm đúp trong Finder tới SAU khi app chạy (QFileOpenEvent) chứ
+        // không qua argv -> chờ 1 chút để biết người dùng có đang mở 1 file không,
+        // tránh hỏi "Khôi phục bản tự lưu" đè lên file họ vừa bấm.
+        QTimer::singleShot(1200, this, &ControlWindow::recoverAutoSave);
+#else
         QTimer::singleShot(0, this, &ControlWindow::recoverAutoSave);
+#endif
+    }
     if (!isDiagnosticRun()) // test/chẩn đoán: không gọi mạng
         QTimer::singleShot(4000, this, [this]() { m_updater->check(true); });
+    // Màn hình nhỏ hơn giao diện (MacBook 2015 1280x800, laptop 1366x768 để 125%...):
+    // cửa sổ không được tràn ra ngoài màn. Bọc nội dung trong khung cuộn + hỏi 1 lần
+    // có thu nhỏ giao diện cho vừa không (Tệp > Cỡ giao diện).
+    fitToScreen();
+    if (!isDiagnosticRun())
+        QTimer::singleShot(1500, this, &ControlWindow::askScaleToFit);
+#ifdef Q_OS_WIN
     // Màn phóng to (vd 1920x1080 để Windows 150% -> chỉ còn 1280x720 cho app) và
     // chưa chọn cỡ giao diện: gợi ý 1 lần ở thanh trạng thái, không tự đổi gì.
     if (!isDiagnosticRun()) {
         QTimer::singleShot(2500, this, [this]() {
             QSettings st;
-            if (st.contains(QStringLiteral("ui/scalePercent")) || st.value(QStringLiteral("ui/scaleHintShown")).toBool())
+            if (m_fitScroll || st.contains(QStringLiteral("ui/scalePercent"))
+                || st.value(QStringLiteral("ui/scaleHintShown")).toBool())
                 return;
             const QScreen *sc = screen();
             if (!sc)
@@ -1033,6 +1056,83 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
                       false);
         });
     }
+#endif
+}
+
+// Chiều cao thanh tiêu đề cửa sổ (macOS ~28 px, Windows ~31 px) — availableGeometry
+// đã trừ thanh menu/Dock/taskbar nhưng chưa trừ khung cửa sổ.
+static constexpr int kWindowFrameH = 32;
+
+void ControlWindow::fitToScreen()
+{
+    QScreen *sc = screen() ? screen() : QGuiApplication::primaryScreen();
+    if (!sc)
+        return;
+    const QRect av = sc->availableGeometry();
+    const QSize need = minimumSizeHint();
+    if (need.width() <= av.width() && need.height() + kWindowFrameH <= av.height())
+        return;
+    if (!m_fitScroll) {
+        // Nội dung giữ nguyên cỡ tối thiểu, cửa sổ thì vừa màn: phần dư cuộn được
+        // thay vì nút/khung bị đẩy ra ngoài màn hình (không bấm tới được).
+        QWidget *content = takeCentralWidget();
+        m_fitScroll = new QScrollArea;
+        m_fitScroll->setObjectName(QStringLiteral("fitScroll"));
+        m_fitScroll->setFrameShape(QFrame::NoFrame);
+        m_fitScroll->setWidgetResizable(true);
+        m_fitScroll->setStyleSheet(QStringLiteral("QScrollArea#fitScroll { background: transparent; border: none; }"));
+        m_fitScroll->viewport()->setAutoFillBackground(false);
+        m_fitScroll->setWidget(content);
+        setCentralWidget(m_fitScroll);
+    }
+    resize(qMin(width(), av.width()), qMin(height(), av.height() - kWindowFrameH));
+    move(av.left() + (av.width() - width()) / 2, av.top());
+    logConsole(QStringLiteral("Màn hình %1x%2 nhỏ hơn giao diện (%3x%4): bật cuộn. Tệp > Cỡ giao diện để thu nhỏ.")
+                   .arg(av.width()).arg(av.height()).arg(need.width()).arg(need.height()),
+               theme::hex(theme::C::textDim));
+}
+
+void ControlWindow::askScaleToFit()
+{
+    if (!m_fitScroll)
+        return; // vừa màn rồi
+    QSettings st;
+    if (st.value(QStringLiteral("ui/scaleFitAsked")).toBool())
+        return;
+    QScreen *sc = screen() ? screen() : QGuiApplication::primaryScreen();
+    if (!sc)
+        return;
+    const QRect av = sc->availableGeometry();
+    QWidget *content = m_fitScroll->widget();
+    const QSize need = content ? content->minimumSizeHint() + QSize(0, menuBar()->sizeHint().height())
+                               : minimumSizeHint();
+    if (need.isEmpty())
+        return;
+    const int cur = st.value(QStringLiteral("ui/scalePercent"), 100).toInt();
+    const double ratio = qMin(double(av.width()) / need.width(),
+                              double(av.height() - kWindowFrameH) / need.height());
+    int pick = 0;
+    for (int p : {60, 67, 75, 80, 90})
+        if (p <= cur * ratio)
+            pick = p;
+    if (pick == 0)
+        pick = 60;
+    if (pick >= cur)
+        return;
+    st.setValue(QStringLiteral("ui/scaleFitAsked"), true);
+    QMessageBox box(QMessageBox::Question, "Cỡ giao diện",
+                    QStringLiteral("Màn hình này nhỏ hơn giao diện app nên một phần bị khuất (đang cho cuộn tạm).\n\n"
+                                   "Thu nhỏ giao diện còn %1% cho vừa màn hình? Áp dụng khi mở lại app. "
+                                   "Đổi lại lúc nào cũng được ở Tệp > Cỡ giao diện.")
+                        .arg(pick),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setDefaultButton(QMessageBox::Yes);
+    box.button(QMessageBox::Yes)->setText(QStringLiteral("Thu nhỏ còn %1%").arg(pick));
+    box.button(QMessageBox::No)->setText("Để nguyên");
+    if (QMessageBox::StandardButton(box.exec()) != QMessageBox::Yes)
+        return;
+    st.setValue(QStringLiteral("ui/scalePercent"), pick);
+    setStatus(QStringLiteral("Đã chọn cỡ giao diện %1%. Đóng rồi mở lại app để áp dụng.").arg(pick), false);
 }
 
 ControlWindow::~ControlWindow()
@@ -3636,6 +3736,7 @@ void ControlWindow::openProjectFile(const QString &path)
         addFiles({path}); // file media kéo vào icon app -> thêm cue như kéo-thả
         return;
     }
+    m_skipRecovery = true; // người dùng đang mở 1 file cụ thể
     if (isAnythingLive()
         && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
         return;
@@ -3647,20 +3748,47 @@ void ControlWindow::testOpenProject(const QString &path)
     const QString err = ProjectIO::load(*m_state, path);
     if (!err.isEmpty()) {
         setStatus(err, true);
+        // Trước đây lỗi chỉ hiện ở dòng trạng thái của trang Video — app mở bằng
+        // Finder đang ở màn chọn hướng nên không thấy gì, tưởng app "trống trơn".
+        if (!isDiagnosticRun())
+            QMessageBox::warning(this, "Mở dự án",
+                                 QString("Không mở được dự án\n%1\n\n%2")
+                                     .arg(QDir::toNativeSeparators(path), err));
         return;
     }
-    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
+    const bool fromCache = isAutoSaveCachePath(path);
+    m_projectPath = fromCache ? QString() : path;
     QString cacheError;
-    if (!isAutoSaveCachePath(path)) {
+    if (!fromCache) {
+        m_skipRecovery = true;
         cacheError = clearAutoSaveCache();
     }
+    // File media đã dời chỗ (dự án lưu trên Windows rồi mở trên Mac, chép sang máy
+    // khác...): tìm lại file cùng tên cạnh file dự án.
+    int stillMissing = 0;
+    const int fixed = ProjectIO::relinkMissing(*m_state, m_projectPath, &stillMissing);
     reloadVideoFromState();
     m_audioPage->reloadFromState();
-    setStatus(cacheError.isEmpty()
-                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
-                  : cacheError,
-              !cacheError.isEmpty());
+
+    // Không tự chuyển trang: mở app bằng file thì vẫn ở màn chọn hướng (Video /
+    // Âm thanh) để người dùng tự chọn; đang ở trang nào thì giữ trang đó.
+    int tracks = 0;
+    for (const Playlist &pl : m_state->playlists)
+        tracks += pl.tracks.size();
+
+    QString msg = QString("Đã mở: %1 (%2 cue, %3 playlist, %4 bài)")
+                      .arg(QFileInfo(path).fileName())
+                      .arg(m_state->cues.size())
+                      .arg(m_state->playlists.size())
+                      .arg(tracks);
+    if (fixed > 0)
+        msg += QString(" Đã tìm lại %1 file bị dời chỗ.").arg(fixed);
+    if (stillMissing > 0)
+        msg += QString(" Còn %1 file không tìm thấy (để file media cùng thư mục với file dự án rồi mở lại).")
+                   .arg(stillMissing);
+    if (!cacheError.isEmpty())
+        msg = cacheError;
+    setStatus(msg, stillMissing > 0 || !cacheError.isEmpty());
 }
 
 void ControlWindow::runMuteSelfTest()
@@ -4141,6 +4269,8 @@ void ControlWindow::autoSaveProject()
 
 void ControlWindow::recoverAutoSave()
 {
+    if (m_skipRecovery) // app được mở bằng 1 file dự án -> không hỏi, giữ file đó
+        return;
     const QString path = autoSaveCachePath();
     if (path.isEmpty() || !QFile::exists(path))
         return;
@@ -4156,6 +4286,8 @@ void ControlWindow::recoverAutoSave()
     box.button(QMessageBox::Yes)->setText("Khôi phục");
     box.button(QMessageBox::No)->setText("Bỏ qua");
     const auto answer = QMessageBox::StandardButton(box.exec());
+    if (m_skipRecovery) // trong lúc hộp hỏi đang mở, người dùng đã mở 1 file dự án -> giữ file đó
+        return;
     if (answer != QMessageBox::Yes) {
         const QString cacheError = clearAutoSaveCache();
         setStatus(cacheError.isEmpty() ? "Đã bỏ qua bản cache dự án." : cacheError,
@@ -4201,26 +4333,7 @@ void ControlWindow::openProject()
         "Dự án phát nhạc HTE ProPlayer (*.phatnhac *.json);;Tất cả (*.*)");
     if (path.isEmpty())
         return;
-    if (isAnythingLive()
-        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
-        return;
-    const QString err = ProjectIO::load(*m_state, path);
-    if (!err.isEmpty()) {
-        setStatus(err, true);
-        return;
-    }
-    m_projectPath = isAutoSaveCachePath(path) ? QString() : path;
-    QString cacheError;
-    if (!isAutoSaveCachePath(path)) {
-        cacheError = clearAutoSaveCache();
-    }
-    reloadVideoFromState();
-    m_audioPage->reloadFromState();
-    setStatus(cacheError.isEmpty()
-                  ? QString("Đã mở: %1 (%2 cue, %3 playlist)")
-                        .arg(path).arg(m_state->cues.size()).arg(m_state->playlists.size())
-                  : cacheError,
-              !cacheError.isEmpty());
+    openProjectFile(path); // cùng 1 đường với bấm đúp trong Finder
 }
 
 // ---------------------------------------------------------------- drag/drop -

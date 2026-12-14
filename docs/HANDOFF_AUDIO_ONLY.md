@@ -388,3 +388,5 @@ Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
 - Menu chuột phải Lên / Xuống vẫn giữ. Trợ giúp có mục "Kéo thả bài"; 4 chuỗi mới đã dịch 9 ngôn ngữ (dịch máy).
 - Cần thử trên máy: kéo trong cùng hàng / sang hàng khác / tới cuối lưới, kéo bài đang phát, kéo bài đang chọn sẵn sang playlist khác, kéo khi đang chờ "Chuyển bài", thả lại đúng chỗ cũ (không đổi gì), kéo file mp3 từ Explorer (vẫn thêm nhạc).
 
+**Gộp 14/12 (anh Tuấn đồng ý):** `mc-controls` (một chạm, logo trắng, sửa Lặp, kéo thả) và `fix-mac-open` (mở file .phatnhac bằng Finder, màn nhỏ MacBook 2015, tìm lại file dời chỗ; xem `docs/HANDOFF_FIX_MAC_OPEN.md`) đã gộp vào `audio-only`, không xung đột. Đã rà: g++ và clang biên dịch thử (không link) các file đổi cho bản Audio, Store và Pro (bản build trên Mac là Pro) không lỗi; phần mới không có code riêng cho Mac. `control_window.cpp` cần WebEngine nên không thử được ở đây. Phím F2/F3/F4 trên Mac: bàn phím Mac mặc định dùng F3/F4 cho Mission Control/Launchpad, cần giữ fn (hoặc đổi phím trong "Phím điều khiển").
+

@@ -9,6 +9,7 @@
 #else
 #include "control_window.h"
 #endif
+#include "file_open_app.h"
 #include "platform.h"
 #include "theme.h"
 
@@ -17,7 +18,6 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QFileOpenEvent>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTextStream>
@@ -56,29 +56,19 @@ using MainWindowT = AudioMainWindow;
 using MainWindowT = ControlWindow;
 #endif
 
-// macOS gửi file được bấm đúp trong Finder qua QFileOpenEvent (không qua argv).
-class FileOpenCatcher : public QObject
+// macOS: file bấm đúp trong Finder tới qua QFileOpenEvent (không qua argv) —
+// FileOpenApp (file_open_app.h) bắt từ lúc tạo app, không để rơi mất.
+template <typename W>
+static void hookFileOpen(FileOpenApp &app, W &window)
 {
-public:
-    explicit FileOpenCatcher(MainWindowT *w) : QObject(w), m_w(w) {}
-
-protected:
-    bool eventFilter(QObject *o, QEvent *e) override
-    {
-        if (e->type() == QEvent::FileOpen) {
-            const QString p = static_cast<QFileOpenEvent *>(e)->file();
-            if (!p.isEmpty()) {
-                MainWindowT *w = m_w;
-                QTimer::singleShot(0, w, [w, p]() { w->openProjectFile(p); });
-            }
-            return true;
-        }
-        return QObject::eventFilter(o, e);
-    }
-
-private:
-    MainWindowT *m_w;
-};
+    app.setLogger(&logLine);
+    const bool hadPending = app.setFileOpenHandler(&window, [&window](const QString &p) {
+        logLine("open from Finder: " + p);
+        window.openProjectFile(p);
+    });
+    if (hadPending)
+        window.skipAutoSaveRecovery(); // đang mở 1 file cụ thể -> không hỏi khôi phục bản nháp
+}
 
 #ifdef HTE_AUDIO_ONLY
 // ---------------------------------------------------------------------------
@@ -96,7 +86,7 @@ int main(int argc, char *argv[])
             qputenv("QT_SCALE_FACTOR", QByteArray::number(pct / 100.0, 'f', 2));
     }
 
-    QApplication app(argc, argv);
+    FileOpenApp app(argc, argv);
     QApplication::setApplicationName(QStringLiteral(HTE_APP_SETTINGS_NAME));
     QApplication::setOrganizationName(QStringLiteral(HTE_APP_ORG_NAME));
 
@@ -124,8 +114,8 @@ int main(int argc, char *argv[])
     logLine(QString("--- start (audio), args=%1 ---").arg(args.size()));
 
     AudioMainWindow window;
+    hookFileOpen(app, window);
     window.show();
-    app.installEventFilter(new FileOpenCatcher(&window));
 
     // Tham số: file nhạc / file dự án (.phatnhac) để mở sẵn; --audioplay phát bài đầu.
     QStringList files;
@@ -179,7 +169,7 @@ int main(int argc, char *argv[])
             qputenv("QT_SCALE_FACTOR", QByteArray::number(pct / 100.0, 'f', 2));
     }
 
-    QApplication app(argc, argv);
+    FileOpenApp app(argc, argv);
     QApplication::setApplicationName("Hải Tú Event");
     QApplication::setOrganizationName("Hai Tu Event");
 
@@ -203,8 +193,8 @@ int main(int argc, char *argv[])
     logLine(QString("--- start, args=%1 ---").arg(args.size()));
 
     ControlWindow window;
+    hookFileOpen(app, window);
     window.show();
-    app.installEventFilter(new FileOpenCatcher(&window));
 
     // Tham số test: các file media để thêm sẵn; --go tự bấm GO;
     // --screen N tự mở màn chiếu trên màn hình chỉ số N rồi GO.
