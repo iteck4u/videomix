@@ -1028,6 +1028,16 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>ELAPSED</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Moved “%1” to “%2” (its hotkey was removed because a track there already uses it).</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Moved “%1” to “%2”.</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1061,6 +1071,11 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;One-touch controls (while hosting)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC talk&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): lowers the music so the MC can talk; press again to bring it back. It stays down when the track changes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): the music fades out, then stops, with no abrupt cut. Press again while fading to cancel.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Chorus&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): jumps to the chorus of the playing track. To mark it, right-click the &lt;b&gt;Chorus&lt;/b&gt; button when the music reaches that part, or type the time in the track’s &lt;b&gt;⚙&lt;/b&gt;. Track cards with a chorus show &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Loop list&lt;/b&gt;: after the last track, starts again from the first. &lt;b&gt;Shuffle&lt;/b&gt;: the next track is picked at random, no repeats until the round ends. To loop one track: &lt;b&gt;At end of track → Loop&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Track change&lt;/b&gt; (1–10 s): when you change tracks by hand while playing, the old track fades out and the new one fades in. &lt;b&gt;Off&lt;/b&gt; = change at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Right-click&lt;/b&gt; each button to set the MC music level, the fade-out time and to &lt;b&gt;assign a key&lt;/b&gt;. The &lt;b&gt;Control keys&lt;/b&gt; button lists every key, including Next / Previous / Stop. One key does one thing: a key assigned to a track cannot go on a button, and the other way round.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Drag and drop tracks&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Drag a track card to another spot in the grid to change the order. A blue line shows where it will drop.&lt;/li&gt;&lt;li&gt;Drop a track card on a playlist name in the left column to move it to that playlist (at the end). A track that is playing keeps playing.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1083,6 +1098,11 @@ Wired devices usually need 0. Bluetooth speakers / headphones usually need about
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  Delete playlist</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Drag a track from the grid onto a playlist name to move it there</translation>
     </message>
 </context>
 <context>

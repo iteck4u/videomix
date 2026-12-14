@@ -47,7 +47,10 @@
 #include <QEvent>
 #include <QThreadPool>
 #include <QTime>
+#include <QSet>
 #include <QUuid>
+
+#include <climits>
 #include <QVBoxLayout>
 
 #include <vlc/vlc.h>
@@ -771,6 +774,15 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     connect(m_grid, &TrackGridWidget::deleteRequested, this, &AudioPage::deleteTrack);
     connect(m_grid, &TrackGridWidget::renameRequested, this, &AudioPage::renameTrack);
     connect(m_grid, &TrackGridWidget::moveRequested, this, &AudioPage::moveTrack);
+    connect(m_grid, &TrackGridWidget::reorderRequested, this, [this](int from, int before) {
+        Playlist *pl = activePlaylist();
+        if (pl && from >= 0 && from < pl->tracks.size())
+            moveTrackTo(pl->id, from, pl->tracks[from].id, pl->id, before);
+    });
+    connect(m_playlists, &PlaylistPanel::trackDropped, this,
+            [this](const QString &fromId, const QString &trackId, int fromIndex, const QString &toId) {
+                moveTrackTo(fromId, fromIndex, trackId, toId, INT_MAX); // vào cuối playlist đích
+            });
 
     setGlobalEnd("next");
     refreshAll();
@@ -804,6 +816,7 @@ void AudioPage::refreshAll()
         setUiIcon(m_playBtn, playing ? "pause" : "play", 16);
     }
     const int live = (pl && pl->id == m_livePlaylistId) ? m_live : -1;
+    m_grid->setPlaylistId(pl ? pl->id : QString());
     m_grid->refresh(pl ? pl->tracks : QVector<Track>(), m_armed, live, m_listeningKey, m_globalEnd);
 }
 
@@ -1173,6 +1186,103 @@ void AudioPage::moveTrack(int i, int d)
     if (pl->id == m_livePlaylistId)
         fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
     fix(m_listeningKey);
+    refreshAll();
+}
+
+void AudioPage::moveTrackTo(const QString &fromId, int from, const QString &trackId, const QString &toId, int before)
+{
+    Playlist *src = nullptr, *dst = nullptr;
+    for (Playlist &p : m_state->playlists) {
+        if (p.id == fromId)
+            src = &p;
+        if (p.id == toId)
+            dst = &p;
+    }
+    if (!src || !dst)
+        return;
+    // Chỉ số kéo có thể cũ (danh sách vừa đổi): tìm lại theo id bài.
+    if (from < 0 || from >= src->tracks.size() || (!trackId.isEmpty() && src->tracks[from].id != trackId)) {
+        from = -1;
+        for (int i = 0; i < src->tracks.size(); ++i)
+            if (src->tracks[i].id == trackId) {
+                from = i;
+                break;
+            }
+        if (from < 0)
+            return;
+    }
+    // Bài nào thiếu id / trùng id (dự án cũ, sửa tay) -> cấp id mới để tìm lại đúng bài.
+    {
+        QSet<QString> seen;
+        for (Playlist &p : m_state->playlists)
+            for (Track &t : p.tracks) {
+                if (t.id.isEmpty() || seen.contains(t.id))
+                    t.id = QUuid::createUuid().toString(QUuid::Id128);
+                seen.insert(t.id);
+            }
+    }
+    // Nhớ các bài đang được trỏ tới theo id, đổi chỗ xong thì tìm lại chỉ số.
+    auto idOf = [](const Playlist *p, int i) {
+        return (p && i >= 0 && i < p->tracks.size()) ? p->tracks[i].id : QString();
+    };
+    Playlist *act = activePlaylist();
+    Playlist *pend = nullptr;
+    for (Playlist &p : m_state->playlists)
+        if (p.id == m_pendingPlaylistId)
+            pend = &p;
+    const QString armedId = idOf(act, m_armed);
+    const QString liveId = idOf(livePlaylist(), m_live);
+    const QString pendId = m_pending == Pending::Switch ? idOf(pend, m_pendingIndex) : QString();
+    const QString listenId = idOf(act, m_listeningKey);
+
+    Track t = src->tracks.takeAt(from);
+    if (src == dst && before > from)
+        --before; // đã rút bài ra nên các bài sau lùi 1
+    before = qBound(0, before, int(dst->tracks.size()));
+    bool keyCleared = false;
+    if (src != dst && !t.hotkey.isEmpty())
+        for (const Track &o : dst->tracks)
+            if (o.hotkey == t.hotkey) { // phím tắt chỉ riêng trong một playlist
+                t.hotkey.clear();
+                keyCleared = true;
+                break;
+            }
+    const QString name = t.name;
+    dst->tracks.insert(before, t);
+
+    auto locate = [this](const QString &id, QString *plId) {
+        for (Playlist &p : m_state->playlists)
+            for (int i = 0; i < p.tracks.size(); ++i)
+                if (p.tracks[i].id == id) {
+                    if (plId)
+                        *plId = p.id;
+                    return i;
+                }
+        return -1;
+    };
+    if (!liveId.isEmpty()) // bài đang phát vẫn phát tiếp, kể cả khi đã sang playlist khác
+        m_live = locate(liveId, &m_livePlaylistId);
+    if (!pendId.isEmpty())
+        m_pendingIndex = locate(pendId, &m_pendingPlaylistId);
+    act = activePlaylist();
+    auto indexInActive = [act](const QString &id) {
+        if (act)
+            for (int i = 0; i < act->tracks.size(); ++i)
+                if (act->tracks[i].id == id)
+                    return i;
+        return -1;
+    };
+    const int n = act ? int(act->tracks.size()) : 0;
+    if (!armedId.isEmpty()) {
+        const int a = indexInActive(armedId);
+        m_armed = a >= 0 ? a : qMin(m_armed, n - 1); // bài đang chọn đã sang playlist khác
+    }
+    m_listeningKey = listenId.isEmpty() ? -1 : indexInActive(listenId);
+
+    if (src != dst)
+        emit status(keyCleared ? QCoreApplication::translate("AudioPage", "Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).").arg(name, dst->name)
+                               : QCoreApplication::translate("AudioPage", "Đã chuyển “%1” sang “%2”.").arg(name, dst->name),
+                    false);
     refreshAll();
 }
 

@@ -4,7 +4,16 @@
 #include "elide_label.h"
 
 #include <QCoreApplication>
+#include <QApplication>
 #include <QContextMenuEvent>
+#include <QDrag>
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
+#include <QFrame>
+#include <QMimeData>
+#include <QPainter>
+#include <QScrollBar>
 #include <QEvent>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -24,6 +33,24 @@ static QString fmt(qint64 ms)
     return t.hour() > 0 ? t.toString("h:mm:ss") : t.toString("mm:ss");
 }
 
+const char *TrackGridWidget::kTrackMime = "application/x-hte-audio-track";
+
+TrackGridWidget::DragInfo TrackGridWidget::readDrag(const QMimeData *md)
+{
+    DragInfo d;
+    if (!md || !md->hasFormat(QString::fromLatin1(kTrackMime)))
+        return d;
+    const QStringList parts = QString::fromUtf8(md->data(QString::fromLatin1(kTrackMime))).split(QLatin1Char('\n'));
+    if (parts.size() < 3)
+        return d;
+    d.playlistId = parts[0];
+    d.trackId = parts[1];
+    bool okIdx = false;
+    d.index = parts[2].toInt(&okIdx);
+    d.ok = okIdx && d.index >= 0;
+    return d;
+}
+
 TrackGridWidget::TrackGridWidget(QWidget *parent) : QWidget(parent)
 {
     auto *lay = new QVBoxLayout(this);
@@ -39,6 +66,16 @@ TrackGridWidget::TrackGridWidget(QWidget *parent) : QWidget(parent)
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     m_list->setFocusPolicy(Qt::NoFocus);
     lay->addWidget(m_list);
+
+    // Kéo thả đổi chỗ bài: thả vào khung lưới. File kéo từ Explorer vẫn đi tiếp lên
+    // cửa sổ chính (thêm nhạc) như cũ vì lưới bỏ qua dữ liệu không phải bài.
+    m_list->viewport()->setAcceptDrops(true);
+    m_list->viewport()->installEventFilter(this);
+    m_dropMark = new QFrame(m_list->viewport());
+    m_dropMark->setStyleSheet(QStringLiteral("background:%1; border-radius:2px;")
+                                  .arg(theme::color(theme::C::armed).name()));
+    m_dropMark->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_dropMark->hide();
 
     // Ô nhạc dùng setItemWidget nên list KHÔNG nhận được click/double-click —
     // bắt sự kiện chuột trực tiếp trên từng ô qua eventFilter.
@@ -60,12 +97,85 @@ void TrackGridWidget::showTileMenu(int idx, const QPoint &globalPos)
 
 bool TrackGridWidget::eventFilter(QObject *obj, QEvent *ev)
 {
+    if (obj == m_list->viewport()) {
+        switch (ev->type()) {
+        case QEvent::DragEnter:
+        case QEvent::DragMove: {
+            auto *de = static_cast<QDropEvent *>(ev);
+            const DragInfo d = readDrag(de->mimeData());
+            if (!d.ok || d.playlistId != m_playlistId) {
+                // không phải bài của playlist này (vd. file từ Explorer): để cửa sổ chính xử lý
+                hideDropMark();
+                de->ignore();
+                return true;
+            }
+            QRect mark;
+            dropIndexAt(de->position().toPoint(), &mark);
+            if (mark.isValid()) {
+                m_dropMark->setGeometry(mark);
+                m_dropMark->show();
+                m_dropMark->raise();
+            }
+            // gần mép trên / dưới: tự cuộn để kéo tới bài ngoài màn hình
+            const int y = de->position().toPoint().y();
+            const int h = m_list->viewport()->height();
+            QScrollBar *sb = m_list->verticalScrollBar();
+            if (y < 28)
+                sb->setValue(sb->value() - 18);
+            else if (y > h - 28)
+                sb->setValue(sb->value() + 18);
+            de->setDropAction(Qt::MoveAction);
+            de->accept();
+            return true;
+        }
+        case QEvent::DragLeave:
+            hideDropMark();
+            return false;
+        case QEvent::Drop: {
+            auto *de = static_cast<QDropEvent *>(ev);
+            hideDropMark();
+            const DragInfo d = readDrag(de->mimeData());
+            if (!d.ok || d.playlistId != m_playlistId) {
+                de->ignore();
+                return true;
+            }
+            const int before = dropIndexAt(de->position().toPoint(), nullptr);
+            de->setDropAction(Qt::MoveAction);
+            de->accept();
+            if (before >= 0 && before != d.index && before != d.index + 1)
+                emit reorderRequested(d.index, before);
+            return true;
+        }
+        default:
+            break;
+        }
+        return QWidget::eventFilter(obj, ev);
+    }
     auto *w = qobject_cast<QWidget *>(obj);
     if (w && w->objectName() == "trackTile") {
         const int idx = w->property("trackIndex").toInt();
         switch (ev->type()) {
+        case QEvent::MouseButtonPress: {
+            auto *me = static_cast<QMouseEvent *>(ev);
+            if (me->button() == Qt::LeftButton) {
+                m_pressPos = me->globalPosition().toPoint();
+                m_pressIdx = idx;
+            }
+            return false;
+        }
+        case QEvent::MouseMove: {
+            auto *me = static_cast<QMouseEvent *>(ev);
+            if ((me->buttons() & Qt::LeftButton) && m_pressIdx == idx
+                && (me->globalPosition().toPoint() - m_pressPos).manhattanLength() >= QApplication::startDragDistance()) {
+                m_pressIdx = -1;
+                startDrag(idx, w);
+                return true;
+            }
+            return false;
+        }
         case QEvent::MouseButtonRelease: {
             auto *me = static_cast<QMouseEvent *>(ev);
+            m_pressIdx = -1;
             if (me->button() == Qt::LeftButton)
                 emit armRequested(idx);
             return false;
@@ -86,6 +196,74 @@ bool TrackGridWidget::eventFilter(QObject *obj, QEvent *ev)
         }
     }
     return QWidget::eventFilter(obj, ev);
+}
+
+void TrackGridWidget::startDrag(int idx, QWidget *tile)
+{
+    if (idx < 0 || idx >= m_tracks.size() || m_playlistId.isEmpty())
+        return;
+    auto *md = new QMimeData;
+    md->setData(QString::fromLatin1(kTrackMime),
+                QStringLiteral("%1\n%2\n%3").arg(m_playlistId, m_tracks[idx].id).arg(idx).toUtf8());
+    auto *drag = new QDrag(this); // nguồn là lưới (ô sẽ bị dựng lại, lưới thì còn)
+    drag->setMimeData(md);
+    if (tile) {
+        // ảnh mờ của ô đang kéo, thu nhỏ một chút
+        const QPixmap src = tile->grab();
+        QPixmap pm(src.size() * 0.8);
+        pm.setDevicePixelRatio(src.devicePixelRatio());
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setOpacity(0.75);
+        p.drawPixmap(QRectF(QPointF(0, 0), pm.deviceIndependentSize()), src, QRectF(src.rect()));
+        p.end();
+        drag->setPixmap(pm);
+        const QSizeF ds = pm.deviceIndependentSize();
+        drag->setHotSpot(QPoint(int(ds.width() / 2), int(ds.height() / 2)));
+    }
+    drag->exec(Qt::MoveAction, Qt::MoveAction);
+    hideDropMark();
+}
+
+int TrackGridWidget::dropIndexAt(const QPoint &pos, QRect *markRect) const
+{
+    if (markRect)
+        *markRect = QRect();
+    const int n = m_list->count();
+    if (n == 0)
+        return 0;
+    // ô gần con trỏ nhất; nửa trái -> thả trước ô đó, nửa phải -> thả sau
+    int best = -1;
+    qint64 bestD = -1;
+    QRect bestR;
+    for (int i = 0; i < n; ++i) {
+        const QRect r = m_list->visualItemRect(m_list->item(i));
+        if (!r.isValid())
+            continue;
+        const int dx = pos.x() < r.left() ? r.left() - pos.x() : (pos.x() > r.right() ? pos.x() - r.right() : 0);
+        const int dy = pos.y() < r.top() ? r.top() - pos.y() : (pos.y() > r.bottom() ? pos.y() - r.bottom() : 0);
+        const qint64 d = qint64(dy) * 4 * dy + qint64(dx) * dx; // ưu tiên đúng hàng
+        if (best < 0 || d < bestD) {
+            best = i;
+            bestD = d;
+            bestR = r;
+        }
+    }
+    if (best < 0)
+        return n;
+    const bool after = pos.x() > bestR.center().x();
+    if (markRect) {
+        const int gap = qMax(2, m_list->spacing() / 2);
+        const int x = after ? bestR.right() + gap : bestR.left() - gap;
+        *markRect = QRect(x - 2, bestR.top(), 4, bestR.height());
+    }
+    return after ? best + 1 : best;
+}
+
+void TrackGridWidget::hideDropMark()
+{
+    if (m_dropMark)
+        m_dropMark->hide();
 }
 
 void TrackGridWidget::refresh(const QVector<Track> &tracks, int armed, int live, int listeningKey,

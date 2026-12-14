@@ -1028,6 +1028,16 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>DECORRIDO</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” movida para “%2” (o atalho foi removido porque uma faixa de lá já o usa).</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” movida para “%2”.</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1061,6 +1071,11 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Controles de um toque (durante a apresentação)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC fala&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): abaixa a música para o MC falar; pressione de novo para voltar. Continua baixa mesmo trocando de faixa.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): a música abaixa aos poucos e para, sem corte brusco. Pressione de novo durante o fade para cancelar.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Refrão&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): pula para o refrão da faixa atual. Para marcar: clique direito em &lt;b&gt;Refrão&lt;/b&gt; quando a música chegar nessa parte, ou digite o tempo no &lt;b&gt;⚙&lt;/b&gt; da faixa. Cartões com refrão mostram &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Repetir lista&lt;/b&gt;: depois da última faixa, volta à primeira. &lt;b&gt;Aleatório&lt;/b&gt;: a próxima faixa é escolhida ao acaso, sem repetir até o fim da rodada. Repetir uma faixa: &lt;b&gt;Ao terminar a faixa → Repetir&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Troca de faixa&lt;/b&gt; (1–10 s): ao trocar de faixa manualmente durante a reprodução, a anterior abaixa e a nova sobe. &lt;b&gt;Desligado&lt;/b&gt; = troca imediata.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clique direito&lt;/b&gt; em cada botão para ajustar o nível da música com o MC, o tempo do fade out e &lt;b&gt;atribuir uma tecla&lt;/b&gt;. O botão &lt;b&gt;Teclas de controle&lt;/b&gt; mostra todas as teclas, inclusive Próxima / Anterior / Parar. Uma tecla, uma função: tecla atribuída a uma faixa não vai para um botão, e vice-versa.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Arrastar e soltar faixas&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Arraste um cartão de faixa para outro lugar da grade para mudar a ordem. Uma linha azul mostra onde ele será solto.&lt;/li&gt;&lt;li&gt;Solte um cartão de faixa sobre o nome de uma playlist na coluna esquerda para movê-la para essa playlist (no final). A faixa que está tocando continua tocando.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1083,6 +1098,11 @@ Com fio, normalmente 0. Caixas / fones Bluetooth costumam precisar de uns 150–
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  Excluir lista</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Arraste uma faixa da grade até o nome de uma playlist para movê-la para lá</translation>
     </message>
 </context>
 <context>

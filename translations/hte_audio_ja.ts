@@ -1025,6 +1025,16 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>経過時間</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>「%1」を「%2」に移動しました（そちらの曲とショートカットが重なったため解除しました）。</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>「%1」を「%2」に移動しました。</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1058,6 +1068,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;ワンタッチ操作（進行中）&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC トーク&lt;/b&gt;（&lt;kbd&gt;F2&lt;/kbd&gt;）: MC が話せるよう音楽を下げ、もう一度押すと戻します。曲が変わっても下げたままです。&lt;/li&gt;&lt;li&gt;&lt;b&gt;フェードアウト&lt;/b&gt;（&lt;kbd&gt;F3&lt;/kbd&gt;）: 音楽を小さくしてから停止します。途切れません。フェード中にもう一度押すと取り消し。&lt;/li&gt;&lt;li&gt;&lt;b&gt;サビ&lt;/b&gt;（&lt;kbd&gt;F4&lt;/kbd&gt;）: 再生中の曲のサビへ移動します。設定方法: 曲がその部分に来たら &lt;b&gt;サビ&lt;/b&gt; ボタンを右クリック、または曲の &lt;b&gt;⚙&lt;/b&gt; で時間を入力。サビがある曲カードには &lt;b&gt;♪&lt;/b&gt; が表示されます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;リストをループ&lt;/b&gt;: 最後の曲の後、最初の曲に戻ります。&lt;b&gt;シャッフル&lt;/b&gt;: 次の曲をランダムに選び、一巡するまで繰り返しません。1 曲だけ繰り返す: &lt;b&gt;曲の終了時 → ループ&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;曲の切り替え&lt;/b&gt;（1〜10 秒）: 再生中に手動で曲を変えると、前の曲がフェードアウトし新しい曲がフェードインします。&lt;b&gt;オフ&lt;/b&gt; = 即切り替え。&lt;/li&gt;&lt;li&gt;各ボタンを&lt;b&gt;右クリック&lt;/b&gt;で、MC トーク中の音楽レベル、フェードアウト時間、&lt;b&gt;キーの割り当て&lt;/b&gt;を設定できます。&lt;b&gt;操作キー&lt;/b&gt;ボタンには、次 / 前 / 停止を含むすべてのキーが表示されます。1 つのキーは 1 つの操作だけ: 曲に割り当てたキーはボタンに使えず、その逆も同じです。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;曲のドラッグ＆ドロップ&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;曲カードをグリッド内の別の位置へドラッグすると順番を変えられます。青い線がドロップ位置を示します。&lt;/li&gt;&lt;li&gt;曲カードを左列のプレイリスト名にドロップすると、そのリストの末尾へ移動します。再生中の曲はそのまま再生されます。&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1080,6 +1095,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  プレイリストを削除</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>グリッドの曲をプレイリスト名にドラッグすると、そのリストへ移動します</translation>
     </message>
 </context>
 <context>

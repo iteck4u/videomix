@@ -1025,6 +1025,16 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>재생 시간</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”을(를) “%2”(으)로 옮겼습니다(그 목록의 곡과 단축키가 겹쳐 해제했습니다).</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1”을(를) “%2”(으)로 옮겼습니다.</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1058,6 +1068,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;원터치 조작 (진행 중)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC 멘트&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): MC가 말할 수 있게 음악을 낮추고, 다시 누르면 올립니다. 곡이 바뀌어도 낮춘 상태가 유지됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;페이드 아웃&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): 음악이 서서히 줄어든 뒤 멈춥니다. 뚝 끊기지 않습니다. 줄이는 중에 다시 누르면 취소됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;후렴&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): 재생 중인 곡의 후렴으로 이동합니다. 표시 방법: 음악이 그 부분에 왔을 때 &lt;b&gt;후렴&lt;/b&gt; 버튼을 우클릭하거나, 곡의 &lt;b&gt;⚙&lt;/b&gt;에 시간을 입력하세요. 후렴이 있는 곡 카드에는 &lt;b&gt;♪&lt;/b&gt;가 표시됩니다.&lt;/li&gt;&lt;li&gt;&lt;b&gt;목록 반복&lt;/b&gt;: 마지막 곡이 끝나면 첫 곡으로 돌아갑니다. &lt;b&gt;셔플&lt;/b&gt;: 다음 곡을 무작위로 고르며 한 바퀴가 끝날 때까지 반복하지 않습니다. 한 곡 반복: &lt;b&gt;곡이 끝나면 → 반복&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;곡 전환&lt;/b&gt; (1–10초): 재생 중 수동으로 곡을 바꾸면 이전 곡이 줄어든 뒤 새 곡이 커집니다. &lt;b&gt;끔&lt;/b&gt; = 바로 전환.&lt;/li&gt;&lt;li&gt;각 버튼을 &lt;b&gt;우클릭&lt;/b&gt;해 MC 멘트 중 음악 크기, 페이드 아웃 시간, &lt;b&gt;키 지정&lt;/b&gt;을 설정하세요. &lt;b&gt;제어 키&lt;/b&gt; 버튼에 다음 / 이전 / 정지를 포함한 모든 키가 나옵니다. 키 하나는 한 가지 일만: 곡에 지정한 키는 버튼에 쓸 수 없고, 그 반대도 마찬가지입니다.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;곡 끌어다 놓기&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;곡 카드를 그리드의 다른 위치로 끌면 순서가 바뀝니다. 파란 선이 놓일 위치를 보여 줍니다.&lt;/li&gt;&lt;li&gt;곡 카드를 왼쪽 열의 재생목록 이름에 놓으면 그 목록의 끝으로 옮겨집니다. 재생 중인 곡은 계속 재생됩니다.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1080,6 +1095,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  재생 목록 삭제</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>그리드의 곡을 재생목록 이름으로 끌어다 놓으면 그 목록으로 옮깁니다</translation>
     </message>
 </context>
 <context>

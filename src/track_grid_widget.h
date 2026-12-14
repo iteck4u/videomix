@@ -7,6 +7,8 @@
 #include <QWidget>
 
 class QListWidget;
+class QFrame;
+class QMimeData;
 
 class TrackGridWidget : public QWidget
 {
@@ -18,6 +20,19 @@ public:
     void setTileWidth(int width);
     // Cỡ chữ trong ô (tên bài, loại file, thời lượng): 80–160% so với chữ chuẩn.
     void setTextScale(int percent);
+    // Playlist đang hiện trong lưới (ghi vào dữ liệu kéo thả để biết bài kéo từ đâu).
+    void setPlaylistId(const QString &id) { m_playlistId = id; }
+
+    // Kéo thả bài: định dạng dữ liệu dùng chung với cột PLAYLIST.
+    static const char *kTrackMime;
+    struct DragInfo
+    {
+        QString playlistId;
+        QString trackId;
+        int index = -1;
+        bool ok = false;
+    };
+    static DragInfo readDrag(const QMimeData *md);
 
 signals:
     void armRequested(int index);
@@ -27,12 +42,17 @@ signals:
     void deleteRequested(int index);
     void renameRequested(int index);
     void moveRequested(int index, int delta);
+    // Kéo thả trong lưới: đưa bài ở `from` tới trước bài ở `before` (before = số bài: cuối list).
+    void reorderRequested(int from, int before);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override;
 
 private:
     void showTileMenu(int idx, const QPoint &globalPos);
+    void startDrag(int idx, QWidget *tile);
+    int dropIndexAt(const QPoint &viewportPos, QRect *markRect) const;
+    void hideDropMark();
     QListWidget *m_list = nullptr;
     QVector<Track> m_tracks;
     int m_tileWidth = 140;
@@ -41,4 +61,8 @@ private:
     int m_live = -1;
     int m_listeningKey = -1;
     QString m_globalEnd = QStringLiteral("next");
+    QString m_playlistId;
+    QPoint m_pressPos;     // nhấn chuột trên ô (để biết khi nào bắt đầu kéo)
+    int m_pressIdx = -1;
+    QFrame *m_dropMark = nullptr; // vạch chỗ thả
 };

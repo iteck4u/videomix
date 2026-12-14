@@ -1025,6 +1025,16 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>เล่นไปแล้ว</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ย้าย “%1” ไปที่ “%2” แล้ว (ลบปุ่มลัดออกเพราะซ้ำกับเพลงที่นั่น)</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ย้าย “%1” ไปที่ “%2” แล้ว</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1058,6 +1068,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;การควบคุมแบบกดครั้งเดียว (ระหว่างดำเนินรายการ)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;พิธีกรพูด&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): ลดเสียงเพลงให้พิธีกรพูด กดอีกครั้งเพื่อเพิ่มเสียงกลับ ยังคงลดอยู่แม้เปลี่ยนเพลง&lt;/li&gt;&lt;li&gt;&lt;b&gt;เฟดออก&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): เพลงค่อยๆ เบาลงแล้วหยุด ไม่ตัดกะทันหัน กดอีกครั้งระหว่างเฟดเพื่อยกเลิก&lt;/li&gt;&lt;li&gt;&lt;b&gt;ท่อนฮุก&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): ข้ามไปท่อนฮุกของเพลงที่กำลังเล่น วิธีมาร์ก: คลิกขวาปุ่ม &lt;b&gt;ท่อนฮุก&lt;/b&gt; เมื่อเพลงถึงท่อนนั้น หรือพิมพ์เวลาใน &lt;b&gt;⚙&lt;/b&gt; ของเพลง การ์ดเพลงที่มีท่อนฮุกจะแสดง &lt;b&gt;♪&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;วนทั้งลิสต์&lt;/b&gt;: จบเพลงสุดท้ายแล้วกลับไปเพลงแรก &lt;b&gt;สุ่มเพลง&lt;/b&gt;: สุ่มเพลงถัดไป ไม่ซ้ำจนครบรอบ เล่นซ้ำเพลงเดียว: &lt;b&gt;เมื่อจบเพลง → เล่นซ้ำ&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;เปลี่ยนเพลง&lt;/b&gt; (1–10 วิ): เมื่อเปลี่ยนเพลงเองขณะเล่น เพลงเดิมจะค่อยๆ เบาลงแล้วเพลงใหม่ค่อยๆ ดังขึ้น &lt;b&gt;ปิด&lt;/b&gt; = เปลี่ยนทันที&lt;/li&gt;&lt;li&gt;&lt;b&gt;คลิกขวา&lt;/b&gt; แต่ละปุ่มเพื่อปรับระดับเพลงขณะพิธีกรพูด เวลาเฟดออก และ &lt;b&gt;กำหนดปุ่ม&lt;/b&gt; ปุ่ม &lt;b&gt;ปุ่มควบคุม&lt;/b&gt; แสดงทุกปุ่ม รวมถึง ถัดไป / ก่อนหน้า / หยุด หนึ่งปุ่มใช้ได้กับงานเดียว: ปุ่มที่กำหนดให้เพลงแล้วจะใช้กับปุ่มควบคุมไม่ได้ และกลับกัน&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;ลากและวางเพลง&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;ลากการ์ดเพลงไปยังตำแหน่งอื่นในตารางเพื่อเปลี่ยนลำดับ เส้นสีฟ้าแสดงจุดที่จะวาง&lt;/li&gt;&lt;li&gt;วางการ์ดเพลงบนชื่อเพลย์ลิสต์ในคอลัมน์ซ้ายเพื่อย้ายเพลงไปยังเพลย์ลิสต์นั้น (ต่อท้ายรายการ) เพลงที่กำลังเล่นจะเล่นต่อ&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1080,6 +1095,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  ลบเพลย์ลิสต์</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>ลากเพลงจากตารางไปวางบนชื่อเพลย์ลิสต์เพื่อย้ายเพลงไปที่นั่น</translation>
     </message>
 </context>
 <context>

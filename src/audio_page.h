@@ -69,6 +69,9 @@ private:
     void renameTrack(int i);
     void deleteTrack(int i);
     void moveTrack(int i, int d);
+    // Kéo thả: chuyển bài `from` của playlist fromId tới trước vị trí `before` của
+    // playlist toId (cùng playlist = đổi chỗ). Giữ đúng bài đang phát / đang chọn / sắp chuyển.
+    void moveTrackTo(const QString &fromId, int from, const QString &trackId, const QString &toId, int before);
     void setGlobalEnd(const QString &v);
     bool handleAssignKey(QKeyEvent *e);
 

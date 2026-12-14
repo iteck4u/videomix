@@ -1025,6 +1025,16 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>已播放</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已將「%1」移到「%2」（快捷鍵與該清單中的曲目重複，已移除）。</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>已將「%1」移到「%2」。</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1058,6 +1068,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;一鍵控制（主持過程中）&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;主持人講話&lt;/b&gt;（&lt;kbd&gt;F2&lt;/kbd&gt;）：降低音樂讓主持人講話，再按一次恢復。切換曲目後仍保持降低。&lt;/li&gt;&lt;li&gt;&lt;b&gt;淡出&lt;/b&gt;（&lt;kbd&gt;F3&lt;/kbd&gt;）：音樂漸弱後停止，不會突然中斷。淡出過程中再按一次可取消。&lt;/li&gt;&lt;li&gt;&lt;b&gt;副歌&lt;/b&gt;（&lt;kbd&gt;F4&lt;/kbd&gt;）：跳到目前曲目的副歌。標記方法：音樂播到該處時右鍵點擊 &lt;b&gt;副歌&lt;/b&gt; 按鈕，或在曲目的 &lt;b&gt;⚙&lt;/b&gt; 中輸入時間。有副歌的曲目卡片顯示 &lt;b&gt;♪&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;清單循環&lt;/b&gt;：最後一首結束後回到第一首。&lt;b&gt;隨機播放&lt;/b&gt;：隨機選擇下一首，整輪結束前不重複。單曲循環：&lt;b&gt;曲目結束時 → 迴圈&lt;/b&gt;。&lt;/li&gt;&lt;li&gt;&lt;b&gt;切歌&lt;/b&gt;（1–10 秒）：播放中手動切歌時，舊曲目淡出，新曲目淡入。&lt;b&gt;關&lt;/b&gt; = 立即切換。&lt;/li&gt;&lt;li&gt;&lt;b&gt;右鍵點擊&lt;/b&gt;各按鈕可設定主持人講話時的音樂音量、淡出時間並&lt;b&gt;分配按鍵&lt;/b&gt;。&lt;b&gt;控制按鍵&lt;/b&gt;按鈕列出所有按鍵，包括下一首 / 上一首 / 停止。一個鍵只做一件事：已分配給曲目的鍵不能用於按鈕，反之亦然。&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;拖放曲目&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;將曲目卡片拖到網格中的其他位置即可調整順序，藍線顯示放下的位置。&lt;/li&gt;&lt;li&gt;將曲目卡片放到左欄的播放清單名稱上，即可移到該清單（放在最後）。正在播放的曲目會繼續播放。&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1080,6 +1095,11 @@ Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  刪除播放清單</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>從網格拖曳曲目到播放清單名稱上，即可移到該清單</translation>
     </message>
 </context>
 <context>

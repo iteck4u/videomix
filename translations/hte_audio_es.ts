@@ -1028,6 +1028,16 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>TRANSCURRIDO</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” se movió a “%2” (se quitó su atajo porque ya lo usa una pista allí).</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” se movió a “%2”.</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1061,6 +1071,11 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Controles de un toque (mientras presentas)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Habla el MC&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): baja la música para que hable el presentador; pulsa otra vez para subirla. Sigue baja aunque cambie la pista.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fundido de salida&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): la música baja poco a poco y se detiene, sin corte brusco. Pulsa otra vez durante el fundido para cancelar.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Estribillo&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): salta al estribillo de la pista actual. Para marcarlo: clic derecho en &lt;b&gt;Estribillo&lt;/b&gt; cuando la música llegue a esa parte, o escribe el tiempo en &lt;b&gt;⚙&lt;/b&gt; de la pista. Las tarjetas con estribillo muestran &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Repetir lista&lt;/b&gt;: tras la última pista vuelve a la primera. &lt;b&gt;Aleatorio&lt;/b&gt;: la siguiente pista se elige al azar, sin repetir hasta terminar la ronda. Repetir una pista: &lt;b&gt;Al terminar la pista → Repetir&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cambio de pista&lt;/b&gt; (1–10 s): al cambiar de pista a mano mientras suena, la anterior baja y la nueva sube. &lt;b&gt;Desactivado&lt;/b&gt; = cambio inmediato.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clic derecho&lt;/b&gt; en cada botón para ajustar el nivel de la música con el MC, el tiempo del fundido y &lt;b&gt;asignar una tecla&lt;/b&gt;. El botón &lt;b&gt;Teclas de control&lt;/b&gt; muestra todas las teclas, también Siguiente / Anterior / Detener. Una tecla, una función: una tecla asignada a una pista no puede ir a un botón, ni al revés.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Arrastrar y soltar pistas&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Arrastra una tarjeta de pista a otro lugar de la cuadrícula para cambiar el orden. Una línea azul indica dónde se soltará.&lt;/li&gt;&lt;li&gt;Suelta una tarjeta de pista sobre el nombre de una lista en la columna izquierda para moverla a esa lista (al final). La pista que está sonando sigue sonando.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1083,6 +1098,11 @@ Con cable suele ser 0. Altavoces / auriculares Bluetooth suelen necesitar unos 1
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  Eliminar lista</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Arrastra una pista de la cuadrícula al nombre de una lista para moverla allí</translation>
     </message>
 </context>
 <context>

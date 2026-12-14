@@ -379,3 +379,12 @@ Server cần trả JSON giống bản đầy đủ (`/update/hte/latest`):
 - Sửa: thêm `AudioEngine::restartAt(ms)` (dừng hẳn rồi mở lại bài đang phát từ in-point). `handleTrackEnd()` dùng nó khi lặp ở cuối file. Bài có out-point sớm hơn cuối file ≥1 s thì vẫn tua như cũ (VLC còn đang phát, nối liền).
 - Selftest thêm C7 (lặp phải phát lại đủ lần 2, chỗ nối ≤400 ms) và C8 (chỉ ghi lại cách lặp cũ để so). Chưa build.
 
+**Thêm 14/12: kéo thả bài (theo ý anh Tuấn), nhánh mc-controls, chưa build.**
+- Đổi thứ tự: kéo một thẻ bài trong lưới (`TrackGridWidget`) tới chỗ khác; vạch xanh (`m_dropMark`) chỉ chỗ thả, kéo gần mép trên/dưới thì lưới tự cuộn. Lưới phát `reorderRequested(from, before)`.
+- Sang playlist khác: thả thẻ bài lên tên playlist ở cột trái (`PlaylistPanel`, dòng được tô xanh khi kéo qua); bài vào **cuối** playlist đó. Panel phát `trackDropped(fromId, trackId, fromIndex, toId)`.
+- Cả hai đi qua `AudioPage::moveTrackTo()`: nhớ bài đang phát / đang chọn / sắp chuyển / đang chờ gán phím theo **id bài**, chuyển xong tìm lại chỉ số, nên bài đang phát vẫn phát tiếp (kể cả khi đã sang playlist khác, lúc đó "playlist đang phát" đổi theo). Bài thiếu id hoặc trùng id được cấp id mới trước khi chuyển.
+- Phím tắt bài chỉ riêng trong một playlist: bài chuyển sang mà trùng phím với bài ở đó thì bỏ phím của bài vừa chuyển và báo ở thanh trạng thái.
+- Dữ liệu kéo: mime `application/x-hte-audio-track` = `playlistId\ntrackId\nindex` (`TrackGridWidget::readDrag`). Kéo file từ Explorer vẫn đi lên cửa sổ chính để thêm nhạc như cũ. Khi app bị khoá (hết dùng thử bản Store) trang nhạc bị tắt nên không kéo được.
+- Menu chuột phải Lên / Xuống vẫn giữ. Trợ giúp có mục "Kéo thả bài"; 4 chuỗi mới đã dịch 9 ngôn ngữ (dịch máy).
+- Cần thử trên máy: kéo trong cùng hàng / sang hàng khác / tới cuối lưới, kéo bài đang phát, kéo bài đang chọn sẵn sang playlist khác, kéo khi đang chờ "Chuyển bài", thả lại đúng chỗ cũ (không đổi gì), kéo file mp3 từ Explorer (vẫn thêm nhạc).
+

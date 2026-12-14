@@ -1025,6 +1025,16 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>SUDAH DIPUTAR</translation>
     </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2” (bỏ phím tắt vì trùng với bài ở đó).</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” dipindahkan ke “%2” (tombol pintasnya dihapus karena sudah dipakai lagu di sana).</translation>
+    </message>
+    <message>
+        <source>Đã chuyển “%1” sang “%2”.</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>“%1” dipindahkan ke “%2”.</translation>
+    </message>
 </context>
 <context>
     <name>Help</name>
@@ -1058,6 +1068,11 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>&lt;h3&gt;Kontrol sekali tekan (saat memandu acara)&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;MC bicara&lt;/b&gt; (&lt;kbd&gt;F2&lt;/kbd&gt;): musik dikecilkan agar MC bisa bicara, tekan lagi untuk mengembalikan. Tetap kecil saat ganti lagu.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Fade out&lt;/b&gt; (&lt;kbd&gt;F3&lt;/kbd&gt;): musik mengecil lalu berhenti, tanpa terpotong. Tekan lagi saat mengecil untuk batal.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Reff&lt;/b&gt; (&lt;kbd&gt;F4&lt;/kbd&gt;): lompat ke reff lagu yang diputar. Cara menandai: klik kanan tombol &lt;b&gt;Reff&lt;/b&gt; saat musik sampai di bagian itu, atau ketik waktunya di &lt;b&gt;⚙&lt;/b&gt; lagu. Kartu lagu yang punya reff menampilkan &lt;b&gt;♪&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ulangi daftar&lt;/b&gt;: setelah lagu terakhir, kembali ke lagu pertama. &lt;b&gt;Acak lagu&lt;/b&gt;: lagu berikutnya dipilih acak, tidak diulang sampai satu putaran selesai. Ulangi satu lagu: &lt;b&gt;Saat lagu selesai → Ulangi&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ganti lagu&lt;/b&gt; (1–10 dtk): saat ganti lagu manual ketika memutar, lagu lama mengecil lalu lagu baru membesar. &lt;b&gt;Mati&lt;/b&gt; = langsung ganti.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Klik kanan&lt;/b&gt; tiap tombol untuk mengatur level musik saat MC bicara, durasi fade out, dan &lt;b&gt;mengatur tombol&lt;/b&gt;. Tombol &lt;b&gt;Tombol kontrol&lt;/b&gt; menampilkan semua tombol, termasuk Berikutnya / Sebelumnya / Hentikan. Satu tombol untuk satu fungsi: tombol yang dipakai lagu tidak bisa dipakai tombol kontrol, dan sebaliknya.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
+    <message>
+        <source>&lt;h3&gt;Kéo thả bài&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.&lt;/li&gt;&lt;li&gt;Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). Bài đang phát vẫn phát tiếp.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>&lt;h3&gt;Seret dan lepas lagu&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Seret kartu lagu ke tempat lain di grid untuk mengubah urutan. Garis biru menunjukkan tempat lagu akan dilepas.&lt;/li&gt;&lt;li&gt;Lepas kartu lagu di nama playlist pada kolom kiri untuk memindahkannya ke playlist itu (di akhir daftar). Lagu yang sedang diputar tetap berlanjut.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
 </context>
 <context>
     <name>PlaylistPanel</name>
@@ -1080,6 +1095,11 @@ Perangkat kabel biasanya 0. Speaker / headphone Bluetooth biasanya perlu sekitar
         <source>🗑  Xóa playlist</source>
         <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
         <translation>🗑  Hapus daftar putar</translation>
+    </message>
+    <message>
+        <source>Kéo một bài từ lưới thả vào tên playlist để chuyển bài sang đó</source>
+        <translatorcomment>Machine translation — needs review by a native speaker</translatorcomment>
+        <translation>Seret lagu dari grid ke nama playlist untuk memindahkannya ke sana</translation>
     </message>
 </context>
 <context>

@@ -153,5 +153,10 @@ QString helpHtmlAudio()
         "<b>Tắt</b> = đổi ngay.</li>"
         "<li><b>Chuột phải</b> từng nút để chỉnh mức nhạc khi MC nói, thời gian Fade out và <b>gán phím</b>. "
         "Nút <b>Phím điều khiển</b> liệt kê mọi phím, kể cả Bài kế / Bài trước / Dừng. Một phím chỉ dùng cho một việc: "
-        "phím đã gán cho bài thì không gán cho nút được, và ngược lại.</li></ul>");
+        "phím đã gán cho bài thì không gán cho nút được, và ngược lại.</li></ul>")
+        + QCoreApplication::translate("Help",
+        "<h3>Kéo thả bài</h3><ul>"
+        "<li>Kéo một thẻ bài tới chỗ khác trong lưới để đổi thứ tự. Vạch xanh chỉ chỗ sẽ thả.</li>"
+        "<li>Kéo thẻ bài thả vào tên một playlist ở cột trái để chuyển bài sang playlist đó (vào cuối danh sách). "
+        "Bài đang phát vẫn phát tiếp.</li></ul>");
 }
