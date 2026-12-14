@@ -134,6 +134,8 @@ private:
     SpectrumWidget *m_spectrum = nullptr;
     QActionGroup *m_specStyleGroup = nullptr; // menu kiểu phổ (bấm chữ PHỔ TẦN)
     QAction *m_specPeakAct = nullptr; // "Giữ đỉnh" trong menu PHỔ TẦN
+    // Đổi kiểu phổ tần ở MỘT chỗ: khung phổ, dấu chọn trong menu, "Giữ đỉnh", logo cạnh nút.
+    void applySpecStyle(int style);
     QComboBox *m_deviceBox = nullptr;
     QSpinBox *m_specOffset = nullptr; // bù lệch phổ (ms) cho card có độ trễ lớn (Bluetooth)
     QPushButton *m_prevBtn = nullptr;

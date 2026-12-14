@@ -258,16 +258,13 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         m_specLogo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
         m_specLogo->setAttribute(Qt::WA_TransparentForMouseEvents);
     }
-    auto syncPeakEnabled = [this]() {
-        const bool vu = m_spectrum->style() == SpectrumWidget::Vu;
-        m_specPeakAct->setEnabled(!vu);
-        m_specLogo->setVisible(vu);
-    };
-    syncPeakEnabled();
-    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this, syncPeakEnabled](QAction *a) {
-        m_spectrum->setStyle(a->data().toInt());
-        QSettings().setValue(QStringLiteral("audio/specStyle"), m_spectrum->style());
-        syncPeakEnabled();
+    // Kiểu đã chọn lần trước: đọc NGAY khi dựng (không chờ loadAppSettings).
+    applySpecStyle(QSettings().value(QStringLiteral("audio/specStyle"), int(SpectrumWidget::Bars)).toInt());
+    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this](QAction *a) {
+        applySpecStyle(a->data().toInt());
+        QSettings st;
+        st.setValue(QStringLiteral("audio/specStyle"), m_spectrum->style());
+        st.sync(); // ghi ngay, không chờ lúc thoát
     });
     specHdr->setMenu(specMenu);
     auto *specHdrRow = new QHBoxLayout;
@@ -1309,14 +1306,10 @@ void AudioPage::loadAppSettings()
         m_specOffset->setValue(s.value("specOffsetMs").toInt());
     if (s.contains("topHeight"))
         m_savedTopH = s.value("topHeight").toInt();
-    if (m_spectrum && s.contains("specStyle")) {
-        m_spectrum->setStyle(s.value("specStyle").toInt());
-        if (m_specStyleGroup)
-            for (QAction *a : m_specStyleGroup->actions())
-                a->setChecked(a->data().toInt() == m_spectrum->style());
-        if (m_specPeakAct)
-            m_specPeakAct->setEnabled(m_spectrum->style() != SpectrumWidget::Vu);
-    }
+    if (m_spectrum && s.contains("specStyle"))
+        applySpecStyle(s.value("specStyle").toInt());
+    if (m_specPeakAct && s.contains("specPeakHold"))
+        m_specPeakAct->setChecked(s.value("specPeakHold").toBool());
     m_tileWidthVal = qBound(110, s.value("tileWidth", m_tileWidthVal).toInt(), 220);
     m_tileFontPct = qBound(80, s.value("tileFontPct", m_tileFontPct).toInt(), 160);
     if (m_grid) {
@@ -1360,6 +1353,10 @@ void AudioPage::saveAppSettings()
     }
     if (m_specOffset)
         s.setValue("specOffsetMs", m_specOffset->value());
+    if (m_spectrum)
+        s.setValue("specStyle", m_spectrum->style());
+    if (m_specPeakAct)
+        s.setValue("specPeakHold", m_specPeakAct->isChecked());
     s.setValue("tileWidth", m_tileWidthVal);
     s.setValue("tileFontPct", m_tileFontPct);
     s.setValue("duckPct", m_duckPct);
@@ -1374,6 +1371,22 @@ void AudioPage::saveAppSettings()
         s.setValue(ctlId(c), m_ctlKeys[c]);
     s.endGroup();
     s.endGroup();
+}
+
+void AudioPage::applySpecStyle(int style)
+{
+    if (!m_spectrum)
+        return;
+    m_spectrum->setStyle(style); // tự kẹp vào khoảng hợp lệ
+    const int cur = m_spectrum->style();
+    if (m_specStyleGroup)
+        for (QAction *a : m_specStyleGroup->actions())
+            a->setChecked(a->data().toInt() == cur);
+    const bool vu = cur == SpectrumWidget::Vu;
+    if (m_specPeakAct)
+        m_specPeakAct->setEnabled(!vu); // giữ đỉnh chỉ cho kiểu dạng cột
+    if (m_specLogo)
+        m_specLogo->setVisible(vu); // VU không có logo chìm -> hiện logo cạnh nút
 }
 
 void AudioPage::refreshDeviceBox()
