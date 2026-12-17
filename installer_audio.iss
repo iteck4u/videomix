@@ -5,7 +5,7 @@
 ; Workflow windows-audio.yml dựng sẵn dist\HTEAudio rồi chạy ISCC installer_audio.iss.
 
 #define AppName "HTE ProPlayer Audio"
-#define AppVersion "0.8.1"
+#define AppVersion "0.8.2"
 #define AppExe "HTEAudio.exe"
 
 [Setup]

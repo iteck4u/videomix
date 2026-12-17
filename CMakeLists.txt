@@ -3,7 +3,7 @@ project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
 # Số phiên bản app: đổi Ở ĐÂY là đủ cho tiêu đề app, hộp Giới thiệu, bản Mac (Info.plist).
 # Windows: nhớ đổi cùng lúc resources/app.rc và installer.iss (AppVersion).
-set(HTE_VERSION "0.8.1")
+set(HTE_VERSION "0.8.2")
 
 # --- Bản CHỈ ÂM THANH (cho Microsoft Store, sau này Mac App Store) ---
 # cmake -DHTE_AUDIO_ONLY=ON ... -> chỉ có trang Âm thanh: bỏ hướng Video, màn

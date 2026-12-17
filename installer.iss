@@ -2,7 +2,7 @@
 ; Chạy qua package.ps1 (đã dựng sẵn thư mục dist\HaiTuEvent).
 
 #define AppName "HTE ProPlayer"
-#define AppVersion "0.8.1"
+#define AppVersion "0.8.2"
 #define AppExe "hai_tu_event.exe"
 
 [Setup]
