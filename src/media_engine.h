@@ -102,6 +102,18 @@ private:
                             unsigned *pitches, unsigned *lines);
     static void cbCleanup(void *opaque);
 
+    // Player hiện tại nối vào engine qua 1 "sink" riêng. Khi bỏ player cũ (nguồn
+    // capture), sink bị đánh dấu chết: callback của player cũ ghi vào buffer giả,
+    // không đụng khung của engine nữa -> có thể stop/release player cũ ở thread nền.
+    struct VideoSink;
+    libvlc_media_player_t *createPlayer();
+    // Bỏ player hiện tại: stop + release ở THREAD NỀN (dshow của vài thiết bị ảo như
+    // NDI Webcam có thể treo trong stop nhiều giây hoặc mãi) rồi tạo player mới.
+    void retirePlayerAsync();
+    VideoSink *m_sink = nullptr;
+    QByteArray m_outDevId;      // nhớ card âm thanh để áp lại cho player mới
+    bool m_outDevSet = false;
+
     libvlc_instance_t *m_vlc = nullptr;
     libvlc_media_player_t *m_player = nullptr;
     QTimer *m_pollTimer = nullptr;

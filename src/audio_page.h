@@ -13,11 +13,15 @@ class SeekBar;
 class SpectrumWidget;
 class TrackGridWidget;
 class WaveformWidget;
+class QActionGroup;
 class QComboBox;
+class QSpinBox;
 class QKeyEvent;
 class QLabel;
 class QPushButton;
 class QSlider;
+class QSplitter;
+class QEvent;
 
 class AudioPage : public QWidget
 {
@@ -36,6 +40,9 @@ public:
     bool isLive() const { return m_live >= 0; } // đang phát nhạc
     void loadAppSettings(); // QSettings nhóm "audio"
     void saveAppSettings();
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *ev) override;
 
 signals:
     void status(const QString &text, bool isError);
@@ -61,14 +68,35 @@ private:
     bool handleAssignKey(QKeyEvent *e);
     // MỘT hàm seek dùng chung cho waveform + thanh tiến trình (không bao giờ lệch).
     void seekAudio(qint64 ms);
+    void refreshDeviceBox(); // đổ lại danh sách card, giữ card đang chọn
+
+    void applyTopCompact(bool compact); // màn nhỏ: thu gọn khu sóng nhạc / phổ / đếm ngược
+    void initTopSplit();
+    void setSizeMode(bool font);        // false = Cỡ ô, true = Cỡ chữ
+    void updateSizeLabels();                // đặt chiều cao khu trên lần đầu (nhỏ, hoặc theo lần kéo trước)
 
     AppState *m_state = nullptr;
     AudioEngine *m_engine = nullptr;
+    QSplitter *m_vsplit = nullptr;
+    QSlider *m_tileSizeSlider = nullptr; // 1 thanh: cỡ ô HOẶC cỡ chữ (theo m_sizeModeBtn)
+    QPushButton *m_sizeModeBtn = nullptr;
+    QLabel *m_sizeValueLbl = nullptr;
+    bool m_sizeModeFont = false;
+    int m_tileWidthVal = 140;
+    int m_tileFontPct = 100;      // kéo được giữa khu trên và danh sách nhạc
+    QWidget *m_topWrap = nullptr;
+    QLabel *m_cdLbl = nullptr;
+    QWidget *m_srKey = nullptr;
+    bool m_topCompact = false;
+    bool m_vsplitInit = false;
+    int m_savedTopH = -1;
     PlaylistPanel *m_playlists = nullptr;
     TrackGridWidget *m_grid = nullptr;
     WaveformWidget *m_wave = nullptr;
     SpectrumWidget *m_spectrum = nullptr;
+    QActionGroup *m_specStyleGroup = nullptr; // menu kiểu phổ (bấm chữ PHỔ TẦN)
     QComboBox *m_deviceBox = nullptr;
+    QSpinBox *m_specOffset = nullptr; // bù lệch phổ (ms) cho card có độ trễ lớn (Bluetooth)
     QPushButton *m_prevBtn = nullptr;
     QPushButton *m_playBtn = nullptr;
     QPushButton *m_stopBtn = nullptr;

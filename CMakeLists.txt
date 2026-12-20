@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
 project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
+# Số phiên bản app: đổi Ở ĐÂY là đủ cho tiêu đề app, hộp Giới thiệu, bản Mac (Info.plist).
+# Windows: nhớ đổi cùng lúc resources/app.rc và installer.iss (AppVersion).
+set(HTE_VERSION "0.8.2")
 option(HTE_AUDIO_ONLY "Build macOS variant that starts directly in Audio mode" OFF)
 
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
@@ -109,6 +112,9 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/track.h
     src/audio_engine.cpp
     src/audio_engine.h
+    src/audio_output.cpp
+    src/audio_selftest.cpp src/audio_selftest.h
+    src/audio_output.h
     src/spectrum_analyzer.cpp
     src/spectrum_analyzer.h
     src/waveform_widget.cpp
@@ -117,6 +123,8 @@ qt_add_executable(hai_tu_event WIN32 MACOSX_BUNDLE
     src/waveform_analyzer.h
     src/seek_bar.cpp
     src/seek_bar.h
+    src/volume_slider.cpp
+    src/volume_slider.h
     src/spectrum_widget.cpp
     src/spectrum_widget.h
     src/playlist_panel.cpp
@@ -176,8 +184,8 @@ if(APPLE)
         OUTPUT_NAME "HaiTuEvent"
         MACOSX_BUNDLE_BUNDLE_NAME "Hải Tú Event"
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.haituevent.proplayer"
-        MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${HTE_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${HTE_VERSION}"
         MACOSX_BUNDLE_ICON_FILE "app.icns"
         # Info.plist riêng: khai loại file .phatnhac để Finder mở bằng app
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/Info.plist.in"
@@ -211,7 +219,7 @@ else()
     set(_ffmpeg_path "${CMAKE_SOURCE_DIR}/third_party/ffmpeg/ffmpeg.exe")
 endif()
 target_compile_definitions(hai_tu_event PRIVATE
-    HTE_APP_VERSION="0.7.0"
+    HTE_APP_VERSION="${HTE_VERSION}"
     HAITU_VLC_PLUGIN_PATH="${LIBVLC_DIR}/plugins"
     HAITU_FFMPEG_PATH="${_ffmpeg_path}")
 

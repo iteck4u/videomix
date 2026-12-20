@@ -1,3 +1,4 @@
+#include "volume_slider.h"
 #include "audio_page.h"
 #include "theme.h"
 
@@ -14,6 +15,7 @@
 #include "app_icons.h"
 #include "waveform_widget.h"
 
+#include <QActionGroup>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
@@ -31,8 +33,16 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSlider>
+#include <QSpinBox>
 #include <QSplitter>
+#include <QMenu>
+#include <QWidgetAction>
+#include <QToolButton>
+#include <QTimer>
+#include <QStyle>
+#include <QEvent>
 #include <QThreadPool>
 #include <QTime>
 #include <QUuid>
@@ -92,35 +102,40 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     topWrap->setObjectName("audioTop");
     auto *topLayout = new QVBoxLayout(topWrap);
     topLayout->setContentsMargins(0, 0, 0, 0);
-    // Cao đủ cho cột brand bên trái (2 nút ghost + nhãn 2 dòng + lưới 6 nút
-    // transport 3 hàng) — 196 trước đây quá thấp -> lưới nút bị ép co, nền nút
-    // (min-height) tràn ra ngoài ô và ĐÈ LÊN NHAU.
-    topWrap->setMinimumHeight(240);
+    // Khu trên gọn để màn laptop nhỏ (1366x768) còn chỗ cho danh sách nhạc: cột
+    // brand xếp 2 nút ghost cạnh nhau + lưới transport 2 hàng x 3 nút, nên 150 px
+    // vẫn không đè nút. Muốn to hơn thì kéo thanh chia (m_vsplit) xuống.
+    topWrap->setMinimumHeight(150);
+    m_topWrap = topWrap;
     topLayout->addWidget(topRow);
 
     // -- cột brand + nút điều khiển --
     auto *brandCol = new QWidget;
     brandCol->setObjectName("playlistCol");
-    brandCol->setMinimumWidth(110);
+    brandCol->setMinimumWidth(124);
     auto *bcv = new QVBoxLayout(brandCol);
     bcv->setContentsMargins(8, 6, 8, 6);
-    bcv->setSpacing(theme::kSp8); // nút Đổi hướng / Hướng dẫn / lưới nút: cách >= 8
-    auto *backBtn = new QPushButton("Đổi hướng");
+    bcv->setSpacing(6);
+    // 2 nút ghost nằm CẠNH NHAU, chỉ icon (chữ ở tooltip) -> cột brand thấp hơn.
+    auto *ghostRow = new QHBoxLayout;
+    ghostRow->setSpacing(theme::kSp8);
+    auto *backBtn = new QPushButton;
     backBtn->setObjectName("ghostBtn");
     setUiIcon(backBtn, "arrow-left");
+    backBtn->setToolTip("Đổi hướng");
+    backBtn->setAccessibleName("Đổi hướng");
     connect(backBtn, &QPushButton::clicked, this, &AudioPage::backRequested);
-    bcv->addWidget(backBtn);
-    auto *helpBtn = new QPushButton("Hướng dẫn");
+    ghostRow->addWidget(backBtn, 1);
+    auto *helpBtn = new QPushButton;
     helpBtn->setObjectName("ghostBtn");
     setUiIcon(helpBtn, "circle-question-mark");
+    helpBtn->setToolTip("Hướng dẫn");
+    helpBtn->setAccessibleName("Hướng dẫn");
     connect(helpBtn, &QPushButton::clicked, this,
             [this]() { showHelp(this, "Hướng dẫn — Âm thanh", helpHtmlAudio()); });
-    bcv->addWidget(helpBtn);
-    auto *aBrand = new QLabel("HTE ProPlayer");
-    aBrand->setObjectName("brandMark");
-    aBrand->setAlignment(Qt::AlignCenter);
-    aBrand->setWordWrap(true);
-    bcv->addWidget(aBrand);
+    ghostRow->addWidget(helpBtn, 1);
+    bcv->addLayout(ghostRow);
+    // Logo "HTE ProPlayer" giờ nằm chìm trong nền khung PHỔ TẦN (SpectrumWidget).
     auto *tbGrid = new QGridLayout;
     tbGrid->setSpacing(theme::kSp8); // tách rời rõ ràng, không để nút chạm/đè nhau
     m_prevBtn = new QPushButton;
@@ -150,12 +165,13 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     // Nút chỉ có icon -> đặt tên cho trình đọc màn hình (trùng tooltip).
     for (auto *b : {m_prevBtn, m_playBtn, m_stopBtn, m_nextBtn, addBtn, m_muteBtn})
         b->setAccessibleName(b->toolTip());
+    // 2 hàng x 3 nút (trước là 3 hàng x 2) -> thấp hơn 1 hàng nút.
     tbGrid->addWidget(m_prevBtn, 0, 0);
     tbGrid->addWidget(m_playBtn, 0, 1);
+    tbGrid->addWidget(m_nextBtn, 0, 2);
     tbGrid->addWidget(m_stopBtn, 1, 0);
-    tbGrid->addWidget(m_nextBtn, 1, 1);
-    tbGrid->addWidget(m_muteBtn, 2, 0);
-    tbGrid->addWidget(addBtn, 2, 1);
+    tbGrid->addWidget(m_muteBtn, 1, 1);
+    tbGrid->addWidget(addBtn, 1, 2);
     bcv->addLayout(tbGrid);
     bcv->addStretch();
     topRow->addWidget(brandCol);
@@ -183,10 +199,29 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *scv = new QVBoxLayout(specCol);
     scv->setContentsMargins(10, 10, 10, 10);
     scv->setSpacing(6);
-    auto *specHdr = new QLabel("PHỔ TẦN");
-    specHdr->setObjectName("sectionLabel");
-    scv->addWidget(specHdr);
+    // Chữ "PHỔ TẦN" là 1 nút nổi: bấm vào chọn kiểu vẽ phổ (lưu lại giữa các lần mở)
     m_spectrum = new SpectrumWidget(this);
+    auto *specHdr = new QToolButton;
+    specHdr->setObjectName("specTitleBtn");
+    specHdr->setText(QStringLiteral("PHỔ TẦN  ▾"));
+    specHdr->setCursor(Qt::PointingHandCursor);
+    specHdr->setPopupMode(QToolButton::InstantPopup);
+    auto *specMenu = new QMenu(specHdr);
+    m_specStyleGroup = new QActionGroup(specMenu);
+    const QStringList styleNames = SpectrumWidget::styleNames();
+    for (int i = 0; i < styleNames.size(); ++i) {
+        QAction *a = specMenu->addAction(styleNames.at(i));
+        a->setCheckable(true);
+        a->setData(i);
+        a->setChecked(i == m_spectrum->style());
+        m_specStyleGroup->addAction(a);
+    }
+    connect(m_specStyleGroup, &QActionGroup::triggered, this, [this](QAction *a) {
+        m_spectrum->setStyle(a->data().toInt());
+        QSettings().setValue(QStringLiteral("audio/specStyle"), m_spectrum->style());
+    });
+    specHdr->setMenu(specMenu);
+    scv->addWidget(specHdr, 0, Qt::AlignLeft);
     scv->addWidget(m_spectrum, 1);
     topRow->addWidget(specCol);
 
@@ -209,9 +244,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     cdLbl->setObjectName("sectionLabel");
     cdLbl->setAlignment(Qt::AlignCenter);
     icv->addWidget(cdLbl);
-    icv->addSpacing(6);
-    auto infoRow = [&](const QString &k, QLabel *&val) {
-        auto *r = new QHBoxLayout;
+    m_cdLbl = cdLbl;
+    auto infoRow = [&](const QString &k, QLabel *&val) -> QWidget * {
+        auto *rw = new QWidget;
+        auto *r = new QHBoxLayout(rw);
+        r->setContentsMargins(0, 0, 0, 0);
         auto *kl = new QLabel(k);
         kl->setObjectName("dimLabel");
         val = new QLabel("—");
@@ -219,10 +256,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         r->addWidget(kl);
         r->addStretch();
         r->addWidget(val);
-        icv->addLayout(r);
+        icv->addWidget(rw);
+        return rw;
     };
     infoRow("Tổng thời lượng", m_totalDur);
-    infoRow("Sample rate", m_sampleRate);
+    m_srKey = infoRow("Sample rate", m_sampleRate);
     infoRow("Kết thúc bài", m_endModeLbl);
     icv->addStretch();
     topRow->addWidget(infoCol);
@@ -230,11 +268,22 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     topRow->setSizes({132, 500, 200, 220});
     for (int i = 1; i < topRow->count(); ++i)
         topRow->handle(i)->setToolTip("Kéo để thay đổi độ rộng cột");
-    root->addWidget(topWrap);
-    auto *topDivider = new QFrame;
-    topDivider->setObjectName("sectionDivider");
-    topDivider->setFrameShape(QFrame::HLine);
-    root->addWidget(topDivider);
+    // Thanh chia KÉO ĐƯỢC giữa khu trên và danh sách nhạc: mặc định khu trên nhỏ,
+    // ai muốn to thì kéo xuống; vị trí được nhớ (QSettings audio/topHeight).
+    m_vsplit = new QSplitter(Qt::Vertical);
+    m_vsplit->setObjectName("audioVSplit");
+    m_vsplit->setChildrenCollapsible(false);
+    m_vsplit->setHandleWidth(8);
+    m_vsplit->addWidget(topWrap);
+    topWrap->installEventFilter(this);
+    m_vsplit->installEventFilter(this);
+    connect(m_vsplit, &QSplitter::splitterMoved, this, [this]() {
+        if (!m_vsplitInit)
+            return;
+        m_savedTopH = m_vsplit->sizes().value(0, -1);
+        QSettings s;
+        s.setValue(QStringLiteral("audio/topHeight"), m_savedTopH);
+    });
 
     // Tua: waveform (Phần A) và thanh tiến trình (Phần B) dùng CHUNG seekAudio().
     // Bấm/kéo ở bên nào cũng cập nhật NGAY cả 2 (Phần C).
@@ -264,37 +313,57 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *gridHdr = new QHBoxLayout;
     auto *gridTitle = new QLabel("DANH SÁCH NHẠC");
     gridTitle->setObjectName("sectionLabel");
-    auto *tileSizeTitle = new QLabel("Cỡ ô");
-    tileSizeTitle->setObjectName("dimLabel");
+    // MỘT thanh kéo dùng chung cho 2 việc: nút bên trái đổi qua lại giữa
+    // "Cỡ thẻ" (bề rộng thẻ bài, px) và "Cỡ chữ" (chữ trong ô, %). Tên nút + đơn vị đổi theo
+    // nên luôn thấy đang chỉnh cái gì. Cỡ chữ chỉ đổi chữ trong danh sách nhạc;
+    // Tệp > Cỡ giao diện mới là phóng/thu cả app.
+    m_sizeModeBtn = new QPushButton;
+    m_sizeModeBtn->setObjectName("ghostBtn");
+    m_sizeModeBtn->setCursor(Qt::PointingHandCursor);
     auto *tileSizeSlider = new QSlider(Qt::Horizontal);
-    tileSizeSlider->setRange(110, 220);
-    tileSizeSlider->setValue(140);
+    m_tileSizeSlider = tileSizeSlider;
     tileSizeSlider->setFixedWidth(120);
-    tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to ô bài hát");
-    auto *tileSizeValue = new QLabel("140 px");
-    tileSizeValue->setObjectName("mono");
+    m_sizeValueLbl = new QLabel;
+    m_sizeValueLbl->setObjectName("mono");
+    m_sizeValueLbl->setMinimumWidth(m_sizeValueLbl->fontMetrics().horizontalAdvance("220 px") + 4);
+    connect(m_sizeModeBtn, &QPushButton::clicked, this, [this]() { setSizeMode(!m_sizeModeFont); });
+    connect(tileSizeSlider, &QSlider::valueChanged, this, [this](int v) {
+        if (m_sizeModeFont) {
+            m_tileFontPct = v;
+            if (m_grid)
+                m_grid->setTextScale(v);
+        } else {
+            m_tileWidthVal = v;
+            if (m_grid)
+                m_grid->setTileWidth(v);
+        }
+        updateSizeLabels();
+    });
+    setSizeMode(false);
     auto *gridAdd = new QPushButton("Thêm nhạc");
     gridAdd->setObjectName("primaryBtn");
     setUiIcon(gridAdd, "list-music");
     gridHdr->addWidget(gridTitle);
     gridHdr->addStretch();
-    gridHdr->addWidget(tileSizeTitle);
+    gridHdr->addWidget(m_sizeModeBtn);
     gridHdr->addWidget(tileSizeSlider);
-    gridHdr->addWidget(tileSizeValue);
+    gridHdr->addWidget(m_sizeValueLbl);
     gridHdr->addWidget(gridAdd);
     gcv->addLayout(gridHdr);
     m_grid = new TrackGridWidget(this);
-    connect(tileSizeSlider, &QSlider::valueChanged, this, [this, tileSizeValue](int width) {
-        m_grid->setTileWidth(width);
-        tileSizeValue->setText(QString::number(width) + " px");
-    });
     gcv->addWidget(m_grid, 1);
     midRow->addWidget(gridCol);
     midRow->setStretchFactor(1, 1);
     midRow->setSizes({200, 900});
     for (int i = 1; i < midRow->count(); ++i)
         midRow->handle(i)->setToolTip("Kéo để thay đổi độ rộng cột");
-    root->addWidget(midRow, 1);
+    midRow->setMinimumHeight(160);
+    m_vsplit->addWidget(midRow);
+    m_vsplit->setStretchFactor(0, 0);
+    m_vsplit->setStretchFactor(1, 1);
+    m_vsplit->handle(1)->setToolTip("Kéo lên/xuống để thu nhỏ hoặc phóng to khu sóng nhạc và phổ tần");
+    m_vsplit->handle(1)->setCursor(Qt::SplitVCursor);
+    root->addWidget(m_vsplit, 1);
     auto *bottomDivider = new QFrame;
     bottomDivider->setObjectName("sectionDivider");
     bottomDivider->setFrameShape(QFrame::HLine);
@@ -307,7 +376,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     auto *deviceRow = new QHBoxLayout;
     deviceRow->setSpacing(8);
     deviceRow->addWidget(new QLabel("Âm lượng"));
-    m_vol = new QSlider(Qt::Horizontal);
+    m_vol = new VolumeSlider; // vạch đỏ + khựng ở 100%
     m_vol->setRange(0, 150);
     m_vol->setValue(90);
     m_vol->setMinimumWidth(70);
@@ -325,6 +394,16 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_deviceBox->setMinimumWidth(100);
     m_deviceBox->setMaximumWidth(300);
     deviceRow->addWidget(m_deviceBox, 1);
+    m_specOffset = new QSpinBox;
+    m_specOffset->setRange(-500, 1000);
+    m_specOffset->setSingleStep(10);
+    m_specOffset->setSuffix(QStringLiteral(" ms"));
+    m_specOffset->setValue(0);
+    m_specOffset->setToolTip(QStringLiteral(
+        "Lệch phổ tần so với tiếng. Phổ chạy TRƯỚC tiếng thì tăng số, chạy SAU thì giảm.\n"
+        "Card thường để 0. Loa / tai nghe Bluetooth thường cần khoảng 150–250 ms."));
+    deviceRow->addWidget(new QLabel("Lệch phổ"));
+    deviceRow->addWidget(m_specOffset);
     deviceRow->addStretch(1);
     deviceRow->addWidget(new QLabel("Khi hết bài"));
     m_endNext = new QPushButton("Kế tiếp");
@@ -403,8 +482,11 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
     m_spectrum->setAnalyzer(m_engine->analyzer());
     m_engine->setMasterVolume(m_vol->value());
 
-    for (const auto &d : m_engine->outputDevices())
-        m_deviceBox->addItem(d.second, d.first);
+    refreshDeviceBox();
+    connect(m_engine, &AudioEngine::devicesChanged, this, &AudioPage::refreshDeviceBox);
+    connect(m_engine, &AudioEngine::notice, this, [this](const QString &m) { emit status(m, true); });
+    connect(m_specOffset, qOverload<int>(&QSpinBox::valueChanged), this,
+            [this](int v) { m_engine->setSpectrumOffsetMs(v); });
 
     connect(m_engine, &AudioEngine::errorOccurred, this,
             [this](const QString &m) { emit status(m, true); });
@@ -468,8 +550,14 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         m_muteBtn->setAccessibleName(m_muteBtn->toolTip());
         m_engine->setMasterVolume(v);
     });
-    connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int) {
-        m_engine->setOutputDevice(m_deviceBox->currentData().toByteArray());
+    connect(m_deviceBox, qOverload<int>(&QComboBox::currentIndexChanged), this, [this](int i) {
+        if (i < 0)
+            return;
+        const QByteArray id = m_deviceBox->itemData(i).toByteArray();
+        // tên sạch (bỏ hậu tố "(không thấy)") để còn nhận lại card khi cắm vào
+        const QString name = m_deviceBox->itemData(i, Qt::UserRole + 1).toString();
+        m_engine->setOutputDevice(id, name);
+        refreshDeviceBox();
     });
 
     connect(m_playlists, &PlaylistPanel::activated, this, [this](const QString &id) {
@@ -814,6 +902,11 @@ void AudioPage::deleteTrack(int i)
     if (i == m_live && inLive)
         stopPlayback();
     pl->tracks.remove(i);
+    // Đang chờ gán phím tắt: chỉ số bài lệch sau khi xoá (giống mục 11 bên Video).
+    if (m_listeningKey == i)
+        m_listeningKey = -1;
+    else if (m_listeningKey > i)
+        --m_listeningKey;
     if (inLive && m_live > i)
         --m_live; // bài đang phát nằm dưới bài bị xoá -> lùi 1
     if (m_armed > i)
@@ -854,10 +947,28 @@ void AudioPage::loadAppSettings()
     if (m_defFadeOut && s.contains("defFadeOut"))
         m_defFadeOut->setValue(s.value("defFadeOut").toInt());
     if (m_deviceBox && s.contains("device")) {
-        const int i = m_deviceBox->findData(s.value("device").toByteArray());
-        if (i >= 0)
-            m_deviceBox->setCurrentIndex(i);
+        // Bản <=0.7 lưu id card của VLC. Trên Windows id này thường trùng id của Qt;
+        // không trùng (Mac) thì thử theo tên, không thấy nữa thì về card mặc định.
+        m_engine->setOutputDevice(s.value("device").toByteArray(), s.value("deviceName").toString());
+        refreshDeviceBox();
     }
+    if (m_specOffset && s.contains("specOffsetMs"))
+        m_specOffset->setValue(s.value("specOffsetMs").toInt());
+    if (s.contains("topHeight"))
+        m_savedTopH = s.value("topHeight").toInt();
+    if (m_spectrum && s.contains("specStyle")) {
+        m_spectrum->setStyle(s.value("specStyle").toInt());
+        if (m_specStyleGroup)
+            for (QAction *a : m_specStyleGroup->actions())
+                a->setChecked(a->data().toInt() == m_spectrum->style());
+    }
+    m_tileWidthVal = qBound(110, s.value("tileWidth", m_tileWidthVal).toInt(), 220);
+    m_tileFontPct = qBound(80, s.value("tileFontPct", m_tileFontPct).toInt(), 160);
+    if (m_grid) {
+        m_grid->setTileWidth(m_tileWidthVal);
+        m_grid->setTextScale(m_tileFontPct);
+    }
+    setSizeMode(m_sizeModeFont); // nạp lại giá trị lên thanh kéo
     s.endGroup();
 }
 
@@ -872,9 +983,42 @@ void AudioPage::saveAppSettings()
         s.setValue("defFadeIn", m_defFadeIn->value());
     if (m_defFadeOut)
         s.setValue("defFadeOut", m_defFadeOut->value());
-    if (m_deviceBox)
-        s.setValue("device", m_deviceBox->currentData().toByteArray());
+    if (m_engine) {
+        s.setValue("device", m_engine->wantedDevice());
+        s.setValue("deviceName", m_engine->wantedDeviceName());
+    }
+    if (m_specOffset)
+        s.setValue("specOffsetMs", m_specOffset->value());
+    s.setValue("tileWidth", m_tileWidthVal);
+    s.setValue("tileFontPct", m_tileFontPct);
     s.endGroup();
+}
+
+void AudioPage::refreshDeviceBox()
+{
+    if (!m_deviceBox || !m_engine)
+        return;
+    const QSignalBlocker block(m_deviceBox);
+    m_deviceBox->clear();
+    for (const auto &d : m_engine->outputDevices()) {
+        m_deviceBox->addItem(d.second, d.first);
+        m_deviceBox->setItemData(m_deviceBox->count() - 1, d.first.isEmpty() ? QString() : d.second,
+                                 Qt::UserRole + 1);
+    }
+    const QByteArray want = m_engine->wantedDevice();
+    int i = m_deviceBox->findData(want);
+    if (i < 0 && !want.isEmpty()) {
+        // card đã chọn đang rút ra: vẫn hiện để người dùng biết, app tạm phát qua mặc định
+        const QString n = m_engine->wantedDeviceName().isEmpty() ? QString::fromUtf8(want)
+                                                                 : m_engine->wantedDeviceName();
+        m_deviceBox->addItem(QStringLiteral("%1 (không thấy)").arg(n), want);
+        m_deviceBox->setItemData(m_deviceBox->count() - 1, m_engine->wantedDeviceName(), Qt::UserRole + 1);
+        i = m_deviceBox->count() - 1;
+    }
+    m_deviceBox->setCurrentIndex(qMax(0, i));
+    m_deviceBox->setToolTip(m_engine->activeDeviceName().isEmpty()
+                                ? QStringLiteral("Chưa mở được card âm thanh nào")
+                                : QStringLiteral("Đang phát qua: %1").arg(m_engine->activeDeviceName()));
 }
 
 void AudioPage::setGlobalEnd(const QString &v)
@@ -889,8 +1033,94 @@ void AudioPage::setGlobalEnd(const QString &v)
         refreshAll(); // cập nhật icon "↩" trên các ô theo mặc định
 }
 
+void AudioPage::setSizeMode(bool font)
+{
+    m_sizeModeFont = font;
+    if (!m_tileSizeSlider)
+        return;
+    const QSignalBlocker block(m_tileSizeSlider);
+    if (font) {
+        m_tileSizeSlider->setRange(80, 160);
+        m_tileSizeSlider->setSingleStep(5);
+        m_tileSizeSlider->setPageStep(10);
+        m_tileSizeSlider->setValue(m_tileFontPct);
+        m_tileSizeSlider->setToolTip("Kéo để chỉnh cỡ chữ trong thẻ bài hát (80–160%)");
+    } else {
+        m_tileSizeSlider->setRange(110, 220);
+        m_tileSizeSlider->setSingleStep(1);
+        m_tileSizeSlider->setPageStep(10);
+        m_tileSizeSlider->setValue(m_tileWidthVal);
+        m_tileSizeSlider->setToolTip("Kéo để thu nhỏ hoặc phóng to thẻ bài hát");
+    }
+    updateSizeLabels();
+}
+
+void AudioPage::updateSizeLabels()
+{
+    if (m_sizeModeBtn) {
+        m_sizeModeBtn->setText(m_sizeModeFont ? QStringLiteral("Aa  Cỡ chữ  ⇄") : QStringLiteral("Cỡ thẻ  ⇄"));
+        m_sizeModeBtn->setToolTip(m_sizeModeFont
+                                      ? QStringLiteral("Đang chỉnh CỠ CHỮ trong thẻ. Bấm để chuyển sang chỉnh cỡ thẻ.")
+                                      : QStringLiteral("Đang chỉnh CỠ THẺ. Bấm để chuyển sang chỉnh cỡ chữ."));
+        m_sizeModeBtn->setAccessibleName(m_sizeModeBtn->toolTip());
+    }
+    if (m_sizeValueLbl)
+        m_sizeValueLbl->setText(m_sizeModeFont ? QString::number(m_tileFontPct) + "%"
+                                               : QString::number(m_tileWidthVal) + " px");
+}
+
+bool AudioPage::eventFilter(QObject *obj, QEvent *ev)
+{
+    if (obj == m_topWrap && ev->type() == QEvent::Resize)
+        applyTopCompact(m_topWrap->height() < 215);
+    else if (obj == m_vsplit && ev->type() == QEvent::Resize && !m_vsplitInit && isVisible())
+        QTimer::singleShot(0, this, [this]() { initTopSplit(); });
+    return QWidget::eventFilter(obj, ev);
+}
+
+void AudioPage::applyTopCompact(bool compact)
+{
+    if (compact == m_topCompact)
+        return;
+    m_topCompact = compact;
+    if (m_cdLbl)
+        m_cdLbl->setVisible(!compact);
+    if (m_srKey)
+        m_srKey->setVisible(!compact);
+    if (m_countdown) {
+        // Đồng hồ nhỏ lại khi khu trên thấp (QSS: QLabel#countdown[compact="true"]).
+        m_countdown->setProperty("compact", compact);
+        m_countdown->style()->unpolish(m_countdown);
+        m_countdown->style()->polish(m_countdown);
+    }
+}
+
+void AudioPage::initTopSplit()
+{
+    if (m_vsplitInit || !m_vsplit)
+        return;
+    const int total = m_vsplit->height();
+    if (total < 320)
+        return; // chưa có kích thước thật
+    int top = m_savedTopH;
+    if (top <= 0)
+        top = QSettings().value(QStringLiteral("audio/topHeight"), -1).toInt();
+    if (top <= 0) // mặc định: khoảng 1/4 chiều cao, 160–260 px
+        top = qBound(160, total / 4, 260);
+    top = qBound(150, top, total - 160);
+    m_vsplit->setSizes({top, total - top});
+    m_vsplitInit = true;
+}
+
 void AudioPage::onPageShown()
 {
+    initTopSplit();
+    if (!m_vsplitInit)
+        QTimer::singleShot(0, this, [this]() { initTopSplit(); });
+    // Mở sẵn card âm thanh khi vào trang ÂM THANH (không mở lúc khởi động app),
+    // để lần bấm phát đầu tiên không phải chờ card.
+    if (m_engine)
+        m_engine->warmUp();
     if (m_live >= 0)
         m_spectrum->setActive(true);
 }

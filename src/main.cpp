@@ -2,6 +2,7 @@
 // Giai đoạn 2: cửa sổ điều khiển + cửa sổ trình chiếu trên màn hình phụ, đồng bộ
 // lệnh phát bằng Qt signal/slot (cùng tiến trình).
 
+#include "audio_selftest.h"
 #include "control_window.h"
 #include "platform.h"
 #include "theme.h"
@@ -12,6 +13,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileOpenEvent>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QTimer>
@@ -65,9 +67,30 @@ int main(int argc, char *argv[])
     // cửa sổ điều khiển). Thiếu cờ này -> player.playVideo() trong onReady bị
     // Chromium chặn -> khung đen -> watchdog hiểu nhầm là bị chặn nhúng.
     qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--autoplay-policy=no-user-gesture-required");
+
+    // Cỡ giao diện (Tệp > Cỡ giao diện): nhân THÊM lên mức Scale của Windows/macOS.
+    // Laptop 1366x768 hay để Windows 125% -> chữ/nút to, chiếm chỗ; chọn 80% thì
+    // gần bằng 100% thật. Phải đặt TRƯỚC khi tạo QApplication.
+    QCoreApplication::setApplicationName("Hải Tú Event");
+    QCoreApplication::setOrganizationName("Hai Tu Event");
+    {
+        const int pct = QSettings().value(QStringLiteral("ui/scalePercent"), 100).toInt();
+        if (pct >= 50 && pct <= 200 && pct != 100 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR"))
+            qputenv("QT_SCALE_FACTOR", QByteArray::number(pct / 100.0, 'f', 2));
+    }
+
     QApplication app(argc, argv);
     QApplication::setApplicationName("Hải Tú Event");
     QApplication::setOrganizationName("Hai Tu Event");
+
+    // Tự kiểm tra phần phát tiếng (không mở cửa sổ): --selftest-audio <file-báo-cáo>
+    {
+        const QStringList a = QApplication::arguments();
+        const int i = a.indexOf(QStringLiteral("--selftest-audio"));
+        if (i >= 0)
+            return runAudioSelfTest(i + 1 < a.size() ? a.at(i + 1)
+                                                     : QDir::tempPath() + QStringLiteral("/hte_selftest_audio.txt"));
+    }
 
     platform::disableAppNap();
 
