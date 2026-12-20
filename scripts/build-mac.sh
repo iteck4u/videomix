@@ -104,7 +104,9 @@ cmake -S "$ROOT" -B "$BUILD" \
     -DLIBVLC_MAC_DIR="$VLCDIR"
 cmake --build "$BUILD" --parallel "$(sysctl -n hw.ncpu)"
 
-APP="$BUILD/HaiTuEvent.app"
+APP_NAME="HaiTuEvent"
+[ "$AUDIO_ONLY" = "1" ] && APP_NAME="HTEAudio"   # CMake: HTE_AUDIO_ONLY -> OUTPUT_NAME HTEAudio
+APP="$BUILD/$APP_NAME.app"
 [ -d "$APP" ] || { echo "Không thấy $APP"; exit 1; }
 
 # ---------- 5. Gom Qt (macdeployqt) TRƯỚC khi chép VLC ----------
@@ -128,7 +130,7 @@ codesign --verify --deep --strict "$APP" && echo "codesign OK"
 # ---------- 8. Chạy thử 15 giây (bắt lỗi thiếu thư viện) ----------
 if [ "${SMOKE_TEST:-0}" = "1" ]; then
     echo "== Smoke test =="
-    "$APP/Contents/MacOS/HaiTuEvent" > "$TMP/run.log" 2>&1 &
+    "$APP/Contents/MacOS/$APP_NAME" > "$TMP/run.log" 2>&1 &
     PID=$!
     sleep 15
     if kill -0 "$PID" 2>/dev/null; then
