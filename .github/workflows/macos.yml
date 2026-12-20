@@ -13,8 +13,20 @@ jobs:
         include:
           - runner: macos-15   # Apple Silicon (M1/M2/M3...)
             arch: arm64
+            variant: full
+            name: Full
           - runner: macos-15-intel
             arch: x86_64
+            variant: full
+            name: Full
+          - runner: macos-15
+            arch: arm64
+            variant: audio
+            name: Audio
+          - runner: macos-15-intel
+            arch: x86_64
+            variant: audio
+            name: Audio
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +52,7 @@ jobs:
       - name: Build + đóng gói
         env:
           ARCH: ${{ matrix.arch }}
+          AUDIO_ONLY: ${{ matrix.variant == 'audio' && '1' || '0' }}
           SMOKE_TEST: '1'
         run: |
           chmod +x scripts/build-mac.sh
@@ -47,6 +60,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: HaiTuEvent-macOS-${{ matrix.arch }}
+          name: HaiTuEvent-${{ matrix.name }}-macOS-${{ matrix.arch }}
           path: dist-mac/*.dmg
           if-no-files-found: error

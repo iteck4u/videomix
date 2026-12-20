@@ -88,6 +88,9 @@ int main(int argc, char *argv[])
     QStringList files;
     bool autoGo = false;
     bool audioMode = false;
+#ifdef HTE_AUDIO_ONLY
+    audioMode = true;
+#endif
     bool audioPlay = false;
     bool audioSyncTest = false;
     bool audioFadeTest = false;

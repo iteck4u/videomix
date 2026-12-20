@@ -60,11 +60,13 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
     auto *cards = new QHBoxLayout;
     cards->setSpacing(22);
     cards->setAlignment(Qt::AlignCenter);
-    auto *vCard = makeCard("clapperboard", "VIDEO",
-                           "Cue video, xuất màn hình phụ, crossfade,\ncắt điểm vào–ra, crop & scale.", "cardVideo");
     auto *aCard = makeCard("list-music", "ÂM THANH",
                            "Playlist nhạc, waveform & phổ tần\nthời gian thực, fade in/out.", "cardAudio");
+#ifndef HTE_AUDIO_ONLY
+    auto *vCard = makeCard("clapperboard", "VIDEO",
+                           "Cue video, xuất màn hình phụ, crossfade,\ncắt điểm vào–ra, crop & scale.", "cardVideo");
     cards->addWidget(vCard);
+#endif
     cards->addWidget(aCard);
 
     root->addStretch();
@@ -74,7 +76,9 @@ ModeSelect::ModeSelect(QWidget *parent) : QWidget(parent)
     root->addLayout(cards);
     root->addStretch();
 
+#ifndef HTE_AUDIO_ONLY
     connect(vCard, &QPushButton::clicked, this, &ModeSelect::pickVideo);
+#endif
     connect(aCard, &QPushButton::clicked, this, &ModeSelect::pickAudio);
 
     auto *infoBtn = new QPushButton("Giới thiệu", this);

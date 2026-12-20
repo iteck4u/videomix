@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 project(hai_tu_event VERSION 0.1.0 LANGUAGES C CXX)
 
+option(HTE_AUDIO_ONLY "Build macOS variant that starts directly in Audio mode" OFF)
+
 # --- Chỉ nhắm Windows (xem roadmap: Phạm vi nền tảng) ---
 if(NOT WIN32 AND NOT APPLE)
     message(FATAL_ERROR "Hải Tú Event chỉ build cho Windows và macOS.")
@@ -187,6 +189,10 @@ endif()
 target_link_libraries(hai_tu_event PRIVATE
     Qt6::Widgets Qt6::Multimedia Qt6::WebEngineWidgets Qt6::WebEngineCore Qt6::WebChannel Qt6::Network Qt6::Svg
     libvlc kissfft)
+
+if(HTE_AUDIO_ONLY)
+    target_compile_definitions(hai_tu_event PRIVATE HTE_AUDIO_ONLY=1)
+endif()
 
 # DirectShow: liệt kê thiết bị capture (CLSID_* nằm trong strmiids)
 if(WIN32)
