@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Build + đóng gói Hải Tú Event cho macOS -> dist-mac/HaiTuEvent-macOS-<arch>.dmg
+# Build + đóng gói Hải Tú Event cho macOS.
+# Bản đầy đủ: dist-mac/HaiTuEvent-macOS-<arch>.dmg
+# Bản chỉ âm thanh (AUDIO_ONLY=1): dist-mac/HaiTuEvent-Audio-macOS-<arch>.dmg
 #
 # Cần: Xcode Command Line Tools, CMake, Qt 6.8.x cho macOS (kèm WebEngine,
 # WebChannel, Positioning, Multimedia). Chạy trên Mac hoặc GitHub Actions:
@@ -13,7 +15,11 @@ QT_DIR="${QT_DIR:-${QT_ROOT_DIR:-}}"
 [ -n "$QT_DIR" ] || { echo "Đặt QT_DIR=<thư mục Qt macOS, vd ~/Qt/6.8.3/macos>"; exit 1; }
 ARCH="${ARCH:-$(uname -m)}"            # arm64 | x86_64
 VLC_VER="${VLC_VER:-3.0.21}"
+AUDIO_ONLY="${AUDIO_ONLY:-0}"
 BUILD="$ROOT/build-mac"
+if [ "$AUDIO_ONLY" = "1" ]; then
+    BUILD="$ROOT/build-mac-audio"
+fi
 OUT="$ROOT/dist-mac"
 VLCDIR="$ROOT/third_party/libvlc-mac"
 FFDIR="$ROOT/third_party/ffmpeg-mac"
@@ -94,6 +100,7 @@ cmake -S "$ROOT" -B "$BUILD" \
     -DCMAKE_PREFIX_PATH="$QT_DIR" \
     -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
     -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 \
+    -DHTE_AUDIO_ONLY=$([ "$AUDIO_ONLY" = "1" ] && echo ON || echo OFF) \
     -DLIBVLC_MAC_DIR="$VLCDIR"
 cmake --build "$BUILD" --parallel "$(sysctl -n hw.ncpu)"
 
@@ -139,7 +146,11 @@ mkdir -p "$OUT"
 STAGE="$TMP/dmg"; mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-DMG="$OUT/HaiTuEvent-macOS-$ARCH.dmg"
+if [ "$AUDIO_ONLY" = "1" ]; then
+    DMG="$OUT/HaiTuEvent-Audio-macOS-$ARCH.dmg"
+else
+    DMG="$OUT/HaiTuEvent-macOS-$ARCH.dmg"
+fi
 rm -f "$DMG"
 # hdiutil trên máy build của GitHub hay báo "Resource busy" ngẫu nhiên -> thử lại vài lần
 for i in 1 2 3 4 5; do
