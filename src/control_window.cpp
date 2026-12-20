@@ -69,6 +69,7 @@
 #include <QSplitter>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QSignalBlocker>
 #include <QThreadPool>
 #include <QTime>
@@ -634,7 +635,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
             c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
             m_preview->applyLiveGeometry(c);
             if (m_outputOpen)
-                m_output->playCue(c, 0);
+                m_output->applyLiveGeometry(c);
         }
     });
     // Thanh điều khiển DUY NHẤT: khi đang ở tab YouTube thì các nút này lái hàng
@@ -969,6 +970,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
     m_setSource(0);
     m_switchPage(0); // bắt đầu ở màn chọn hướng
     rebuildCueList();
+    if (!isDiagnosticRun()) // test/chẩn đoán: chạy với mặc định, không đọc cài đặt người dùng
+        loadAppSettings();
 
     m_autoSaveTimer = new QTimer(this);
     m_autoSaveTimer->setInterval(3 * 60 * 1000);
@@ -1209,6 +1212,7 @@ void ControlWindow::moveCue(int index, int delta)
     auto fix = [&](int &v) { if (v == index) v = j; else if (v == j) v = index; };
     fix(m_armed);
     fix(m_live);
+    fix(m_listeningKey);
     rebuildCueList();
 }
 
@@ -1218,7 +1222,11 @@ void ControlWindow::deleteCue(int index)
         return;
     if (index == m_live)
         doStop();
+    if (m_listeningKey >= 0)
+        cancelAssignKey(); // chỉ số đang gán phím sẽ lệch sau khi xoá
     m_state->cues.remove(index);
+    if (m_armed > index)
+        --m_armed; // xoá cue phía trên -> cue đang arm lùi 1 chỉ số
     if (m_armed >= m_state->cues.size())
         m_armed = m_state->cues.size() - 1;
     if (m_live > index)
@@ -1319,15 +1327,7 @@ void ControlWindow::probeDurationAsync(const QString &id, const QString &path)
     const QString native = QDir::toNativeSeparators(path);
     QPointer<ControlWindow> self(this);
     QThreadPool::globalInstance()->start([self, id, native]() {
-        libvlc_instance_t *vlc = MediaEngine::sharedInstance();
-        if (!vlc)
-            return;
-        libvlc_media_t *m = libvlc_media_new_path(vlc, native.toUtf8().constData());
-        if (!m)
-            return;
-        libvlc_media_parse(m);
-        const qint64 d = qint64(libvlc_media_get_duration(m));
-        libvlc_media_release(m);
+        const qint64 d = MediaEngine::probeDurationMs(native); // có timeout, không treo thread mãi
         if (d <= 0)
             return;
         QMetaObject::invokeMethod(
@@ -1399,8 +1399,27 @@ void ControlWindow::addCaptureCue()
     setStatus("Đã thêm nguồn Capture: " + vdev + (c.captureAudioDev.isEmpty() ? "" : "  + tiếng"));
 }
 
+bool ControlWindow::confirmAction(const QString &title, const QString &text)
+{
+    if (isDiagnosticRun())
+        return true;
+    return QMessageBox::question(this, title, text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
+           == QMessageBox::Yes;
+}
+
+bool ControlWindow::isAnythingLive() const
+{
+    return m_live >= 0 || m_outputOpen || (m_audioPage && m_audioPage->isLive());
+}
+
 void ControlWindow::clearCues()
 {
+    if (!m_state->cues.isEmpty()
+        && !confirmAction("Xóa toàn bộ cue",
+                          QString("Xóa hết %1 cue?%2")
+                              .arg(m_state->cues.size())
+                              .arg(m_live >= 0 ? " Cue đang phát sẽ dừng." : "")))
+        return;
     doStop();
     m_state->cues.clear();
     m_armed = m_live = -1;
@@ -1448,9 +1467,9 @@ void ControlWindow::toggleBlackout()
 
 void ControlWindow::updateMute()
 {
-    // Giữ tiếng ở khung xem trước LUÔN — người dùng muốn nghe được ở máy điều khiển
-    // (màn 2 thường phát ra Card âm thanh riêng nên không bị vọng tiếng).
-    m_preview->setMuted(false);
+    // Màn 2 mở -> tiếng do màn 2 phát; preview cùng card sẽ thành 2 luồng lệch nhau
+    // (vọng). Chỉ cho preview có tiếng khi màn 2 đang tắt.
+    m_preview->setMuted(m_outputOpen);
     m_preview->setVolume(m_volume->value());
 }
 
@@ -1564,16 +1583,12 @@ void ControlWindow::toggleOutput()
         // chung" (endBehavior rỗng) — phải resolve lại như playCue(), nếu không
         // màn 2 mở giữa chừng 1 cue đang Lặp-theo-mặc-định sẽ KHÔNG lặp.
         c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
-        const qint64 at = m_preview->liveTimeMs();
-        QTimer::singleShot(200, this, [this, c, at]() {
+        QTimer::singleShot(200, this, [this, c]() {
             if (!m_outputOpen)
                 return;
-            m_output->playCue(c, 0);
-            if (at > 800)
-                QTimer::singleShot(250, this, [this, at]() {
-                    if (m_outputOpen)
-                        m_output->seek(at);
-                });
+            // Đọc vị trí preview ĐÚNG LÚC phát và mở màn 2 thẳng ở đó (không phát từ đầu rồi nhảy).
+            const qint64 at = c.isCapture() ? -1 : m_preview->liveTimeMs();
+            m_output->playCue(c, 0, at > 0 ? at : -1);
         });
     }
     setStatus("Màn 2 BẬT — " + m_screenBox->currentText());
@@ -3561,6 +3576,19 @@ void ControlWindow::showYoutube(const QString &idOrUrl)
 
 void ControlWindow::testSaveProject(const QString &path) { doSave(path); }
 
+void ControlWindow::openProjectFile(const QString &path)
+{
+    const QString suf = QFileInfo(path).suffix().toLower();
+    if (suf != QLatin1String("phatnhac") && suf != QLatin1String("json")) {
+        addFiles({path}); // file media kéo vào icon app -> thêm cue như kéo-thả
+        return;
+    }
+    if (isAnythingLive()
+        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
+        return;
+    testOpenProject(path);
+}
+
 void ControlWindow::testOpenProject(const QString &path)
 {
     const QString err = ProjectIO::load(*m_state, path);
@@ -3657,12 +3685,23 @@ bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
         if (ke->modifiers() & Qt::ControlModifier)
             return QMainWindow::eventFilter(obj, ev);
 
+        // Shift+Esc: tắt màn 2 (màn 2 không nhận focus nên phím luôn tới đây).
+        if (ke->key() == Qt::Key_Escape && (ke->modifiers() & Qt::ShiftModifier) && m_outputOpen
+            && m_listeningKey < 0) {
+            toggleOutput();
+            return true;
+        }
+
         // Bỏ qua khi đang gõ trong ô nhập text hoặc có hộp thoại modal.
         if (qApp->activeModalWidget() && qApp->activeModalWidget() != this)
             return QMainWindow::eventFilter(obj, ev);
         QWidget *fw = qApp->focusWidget();
+        // Danh sách xổ xuống (combobox/menu) đang mở -> để nó nhận phím.
+        if (qApp->activePopupWidget())
+            return QMainWindow::eventFilter(obj, ev);
+        auto *combo = qobject_cast<QComboBox *>(fw);
         bool typing = fw && (fw->inherits("QLineEdit") || fw->inherits("QTextEdit")
-                             || fw->inherits("QPlainTextEdit") || fw->inherits("QComboBox"));
+                             || fw->inherits("QPlainTextEdit") || (combo && combo->isEditable()));
         // Focus đang ở TRONG 1 QWebEngineView (khung duyệt/tìm kiếm YouTube, hoặc
         // webview màn 2 nếu lỡ nhận focus) -> trang web chạy ở tiến trình render
         // riêng, Qt không biết bên trong đó có đúng là 1 ô input đang gõ hay không
@@ -3846,6 +3885,9 @@ void ControlWindow::reloadVideoFromState()
 
 void ControlWindow::newProject()
 {
+    if ((isAnythingLive() || !m_state->cues.isEmpty())
+        && !confirmAction("Dự án mới", "Bỏ danh sách hiện tại để tạo dự án mới?"))
+        return;
     m_state->cues.clear();
     m_state->playlists.clear();
     Playlist pl;
@@ -3874,10 +3916,67 @@ bool ControlWindow::doSave(const QString &path)
     return true;
 }
 
+void ControlWindow::loadAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("video"));
+    if (s.contains("globalEnd"))
+        setVideoGlobalEnd(s.value("globalEnd").toString());
+    if (m_xfade && s.contains("xfade"))
+        m_xfade->setValue(s.value("xfade").toInt());
+    if (m_volume && s.contains("volume"))
+        m_volume->setValue(s.value("volume").toInt());
+    if (m_modeBox && s.contains("fitMode")) {
+        const int i = s.value("fitMode").toInt();
+        if (i >= 0 && i < m_modeBox->count())
+            m_modeBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+    s.beginGroup(QStringLiteral("output"));
+    if (m_screenBox && s.contains("screen")) {
+        const int i = m_screenBox->findData(s.value("screen").toString());
+        if (i >= 0)
+            m_screenBox->setCurrentIndex(i);
+    }
+    if (m_audioDevBox && s.contains("audioDev")) {
+        const int i = m_audioDevBox->findData(s.value("audioDev").toByteArray());
+        if (i >= 0)
+            m_audioDevBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+    if (m_audioPage)
+        m_audioPage->loadAppSettings();
+}
+
+void ControlWindow::saveAppSettings()
+{
+    if (isDiagnosticRun())
+        return;
+    QSettings s;
+    s.beginGroup(QStringLiteral("video"));
+    s.setValue("globalEnd", m_videoGlobalEnd);
+    if (m_xfade)
+        s.setValue("xfade", m_xfade->value());
+    if (m_volume)
+        s.setValue("volume", m_volume->value());
+    if (m_modeBox)
+        s.setValue("fitMode", m_modeBox->currentIndex());
+    s.endGroup();
+    s.beginGroup(QStringLiteral("output"));
+    if (m_screenBox)
+        s.setValue("screen", m_screenBox->currentData().toString());
+    if (m_audioDevBox)
+        s.setValue("audioDev", m_audioDevBox->currentData().toByteArray());
+    s.endGroup();
+    if (m_audioPage)
+        m_audioPage->saveAppSettings();
+}
+
 void ControlWindow::autoSaveProject()
 {
     if (isDiagnosticRun())
         return; // xem isDiagnosticRun()
+    saveAppSettings();
     const bool toCache = m_projectPath.isEmpty() || isAutoSaveCachePath(m_projectPath);
     if (toCache && !hasProjectContent(*m_state))
         return;
@@ -3969,6 +4068,9 @@ void ControlWindow::openProject()
         "Dự án phát nhạc HTE ProPlayer (*.phatnhac *.json);;Tất cả (*.*)");
     if (path.isEmpty())
         return;
+    if (isAnythingLive()
+        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
+        return;
     const QString err = ProjectIO::load(*m_state, path);
     if (!err.isEmpty()) {
         setStatus(err, true);
@@ -3992,6 +4094,12 @@ void ControlWindow::openProject()
 
 void ControlWindow::closeEvent(QCloseEvent *e)
 {
+    // Chỉ hỏi khi NGƯỜI DÙNG bấm đóng (spontaneous) — close() từ code/test không bị chặn.
+    if (!m_readyToClose && e->spontaneous() && isAnythingLive()
+        && !confirmAction("Thoát HTE ProPlayer", "Đang phát/đang chiếu. Thoát thật không?")) {
+        e->ignore();
+        return;
+    }
     if (!m_readyToClose)
         autoSaveProject();
     // BUG 1 (đóng app mồ côi màn 2): đóng cửa sổ điều khiển KHÔNG tự đóng

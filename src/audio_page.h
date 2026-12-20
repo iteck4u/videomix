@@ -33,6 +33,9 @@ public:
     void testPlayFirst();           // TẠM: phát bài đầu (dùng cho --audioplay)
     QString testSyncReport();       // TẠM: kiểm tra waveform & thanh tiến trình không lệch
     QString testFadeReport();       // TẠM: kiểm tra ưu tiên fade riêng > fade mặc định
+    bool isLive() const { return m_live >= 0; } // đang phát nhạc
+    void loadAppSettings(); // QSettings nhóm "audio"
+    void saveAppSettings();
 
 signals:
     void status(const QString &text, bool isError);
@@ -40,9 +43,11 @@ signals:
 
 private:
     Playlist *activePlaylist();
+    Playlist *livePlaylist(); // playlist ĐANG PHÁT (nullptr nếu không phát)
+    void probeTrackDurationAsync(const QString &trackId, const QString &path);
     void refreshAll();
     void armTrack(int i);
-    void playTrack(int i);
+    void playTrack(int i, Playlist *pl = nullptr); // pl = nullptr -> playlist đang xem
     void togglePlay();
     void stopPlayback();
     void nextTrack();

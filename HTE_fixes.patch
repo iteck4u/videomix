@@ -1,0 +1,1222 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c724dba..3deef01 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -177,6 +177,8 @@ if(APPLE)
+         MACOSX_BUNDLE_BUNDLE_VERSION "0.7.0"
+         MACOSX_BUNDLE_SHORT_VERSION_STRING "0.7.0"
+         MACOSX_BUNDLE_ICON_FILE "app.icns"
++        # Info.plist riêng: khai loại file .phatnhac để Finder mở bằng app
++        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/cmake/Info.plist.in"
+         # libvlc*.dylib nằm trong Contents/MacOS/lib (plugins VLC tự tìm ../lib)
+         BUILD_RPATH "@executable_path/lib;${LIBVLC_DIR}/lib"
+         INSTALL_RPATH "@executable_path/lib")
+diff --git a/cmake/Info.plist.in b/cmake/Info.plist.in
+new file mode 100644
+index 0000000..ba74b0f
+--- /dev/null
++++ b/cmake/Info.plist.in
+@@ -0,0 +1,63 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
++<plist version="1.0">
++<dict>
++    <key>CFBundleDevelopmentRegion</key>
++    <string>vi</string>
++    <key>CFBundleExecutable</key>
++    <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
++    <key>CFBundleIconFile</key>
++    <string>${MACOSX_BUNDLE_ICON_FILE}</string>
++    <key>CFBundleIdentifier</key>
++    <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
++    <key>CFBundleInfoDictionaryVersion</key>
++    <string>6.0</string>
++    <key>CFBundleName</key>
++    <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
++    <key>CFBundlePackageType</key>
++    <string>APPL</string>
++    <key>CFBundleShortVersionString</key>
++    <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
++    <key>CFBundleVersion</key>
++    <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
++    <key>NSHighResolutionCapable</key>
++    <true/>
++    <key>NSPrincipalClass</key>
++    <string>NSApplication</string>
++    <key>CFBundleDocumentTypes</key>
++    <array>
++        <dict>
++            <key>CFBundleTypeName</key>
++            <string>Dự án HTE ProPlayer</string>
++            <key>CFBundleTypeRole</key>
++            <string>Editor</string>
++            <key>LSHandlerRank</key>
++            <string>Owner</string>
++            <key>LSItemContentTypes</key>
++            <array>
++                <string>com.haituevent.phatnhac</string>
++            </array>
++        </dict>
++    </array>
++    <key>UTExportedTypeDeclarations</key>
++    <array>
++        <dict>
++            <key>UTTypeIdentifier</key>
++            <string>com.haituevent.phatnhac</string>
++            <key>UTTypeDescription</key>
++            <string>Dự án HTE ProPlayer</string>
++            <key>UTTypeConformsTo</key>
++            <array>
++                <string>public.json</string>
++            </array>
++            <key>UTTypeTagSpecification</key>
++            <dict>
++                <key>public.filename-extension</key>
++                <array>
++                    <string>phatnhac</string>
++                </array>
++            </dict>
++        </dict>
++    </array>
++</dict>
++</plist>
+diff --git a/src/audio_engine.cpp b/src/audio_engine.cpp
+index 63cb8f6..3e399da 100644
+--- a/src/audio_engine.cpp
++++ b/src/audio_engine.cpp
+@@ -64,7 +64,8 @@ void AudioEngine::open(const Track &track, qint64 startMs)
+     m_track = track;
+     m_spec.reset();
+ 
+-    m_main->setVolume(m_master);
++    // Bài có fade-in: mở ở 0, fade timer sẽ kéo lên (tránh 'bụp' to khung đầu).
++    m_main->setVolume(m_track.fadeInMs > 0 ? 0 : m_master);
+     m_main->open(track.filePath, startMs);
+     applyFadeVolume();
+     m_fadeTimer->start();
+@@ -148,7 +149,9 @@ void AudioEngine::applyFadeVolume()
+     const qint64 elapsed = t - inP;
+     const qint64 span = outP - inP;
+ 
+-    if (m_track.fadeInMs > 0 && elapsed >= 0 && elapsed < m_track.fadeInMs)
++    if (m_track.fadeInMs > 0 && elapsed < 0)
++        mult = 0.0; // chưa tới in-point (libVLC chưa seek xong) -> im
++    else if (m_track.fadeInMs > 0 && elapsed >= 0 && elapsed < m_track.fadeInMs)
+         mult = qMin(mult, double(elapsed) / m_track.fadeInMs);
+     if (m_track.fadeOutMs > 0 && span > 0) {
+         const qint64 remain = span - elapsed;
+diff --git a/src/audio_page.cpp b/src/audio_page.cpp
+index 8d418ad..cb93ecd 100644
+--- a/src/audio_page.cpp
++++ b/src/audio_page.cpp
+@@ -15,6 +15,7 @@
+ #include "waveform_widget.h"
+ 
+ #include <QComboBox>
++#include <QCoreApplication>
+ #include <QDir>
+ #include <QFile>
+ #include <QFileDialog>
+@@ -27,9 +28,12 @@
+ #include <QKeyEvent>
+ #include <QKeySequence>
+ #include <QLabel>
++#include <QPointer>
+ #include <QPushButton>
++#include <QSettings>
+ #include <QSlider>
+ #include <QSplitter>
++#include <QThreadPool>
+ #include <QTime>
+ #include <QUuid>
+ #include <QVBoxLayout>
+@@ -44,19 +48,7 @@ static QString fmtT(qint64 ms)
+     return t.hour() > 0 ? t.toString("h:mm:ss") : t.toString("m:ss");
+ }
+ 
+-static qint64 probeDuration(const QString &path)
+-{
+-    libvlc_instance_t *vlc = MediaEngine::sharedInstance();
+-    if (!vlc)
+-        return -1;
+-    libvlc_media_t *m = libvlc_media_new_path(vlc, QDir::toNativeSeparators(path).toUtf8().constData());
+-    if (!m)
+-        return -1;
+-    libvlc_media_parse(m);
+-    const libvlc_time_t d = libvlc_media_get_duration(m);
+-    libvlc_media_release(m);
+-    return d > 0 ? qint64(d) : -1;
+-}
++// (probeDuration đồng bộ cũ đã bỏ — xem AudioPage::probeTrackDurationAsync)
+ 
+ // Tên phím để gán/so khớp hotkey. Cho phép GẦN NHƯ cả bàn phím — chỉ chừa phím
+ // Cách (phát/tạm dừng) và vài phím điều khiển; bỏ qua tổ hợp có Ctrl/Alt/Meta
+@@ -434,7 +426,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
+         if (m_totalDur && m_lenMs > 0)
+             m_totalDur->setText(fmtT(m_lenMs));
+         if (m_live >= 0) {
+-            Playlist *pl = activePlaylist();
++            Playlist *pl = livePlaylist(); // out-point theo bài ĐANG PHÁT
+             if (pl && m_live < pl->tracks.size()) {
+                 const Track &tr = pl->tracks[m_live];
+                 const qint64 outAt = tr.outPointMs >= 0 ? tr.outPointMs : len;
+@@ -547,6 +539,16 @@ Playlist *AudioPage::activePlaylist()
+     return m_state->playlists.isEmpty() ? nullptr : &m_state->playlists.first();
+ }
+ 
++Playlist *AudioPage::livePlaylist()
++{
++    if (m_live < 0)
++        return nullptr;
++    for (Playlist &pl : m_state->playlists)
++        if (pl.id == m_livePlaylistId)
++            return &pl;
++    return nullptr;
++}
++
+ void AudioPage::refreshAll()
+ {
+     m_playlists->refresh(m_state->playlists, m_activePlaylistId);
+@@ -573,8 +575,9 @@ void AudioPage::addFiles(const QStringList &paths)
+         t.id = QUuid::createUuid().toString(QUuid::Id128);
+         t.filePath = p;
+         t.name = QFileInfo(p).fileName();
+-        t.durationMs = probeDuration(p);
++        t.durationMs = -1; // đo ở thread nền, điền vào sau (không treo UI)
+         pl->tracks.push_back(t);
++        probeTrackDurationAsync(t.id, p);
+         ++added;
+     }
+     if (added && m_armed < 0)
+@@ -584,6 +587,28 @@ void AudioPage::addFiles(const QStringList &paths)
+         emit status(QString("Đã thêm %1 bài.").arg(added), false);
+ }
+ 
++void AudioPage::probeTrackDurationAsync(const QString &trackId, const QString &path)
++{
++    QPointer<AudioPage> self(this);
++    QThreadPool::globalInstance()->start([self, trackId, path]() {
++        const qint64 d = MediaEngine::probeDurationMs(path);
++        if (d <= 0)
++            return;
++        QMetaObject::invokeMethod(
++            QCoreApplication::instance(),
++            [self, trackId, d]() {
++                if (!self)
++                    return;
++                for (Playlist &pl : self->m_state->playlists)
++                    for (Track &tr : pl.tracks)
++                        if (tr.id == trackId)
++                            tr.durationMs = d;
++                self->refreshAll();
++            },
++            Qt::QueuedConnection);
++    });
++}
++
+ void AudioPage::reloadFromState()
+ {
+     m_engine->stop();
+@@ -633,9 +658,10 @@ void AudioPage::seekAudio(qint64 ms)
+     }
+ }
+ 
+-void AudioPage::playTrack(int i)
++void AudioPage::playTrack(int i, Playlist *pl)
+ {
+-    Playlist *pl = activePlaylist();
++    if (!pl)
++        pl = activePlaylist();
+     if (!pl || i < 0 || i >= pl->tracks.size())
+         return;
+     const Track &t = pl->tracks[i];
+@@ -651,7 +677,8 @@ void AudioPage::playTrack(int i)
+     m_engine->open(eff, eff.inPointMs > 0 ? eff.inPointMs : 0);
+     m_live = i;
+     m_livePlaylistId = pl->id;
+-    m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
++    if (pl == activePlaylist()) // m_armed là chỉ số trong playlist đang XEM
++        m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
+     m_lenMs = t.durationMs > 0 ? t.durationMs : 0;
+     m_wave->load(t.filePath);
+     m_wave->setPlayhead(0, m_lenMs);
+@@ -696,7 +723,8 @@ void AudioPage::stopPlayback()
+ 
+ void AudioPage::nextTrack()
+ {
+-    Playlist *pl = activePlaylist();
++    // Đang phát -> NEXT đi theo playlist ĐANG PHÁT, không theo playlist đang xem.
++    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
+     if (!pl || pl->tracks.isEmpty()) {
+         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
+         return;
+@@ -704,27 +732,29 @@ void AudioPage::nextTrack()
+     const int base = m_live < 0 ? m_armed : m_live;
+     const int n = qMin(base + 1, int(pl->tracks.size()) - 1);
+     if (n >= 0 && n != m_live) {
+-        armTrack(n);
+-        playTrack(n);
++        if (pl == activePlaylist())
++            armTrack(n);
++        playTrack(n, pl);
+     }
+ }
+ 
+ void AudioPage::prevTrack()
+ {
+-    Playlist *pl = activePlaylist();
++    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
+     if (!pl || pl->tracks.isEmpty()) {
+         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
+         return;
+     }
+     const int base = m_live < 0 ? m_armed : m_live;
+     const int n = qMax(0, base - 1);
+-    armTrack(n);
+-    playTrack(n);
++    if (pl == activePlaylist())
++        armTrack(n);
++    playTrack(n, pl);
+ }
+ 
+ void AudioPage::handleTrackEnd()
+ {
+-    Playlist *pl = activePlaylist();
++    Playlist *pl = livePlaylist();
+     if (!pl || m_live < 0 || m_live >= pl->tracks.size()) {
+         stopPlayback();
+         return;
+@@ -738,7 +768,7 @@ void AudioPage::handleTrackEnd()
+         stopPlayback();
+     } else {
+         if (m_live + 1 < pl->tracks.size())
+-            nextTrack();
++            playTrack(m_live + 1, pl);
+         else
+             stopPlayback();
+     }
+@@ -780,9 +810,14 @@ void AudioPage::deleteTrack(int i)
+     Playlist *pl = activePlaylist();
+     if (!pl || i < 0 || i >= pl->tracks.size())
+         return;
+-    if (i == m_live && pl->id == m_livePlaylistId)
++    const bool inLive = pl->id == m_livePlaylistId;
++    if (i == m_live && inLive)
+         stopPlayback();
+     pl->tracks.remove(i);
++    if (inLive && m_live > i)
++        --m_live; // bài đang phát nằm dưới bài bị xoá -> lùi 1
++    if (m_armed > i)
++        --m_armed;
+     if (m_armed >= pl->tracks.size())
+         m_armed = pl->tracks.size() - 1;
+     refreshAll();
+@@ -799,10 +834,49 @@ void AudioPage::moveTrack(int i, int d)
+     pl->tracks.swapItemsAt(i, j);
+     auto fix = [&](int &v) { if (v == i) v = j; else if (v == j) v = i; };
+     fix(m_armed);
+-    fix(m_live);
++    if (pl->id == m_livePlaylistId)
++        fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
++    fix(m_listeningKey);
+     refreshAll();
+ }
+ 
++void AudioPage::loadAppSettings()
++{
++    QSettings s;
++    s.beginGroup(QStringLiteral("audio"));
++    const QString ge = s.value("globalEnd").toString();
++    if (ge == "next" || ge == "loop" || ge == "stop")
++        setGlobalEnd(ge);
++    if (m_vol && s.contains("volume"))
++        m_vol->setValue(s.value("volume").toInt());
++    if (m_defFadeIn && s.contains("defFadeIn"))
++        m_defFadeIn->setValue(s.value("defFadeIn").toInt());
++    if (m_defFadeOut && s.contains("defFadeOut"))
++        m_defFadeOut->setValue(s.value("defFadeOut").toInt());
++    if (m_deviceBox && s.contains("device")) {
++        const int i = m_deviceBox->findData(s.value("device").toByteArray());
++        if (i >= 0)
++            m_deviceBox->setCurrentIndex(i);
++    }
++    s.endGroup();
++}
++
++void AudioPage::saveAppSettings()
++{
++    QSettings s;
++    s.beginGroup(QStringLiteral("audio"));
++    s.setValue("globalEnd", m_globalEnd);
++    if (m_vol)
++        s.setValue("volume", m_vol->value());
++    if (m_defFadeIn)
++        s.setValue("defFadeIn", m_defFadeIn->value());
++    if (m_defFadeOut)
++        s.setValue("defFadeOut", m_defFadeOut->value());
++    if (m_deviceBox)
++        s.setValue("device", m_deviceBox->currentData().toByteArray());
++    s.endGroup();
++}
++
+ void AudioPage::setGlobalEnd(const QString &v)
+ {
+     m_globalEnd = v;
+diff --git a/src/audio_page.h b/src/audio_page.h
+index 1b07671..e1589fd 100644
+--- a/src/audio_page.h
++++ b/src/audio_page.h
+@@ -33,6 +33,9 @@ public:
+     void testPlayFirst();           // TẠM: phát bài đầu (dùng cho --audioplay)
+     QString testSyncReport();       // TẠM: kiểm tra waveform & thanh tiến trình không lệch
+     QString testFadeReport();       // TẠM: kiểm tra ưu tiên fade riêng > fade mặc định
++    bool isLive() const { return m_live >= 0; } // đang phát nhạc
++    void loadAppSettings(); // QSettings nhóm "audio"
++    void saveAppSettings();
+ 
+ signals:
+     void status(const QString &text, bool isError);
+@@ -40,9 +43,11 @@ signals:
+ 
+ private:
+     Playlist *activePlaylist();
++    Playlist *livePlaylist(); // playlist ĐANG PHÁT (nullptr nếu không phát)
++    void probeTrackDurationAsync(const QString &trackId, const QString &path);
+     void refreshAll();
+     void armTrack(int i);
+-    void playTrack(int i);
++    void playTrack(int i, Playlist *pl = nullptr); // pl = nullptr -> playlist đang xem
+     void togglePlay();
+     void stopPlayback();
+     void nextTrack();
+diff --git a/src/control_window.cpp b/src/control_window.cpp
+index f7c95ea..7e909f6 100644
+--- a/src/control_window.cpp
++++ b/src/control_window.cpp
+@@ -69,6 +69,7 @@
+ #include <QSplitter>
+ #include <QDir>
+ #include <QFile>
++#include <QSettings>
+ #include <QSignalBlocker>
+ #include <QThreadPool>
+ #include <QTime>
+@@ -634,7 +635,7 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
+             c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
+             m_preview->applyLiveGeometry(c);
+             if (m_outputOpen)
+-                m_output->playCue(c, 0);
++                m_output->applyLiveGeometry(c);
+         }
+     });
+     // Thanh điều khiển DUY NHẤT: khi đang ở tab YouTube thì các nút này lái hàng
+@@ -969,6 +970,8 @@ ControlWindow::ControlWindow(QWidget *parent) : QMainWindow(parent)
+     m_setSource(0);
+     m_switchPage(0); // bắt đầu ở màn chọn hướng
+     rebuildCueList();
++    if (!isDiagnosticRun()) // test/chẩn đoán: chạy với mặc định, không đọc cài đặt người dùng
++        loadAppSettings();
+ 
+     m_autoSaveTimer = new QTimer(this);
+     m_autoSaveTimer->setInterval(3 * 60 * 1000);
+@@ -1209,6 +1212,7 @@ void ControlWindow::moveCue(int index, int delta)
+     auto fix = [&](int &v) { if (v == index) v = j; else if (v == j) v = index; };
+     fix(m_armed);
+     fix(m_live);
++    fix(m_listeningKey);
+     rebuildCueList();
+ }
+ 
+@@ -1218,7 +1222,11 @@ void ControlWindow::deleteCue(int index)
+         return;
+     if (index == m_live)
+         doStop();
++    if (m_listeningKey >= 0)
++        cancelAssignKey(); // chỉ số đang gán phím sẽ lệch sau khi xoá
+     m_state->cues.remove(index);
++    if (m_armed > index)
++        --m_armed; // xoá cue phía trên -> cue đang arm lùi 1 chỉ số
+     if (m_armed >= m_state->cues.size())
+         m_armed = m_state->cues.size() - 1;
+     if (m_live > index)
+@@ -1319,15 +1327,7 @@ void ControlWindow::probeDurationAsync(const QString &id, const QString &path)
+     const QString native = QDir::toNativeSeparators(path);
+     QPointer<ControlWindow> self(this);
+     QThreadPool::globalInstance()->start([self, id, native]() {
+-        libvlc_instance_t *vlc = MediaEngine::sharedInstance();
+-        if (!vlc)
+-            return;
+-        libvlc_media_t *m = libvlc_media_new_path(vlc, native.toUtf8().constData());
+-        if (!m)
+-            return;
+-        libvlc_media_parse(m);
+-        const qint64 d = qint64(libvlc_media_get_duration(m));
+-        libvlc_media_release(m);
++        const qint64 d = MediaEngine::probeDurationMs(native); // có timeout, không treo thread mãi
+         if (d <= 0)
+             return;
+         QMetaObject::invokeMethod(
+@@ -1399,8 +1399,27 @@ void ControlWindow::addCaptureCue()
+     setStatus("Đã thêm nguồn Capture: " + vdev + (c.captureAudioDev.isEmpty() ? "" : "  + tiếng"));
+ }
+ 
++bool ControlWindow::confirmAction(const QString &title, const QString &text)
++{
++    if (isDiagnosticRun())
++        return true;
++    return QMessageBox::question(this, title, text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
++           == QMessageBox::Yes;
++}
++
++bool ControlWindow::isAnythingLive() const
++{
++    return m_live >= 0 || m_outputOpen || (m_audioPage && m_audioPage->isLive());
++}
++
+ void ControlWindow::clearCues()
+ {
++    if (!m_state->cues.isEmpty()
++        && !confirmAction("Xóa toàn bộ cue",
++                          QString("Xóa hết %1 cue?%2")
++                              .arg(m_state->cues.size())
++                              .arg(m_live >= 0 ? " Cue đang phát sẽ dừng." : "")))
++        return;
+     doStop();
+     m_state->cues.clear();
+     m_armed = m_live = -1;
+@@ -1448,9 +1467,9 @@ void ControlWindow::toggleBlackout()
+ 
+ void ControlWindow::updateMute()
+ {
+-    // Giữ tiếng ở khung xem trước LUÔN — người dùng muốn nghe được ở máy điều khiển
+-    // (màn 2 thường phát ra Card âm thanh riêng nên không bị vọng tiếng).
+-    m_preview->setMuted(false);
++    // Màn 2 mở -> tiếng do màn 2 phát; preview cùng card sẽ thành 2 luồng lệch nhau
++    // (vọng). Chỉ cho preview có tiếng khi màn 2 đang tắt.
++    m_preview->setMuted(m_outputOpen);
+     m_preview->setVolume(m_volume->value());
+ }
+ 
+@@ -1564,16 +1583,12 @@ void ControlWindow::toggleOutput()
+         // chung" (endBehavior rỗng) — phải resolve lại như playCue(), nếu không
+         // màn 2 mở giữa chừng 1 cue đang Lặp-theo-mặc-định sẽ KHÔNG lặp.
+         c.loop = (resolveCueEnd(m_live) == QLatin1String("loop"));
+-        const qint64 at = m_preview->liveTimeMs();
+-        QTimer::singleShot(200, this, [this, c, at]() {
++        QTimer::singleShot(200, this, [this, c]() {
+             if (!m_outputOpen)
+                 return;
+-            m_output->playCue(c, 0);
+-            if (at > 800)
+-                QTimer::singleShot(250, this, [this, at]() {
+-                    if (m_outputOpen)
+-                        m_output->seek(at);
+-                });
++            // Đọc vị trí preview ĐÚNG LÚC phát và mở màn 2 thẳng ở đó (không phát từ đầu rồi nhảy).
++            const qint64 at = c.isCapture() ? -1 : m_preview->liveTimeMs();
++            m_output->playCue(c, 0, at > 0 ? at : -1);
+         });
+     }
+     setStatus("Màn 2 BẬT — " + m_screenBox->currentText());
+@@ -3561,6 +3576,19 @@ void ControlWindow::showYoutube(const QString &idOrUrl)
+ 
+ void ControlWindow::testSaveProject(const QString &path) { doSave(path); }
+ 
++void ControlWindow::openProjectFile(const QString &path)
++{
++    const QString suf = QFileInfo(path).suffix().toLower();
++    if (suf != QLatin1String("phatnhac") && suf != QLatin1String("json")) {
++        addFiles({path}); // file media kéo vào icon app -> thêm cue như kéo-thả
++        return;
++    }
++    if (isAnythingLive()
++        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
++        return;
++    testOpenProject(path);
++}
++
+ void ControlWindow::testOpenProject(const QString &path)
+ {
+     const QString err = ProjectIO::load(*m_state, path);
+@@ -3657,12 +3685,23 @@ bool ControlWindow::eventFilter(QObject *obj, QEvent *ev)
+         if (ke->modifiers() & Qt::ControlModifier)
+             return QMainWindow::eventFilter(obj, ev);
+ 
++        // Shift+Esc: tắt màn 2 (màn 2 không nhận focus nên phím luôn tới đây).
++        if (ke->key() == Qt::Key_Escape && (ke->modifiers() & Qt::ShiftModifier) && m_outputOpen
++            && m_listeningKey < 0) {
++            toggleOutput();
++            return true;
++        }
++
+         // Bỏ qua khi đang gõ trong ô nhập text hoặc có hộp thoại modal.
+         if (qApp->activeModalWidget() && qApp->activeModalWidget() != this)
+             return QMainWindow::eventFilter(obj, ev);
+         QWidget *fw = qApp->focusWidget();
++        // Danh sách xổ xuống (combobox/menu) đang mở -> để nó nhận phím.
++        if (qApp->activePopupWidget())
++            return QMainWindow::eventFilter(obj, ev);
++        auto *combo = qobject_cast<QComboBox *>(fw);
+         bool typing = fw && (fw->inherits("QLineEdit") || fw->inherits("QTextEdit")
+-                             || fw->inherits("QPlainTextEdit") || fw->inherits("QComboBox"));
++                             || fw->inherits("QPlainTextEdit") || (combo && combo->isEditable()));
+         // Focus đang ở TRONG 1 QWebEngineView (khung duyệt/tìm kiếm YouTube, hoặc
+         // webview màn 2 nếu lỡ nhận focus) -> trang web chạy ở tiến trình render
+         // riêng, Qt không biết bên trong đó có đúng là 1 ô input đang gõ hay không
+@@ -3846,6 +3885,9 @@ void ControlWindow::reloadVideoFromState()
+ 
+ void ControlWindow::newProject()
+ {
++    if ((isAnythingLive() || !m_state->cues.isEmpty())
++        && !confirmAction("Dự án mới", "Bỏ danh sách hiện tại để tạo dự án mới?"))
++        return;
+     m_state->cues.clear();
+     m_state->playlists.clear();
+     Playlist pl;
+@@ -3874,10 +3916,67 @@ bool ControlWindow::doSave(const QString &path)
+     return true;
+ }
+ 
++void ControlWindow::loadAppSettings()
++{
++    QSettings s;
++    s.beginGroup(QStringLiteral("video"));
++    if (s.contains("globalEnd"))
++        setVideoGlobalEnd(s.value("globalEnd").toString());
++    if (m_xfade && s.contains("xfade"))
++        m_xfade->setValue(s.value("xfade").toInt());
++    if (m_volume && s.contains("volume"))
++        m_volume->setValue(s.value("volume").toInt());
++    if (m_modeBox && s.contains("fitMode")) {
++        const int i = s.value("fitMode").toInt();
++        if (i >= 0 && i < m_modeBox->count())
++            m_modeBox->setCurrentIndex(i);
++    }
++    s.endGroup();
++    s.beginGroup(QStringLiteral("output"));
++    if (m_screenBox && s.contains("screen")) {
++        const int i = m_screenBox->findData(s.value("screen").toString());
++        if (i >= 0)
++            m_screenBox->setCurrentIndex(i);
++    }
++    if (m_audioDevBox && s.contains("audioDev")) {
++        const int i = m_audioDevBox->findData(s.value("audioDev").toByteArray());
++        if (i >= 0)
++            m_audioDevBox->setCurrentIndex(i);
++    }
++    s.endGroup();
++    if (m_audioPage)
++        m_audioPage->loadAppSettings();
++}
++
++void ControlWindow::saveAppSettings()
++{
++    if (isDiagnosticRun())
++        return;
++    QSettings s;
++    s.beginGroup(QStringLiteral("video"));
++    s.setValue("globalEnd", m_videoGlobalEnd);
++    if (m_xfade)
++        s.setValue("xfade", m_xfade->value());
++    if (m_volume)
++        s.setValue("volume", m_volume->value());
++    if (m_modeBox)
++        s.setValue("fitMode", m_modeBox->currentIndex());
++    s.endGroup();
++    s.beginGroup(QStringLiteral("output"));
++    if (m_screenBox)
++        s.setValue("screen", m_screenBox->currentData().toString());
++    if (m_audioDevBox)
++        s.setValue("audioDev", m_audioDevBox->currentData().toByteArray());
++    s.endGroup();
++    if (m_audioPage)
++        m_audioPage->saveAppSettings();
++}
++
+ void ControlWindow::autoSaveProject()
+ {
+     if (isDiagnosticRun())
+         return; // xem isDiagnosticRun()
++    saveAppSettings();
+     const bool toCache = m_projectPath.isEmpty() || isAutoSaveCachePath(m_projectPath);
+     if (toCache && !hasProjectContent(*m_state))
+         return;
+@@ -3969,6 +4068,9 @@ void ControlWindow::openProject()
+         "Dự án phát nhạc HTE ProPlayer (*.phatnhac *.json);;Tất cả (*.*)");
+     if (path.isEmpty())
+         return;
++    if (isAnythingLive()
++        && !confirmAction("Mở dự án", "Đang phát/đang chiếu. Mở dự án khác sẽ thay danh sách hiện tại. Tiếp tục?"))
++        return;
+     const QString err = ProjectIO::load(*m_state, path);
+     if (!err.isEmpty()) {
+         setStatus(err, true);
+@@ -3992,6 +4094,12 @@ void ControlWindow::openProject()
+ 
+ void ControlWindow::closeEvent(QCloseEvent *e)
+ {
++    // Chỉ hỏi khi NGƯỜI DÙNG bấm đóng (spontaneous) — close() từ code/test không bị chặn.
++    if (!m_readyToClose && e->spontaneous() && isAnythingLive()
++        && !confirmAction("Thoát HTE ProPlayer", "Đang phát/đang chiếu. Thoát thật không?")) {
++        e->ignore();
++        return;
++    }
+     if (!m_readyToClose)
+         autoSaveProject();
+     // BUG 1 (đóng app mồ côi màn 2): đóng cửa sổ điều khiển KHÔNG tự đóng
+diff --git a/src/control_window.h b/src/control_window.h
+index c555d99..3409c24 100644
+--- a/src/control_window.h
++++ b/src/control_window.h
+@@ -43,6 +43,7 @@ public:
+     void showAudioPage(const QStringList &files);  // tiện test hướng Âm thanh
+     void testSaveProject(const QString &path);     // tiện test
+     void testOpenProject(const QString &path);     // tiện test
++    void openProjectFile(const QString &path);     // macOS: bấm đúp file trong Finder (QFileOpenEvent)
+     void showYoutube(const QString &idOrUrl);      // tiện test hướng YouTube
+     void runMuteSelfTest();                        // TẠM: tự kiểm tra bug mute/unmute xem trước
+     void runAudioDevSelfTest();                    // TẠM: tự kiểm tra chọn card âm thanh Program
+@@ -124,7 +125,11 @@ private:
+     void cancelAssignKey();
+     bool handleAssignKey(class QKeyEvent *e);
+     void setStatus(const QString &text, bool isError = false);
++    bool confirmAction(const QString &title, const QString &text); // hỏi Có/Không (test: luôn Có)
++    bool isAnythingLive() const; // video, màn 2 hoặc nhạc đang chạy
+     void autoSaveProject();
++    void loadAppSettings(); // QSettings: màn chiếu, card âm thanh, crossfade, âm lượng, fit, khi hết video
++    void saveAppSettings();
+     void recoverAutoSave();
+     void updateMute();
+     void setCueDuration(const QString &id, qint64 ms);
+diff --git a/src/main.cpp b/src/main.cpp
+index e394291..037994f 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -11,6 +11,7 @@
+ #include <QDir>
+ #include <QFile>
+ #include <QFileInfo>
++#include <QFileOpenEvent>
+ #include <QStandardPaths>
+ #include <QTextStream>
+ #include <QTimer>
+@@ -30,6 +31,30 @@ static void logLine(const QString &s)
+     }
+ }
+ 
++// macOS gửi file được bấm đúp trong Finder qua QFileOpenEvent (không qua argv).
++class FileOpenCatcher : public QObject
++{
++public:
++    explicit FileOpenCatcher(ControlWindow *w) : QObject(w), m_w(w) {}
++
++protected:
++    bool eventFilter(QObject *o, QEvent *e) override
++    {
++        if (e->type() == QEvent::FileOpen) {
++            const QString p = static_cast<QFileOpenEvent *>(e)->file();
++            if (!p.isEmpty()) {
++                ControlWindow *w = m_w;
++                QTimer::singleShot(0, w, [w, p]() { w->openProjectFile(p); });
++            }
++            return true;
++        }
++        return QObject::eventFilter(o, e);
++    }
++
++private:
++    ControlWindow *m_w;
++};
++
+ int main(int argc, char *argv[])
+ {
+     // Cần cho QWebEngine (hướng YouTube).
+@@ -56,6 +81,7 @@ int main(int argc, char *argv[])
+ 
+     ControlWindow window;
+     window.show();
++    app.installEventFilter(new FileOpenCatcher(&window));
+ 
+     // Tham số test: các file media để thêm sẵn; --go tự bấm GO;
+     // --screen N tự mở màn chiếu trên màn hình chỉ số N rồi GO.
+diff --git a/src/media_engine.cpp b/src/media_engine.cpp
+index a2b6b1c..5132238 100644
+--- a/src/media_engine.cpp
++++ b/src/media_engine.cpp
+@@ -2,7 +2,9 @@
+ 
+ #include <QCoreApplication>
+ #include <QDir>
++#include <QElapsedTimer>
+ #include <QFileInfo>
++#include <QThread>
+ #include <QTimer>
+ 
+ #include <cmath>
+@@ -143,6 +145,27 @@ void MediaEngine::cbDisplay(void *opaque, void * /*picture*/)
+ 
+ // ------------------------------------------------------------- control ------
+ 
++qint64 MediaEngine::probeDurationMs(const QString &filePath, int timeoutMs)
++{
++    libvlc_instance_t *vlc = sharedInstance();
++    if (!vlc)
++        return -1;
++    libvlc_media_t *m = libvlc_media_new_path(vlc, QDir::toNativeSeparators(filePath).toUtf8().constData());
++    if (!m)
++        return -1;
++    qint64 d = -1;
++    if (libvlc_media_parse_with_options(m, libvlc_media_parse_local, timeoutMs) == 0) {
++        QElapsedTimer t;
++        t.start();
++        // 0 = chưa xong; 1 skipped, 2 failed, 3 timeout, 4 done
++        while (libvlc_media_get_parsed_status(m) == 0 && t.elapsed() < timeoutMs + 500)
++            QThread::msleep(20);
++        d = qint64(libvlc_media_get_duration(m));
++    }
++    libvlc_media_release(m);
++    return d > 0 ? d : -1;
++}
++
+ void MediaEngine::open(const QString &filePath) { open(filePath, -1); }
+ 
+ void MediaEngine::open(const QString &filePath, qint64 startMs)
+@@ -168,8 +191,16 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
+     // không ai đặt vậy. Ép vô hạn ở đây (option này bị bỏ qua với media không phải
+     // ảnh nên áp dụng chung, khỏi phải biết cue.type ở lớp này).
+     libvlc_media_add_option(media, ":image-duration=-1");
++    // Bắt đầu THẲNG ở in-point (không phát vài khung đầu rồi mới nhảy).
++    if (startMs > 0)
++        libvlc_media_add_option(
++            media, QStringLiteral(":start-time=%1").arg(startMs / 1000.0, 0, 'f', 3).toUtf8().constData());
+     if (m_audioOnly)
+         libvlc_media_add_option(media, ":no-video");
++    if (m_noAudio) {
++        libvlc_media_add_option(media, ":no-audio");
++        libvlc_media_add_option(media, ":no-spu");
++    }
+     libvlc_media_player_set_media(m_player, media);
+     libvlc_media_release(media);
+     m_currentPath = fi.absoluteFilePath();
+@@ -179,7 +210,7 @@ void MediaEngine::open(const QString &filePath, qint64 startMs)
+     m_endEmitted = false;
+     m_haveFrame = false;
+     m_volReapplied = false;
+-    m_pendingStartMs = startMs;
++    m_pendingStartMs = -1; // đã dùng :start-time ở trên
+     if (libvlc_media_player_play(m_player) != 0) {
+         fail(QStringLiteral("Không phát được: %1 (codec không hỗ trợ hoặc file hỏng).").arg(fi.fileName()));
+         return;
+diff --git a/src/media_engine.h b/src/media_engine.h
+index 64327bc..a654b45 100644
+--- a/src/media_engine.h
++++ b/src/media_engine.h
+@@ -26,6 +26,8 @@ public:
+     ~MediaEngine() override;
+ 
+     static libvlc_instance_t *sharedInstance(QString *errorOut = nullptr);
++    // Đo độ dài file (ms), -1 nếu không đo được. CHẶN tới timeoutMs -> chỉ gọi ở thread nền.
++    static qint64 probeDurationMs(const QString &filePath, int timeoutMs = 4000);
+ 
+     bool isValid() const { return m_vlc != nullptr; }
+     QString lastError() const { return m_lastError; }
+@@ -50,6 +52,8 @@ public:
+     // Chỉ phát tiếng (thêm :no-video khi mở): dùng cho chế độ ÂM THANH để file
+     // video bỏ vào playlist không giải mã hình / không bật cửa sổ VLC riêng.
+     void setAudioOnly(bool on) { m_audioOnly = on; }
++    // Không giải mã/phát tiếng (thêm :no-audio khi mở): dùng cho thumbnailer.
++    void setNoAudio(bool on) { m_noAudio = on; }
+     void seek(qint64 ms);
+ 
+     // --- Chọn card âm thanh (audio output device) qua libVLC ---
+@@ -109,6 +113,7 @@ private:
+     int m_volPct = 100;
+     bool m_volReapplied = false;
+     bool m_audioOnly = false;
++    bool m_noAudio = false;
+     bool m_isCapture = false;   // nguồn dshow -> stop() phải nhả media hẳn
+     int m_capNoFrameTicks = 0;  // đếm nhịp poll không có hình (bắt lỗi "màn đen im lặng")
+     QString m_currentPath;
+diff --git a/src/output_window.cpp b/src/output_window.cpp
+index 5de1647..140f5d3 100644
+--- a/src/output_window.cpp
++++ b/src/output_window.cpp
+@@ -9,6 +9,8 @@
+ #include <QStackedWidget>
+ #include "platform.h"
+ 
++#include <QGridLayout>
++#include <QTimer>
+ #include <QVBoxLayout>
+ #include <QWindow>
+ 
+@@ -16,7 +18,11 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
+     : QWidget(parent)
+ {
+     setWindowTitle("HTE ProPlayer — Màn trình chiếu");
+-    setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
++    // Màn chiếu KHÔNG BAO GIỜ nhận focus bàn phím: phím tắt luôn về cửa sổ điều khiển.
++    setWindowFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint
++                   | Qt::WindowDoesNotAcceptFocus);
++    setAttribute(Qt::WA_ShowWithoutActivating);
++    setFocusPolicy(Qt::NoFocus);
+ 
+     QPalette pal = palette();
+     pal.setColor(QPalette::Window, Qt::black);
+@@ -32,7 +38,18 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
+     m_yt->setObjectName("ytOutput");
+     m_stack->addWidget(m_stage);
+     m_stack->addWidget(m_yt);
+-    lay->addWidget(m_stack);
++    // Lớp che đen nằm CHỒNG lên m_stack (cùng ô lưới, tạo sau nên ở trên).
++    m_ytCover = new QWidget(this);
++    m_ytCover->setAttribute(Qt::WA_StyledBackground);
++    m_ytCover->setStyleSheet(QStringLiteral("background-color: black;"));
++    m_ytCover->setAutoFillBackground(true);
++    m_ytCover->setPalette(pal);
++    m_ytCover->hide();
++    auto *grid = new QGridLayout;
++    grid->setContentsMargins(0, 0, 0, 0);
++    grid->addWidget(m_stack, 0, 0);
++    grid->addWidget(m_ytCover, 0, 0);
++    lay->addLayout(grid);
+ 
+     connect(m_stage, &VideoStage::errorOccurred, this, &OutputWindow::errorOccurred);
+     connect(m_stage, &VideoStage::debugState, this, &OutputWindow::stageDebug);
+@@ -40,6 +57,10 @@ OutputWindow::OutputWindow(YtServer *ytServer, QWebEngineProfile *ytProfile, QWi
+     connect(m_yt, &YoutubePanel::positionChanged, this, &OutputWindow::youtubePositionChanged);
+     connect(m_yt, &YoutubePanel::playingChanged, this, &OutputWindow::youtubePlayingChanged);
+     connect(m_yt, &YoutubePanel::ended, this, &OutputWindow::youtubeEnded);
++    connect(m_yt, &YoutubePanel::fullscreenFitDone, this, [this]() {
++        m_ytReady = true;
++        updateYtCover();
++    });
+ }
+ 
+ void OutputWindow::showOnScreen(QScreen *screen)
+@@ -62,8 +83,7 @@ void OutputWindow::showOnScreen(QScreen *screen)
+     } else {
+         showFullScreen();
+     }
+-    raise();
+-    activateWindow();
++    raise(); // KHÔNG activateWindow(): giữ focus ở cửa sổ điều khiển
+     platform::setPresentationActive(true); // giữ màn hình/máy không ngủ khi chiếu
+ }
+ 
+@@ -94,13 +114,14 @@ void OutputWindow::setLiveSource(LiveSource next)
+         break;
+     }
+     m_liveSource = next;
++    updateYtCover();
+ }
+ 
+-void OutputWindow::playCue(const Cue &cue, double xfadeSec)
++void OutputWindow::playCue(const Cue &cue, double xfadeSec, qint64 startMs)
+ {
+     setLiveSource(cue.isCapture() ? LiveSource::Capture : LiveSource::Video);
+     m_stack->setCurrentWidget(m_stage);
+-    m_stage->playCue(cue, xfadeSec);
++    m_stage->playCue(cue, xfadeSec, startMs);
+ }
+ 
+ void OutputWindow::applyLiveGeometry(const Cue &cue) { m_stage->applyLiveGeometry(cue); }
+@@ -115,8 +136,18 @@ void OutputWindow::seek(qint64 ms) { m_stage->seekLive(ms); }
+ void OutputWindow::setLivePaused(bool paused) { m_stage->setLivePaused(paused); }
+ void OutputWindow::setBlackout(bool on)
+ {
++    m_blackout = on;
+     m_stage->setBlackout(on); // video thường / capture (QPainter)
+     m_yt->setBlackout(on);    // YouTube (tiêm <div> đen vào DOM trang)
++    updateYtCover();          // che cả lúc trang đang nạp (cờ trong DOM bị mất khi nạp trang mới)
++}
++
++void OutputWindow::updateYtCover()
++{
++    const bool cover = m_liveSource == LiveSource::YouTube && (!m_ytReady || m_blackout);
++    m_ytCover->setVisible(cover);
++    if (cover)
++        m_ytCover->raise();
+ }
+ 
+ void OutputWindow::setVolume(int percent)
+@@ -134,8 +165,18 @@ void OutputWindow::showYoutube(const QString &videoId, int startSeconds)
+     // trang bọc IFrame API cũ (loadVideo) — không cần watchdog/fallback nữa vì
+     // KHÔNG còn phụ thuộc việc nhúng có bị chặn hay không.
+     setLiveSource(LiveSource::YouTube); // dừng sạch video thường (nếu đang chạy)
++    m_ytReady = false; // che đen tới khi trang ép toàn màn hình xong
++    const int gen = ++m_ytGen;
+     m_stack->setCurrentWidget(m_yt);
++    updateYtCover();
+     m_yt->loadDirectFullscreen(videoId, startSeconds);
++    // Lưới an toàn: trang lỗi/không bao giờ báo xong -> sau 12s vẫn bỏ lớp che.
++    QTimer::singleShot(12000, this, [this, gen]() {
++        if (gen == m_ytGen && !m_ytReady) {
++            m_ytReady = true;
++            updateYtCover();
++        }
++    });
+ }
+ 
+ void OutputWindow::seekYoutube(double seconds)
+@@ -204,7 +245,8 @@ void OutputWindow::closeOutput()
+ 
+ void OutputWindow::keyPressEvent(QKeyEvent *e)
+ {
+-    if (e->key() == Qt::Key_Escape) {
++    // Esc trơn KHÔNG đóng màn chiếu nữa (lỡ tay là tắt LED giữa show) -> Shift+Esc.
++    if (e->key() == Qt::Key_Escape && (e->modifiers() & Qt::ShiftModifier)) {
+         closeOutput();
+         return;
+     }
+diff --git a/src/output_window.h b/src/output_window.h
+index 45fb66b..368c0bb 100644
+--- a/src/output_window.h
++++ b/src/output_window.h
+@@ -49,7 +49,7 @@ public:
+ 
+ public slots:
+     void showOnScreen(QScreen *screen);
+-    void playCue(const Cue &cue, double xfadeSec);
++    void playCue(const Cue &cue, double xfadeSec, qint64 startMs = -1);
+     void applyLiveGeometry(const Cue &cue); // cập nhật loop/fit/zoom/pan cho cue đang live — KHÔNG mở lại media
+     void stopStage();
+     void seek(qint64 ms);
+@@ -84,9 +84,14 @@ private:
+     // Dừng SẠCH nguồn cũ (libVLC stop THẬT / YouTube stopVideo + blank) rồi mới
+     // để caller phát nguồn mới. Không làm gì nếu nguồn không đổi loại.
+     void setLiveSource(LiveSource next);
++    void updateYtCover(); // che đen YouTube khi chưa ép toàn màn hình xong hoặc đang Blackout
+ 
+     QStackedWidget *m_stack = nullptr;
+     VideoStage *m_stage = nullptr;
+     YoutubePanel *m_yt = nullptr;
+     LiveSource m_liveSource = LiveSource::None;
++    QWidget *m_ytCover = nullptr;
++    bool m_ytReady = false;
++    bool m_blackout = false;
++    int m_ytGen = 0;
+ };
+diff --git a/src/thumbnailer.cpp b/src/thumbnailer.cpp
+index 931ecfb..a760fbc 100644
+--- a/src/thumbnailer.cpp
++++ b/src/thumbnailer.cpp
+@@ -10,6 +10,7 @@ Thumbnailer::Thumbnailer(libvlc_instance_t *vlc, QObject *parent)
+     : QObject(parent)
+ {
+     m_eng = new MediaEngine(this, vlc);
++    m_eng->setNoAudio(true); // không bao giờ ra loa
+     m_eng->setVolume(0);
+     m_timer = new QTimer(this);
+     m_timer->setSingleShot(true);
+diff --git a/src/video_stage.cpp b/src/video_stage.cpp
+index b7a5ed8..1370f0d 100644
+--- a/src/video_stage.cpp
++++ b/src/video_stage.cpp
+@@ -71,13 +71,14 @@ VideoStage::VideoStage(libvlc_instance_t *sharedVlc, QWidget *parent)
+ MediaEngine *VideoStage::idleEngine() const { return m_activeIsA ? m_engB : m_engA; }
+ MediaEngine *VideoStage::liveEngine() const { return m_activeIsA ? m_engA : m_engB; }
+ 
+-void VideoStage::playCue(const Cue &cue, double xfadeSec)
++void VideoStage::playCue(const Cue &cue, double xfadeSec, qint64 startMs)
+ {
+     ++m_dbgPlayCueCount;
+     MediaEngine *outgoing = m_liveValid ? liveEngine() : nullptr;
+     MediaEngine *incoming = idleEngine();
+ 
+     m_xfade->stop();
++    QObject::disconnect(m_xfadeConn); // stop() KHÔNG phát finished -> lambda cũ còn nối, phải ngắt tay
+     m_livePaused = false;
+     m_cueEndSignalled = false; // cue mới -> cho phép phát cueEnded lại
+ 
+@@ -98,7 +99,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
+     if (cue.isCapture())
+         incoming->openCapture(cue.captureVideoDev, cue.captureAudioDev);
+     else
+-        incoming->open(cue.filePath, cue.inPointMs > 0 ? cue.inPointMs : -1);
++        incoming->open(cue.filePath, startMs >= 0 ? startMs : (cue.inPointMs > 0 ? cue.inPointMs : -1));
+     // Card âm thanh đã chọn phải theo cue mới (libVLC reset aout khi nạp media).
+     if (!m_audioDevId.isEmpty())
+         incoming->setOutputDevice(m_audioDevId);
+@@ -116,7 +117,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
+         m_xfade->setDuration(int(xfadeSec * 1000));
+         m_xfade->setStartValue(0.0);
+         m_xfade->setEndValue(1.0);
+-        connect(
++        m_xfadeConn = connect(
+             m_xfade, &QPropertyAnimation::finished, this,
+             [this, outgoing, incoming, cue]() {
+                 outgoing->stop();
+@@ -149,6 +150,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
+ void VideoStage::stopStage()
+ {
+     m_xfade->stop();
++    QObject::disconnect(m_xfadeConn);
+     m_fadingOut = nullptr;
+     m_livePaused = false;
+     m_cueEndSignalled = true; // đã dừng -> chặn cueEnded phát thêm
+@@ -259,14 +261,20 @@ void VideoStage::onLivePosition(qint64 t, qint64 len)
+     // Tăng biên lên 400ms (thoải mái hơn cả bước nhảy vị trí quan sát được)
+     // để lần cập nhật vị trí GẦN CUỐI CÙNG luôn rơi vào cửa sổ này, đảm bảo
+     // seek() luôn thắng cuộc đua trước khi libVLC tự báo Ended.
+-    const qint64 outAt = m_liveCue.outPointMs >= 0 ? m_liveCue.outPointMs : len;
+-    if (outAt > 0 && t >= outAt - 400) {
++    const bool hasOut = m_liveCue.outPointMs >= 0;
++    const qint64 outAt = hasOut ? m_liveCue.outPointMs : len;
++    if (outAt > 0) {
+         if (m_liveCue.loop) {
+-            liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
+-        } else {
++            // Biên 400ms chỉ cần khi lặp tới HẾT FILE (đua với Ended). Có out-point giữa
++            // file thì không có Ended để đua -> seek đúng lúc tới out-point.
++            const qint64 margin = hasOut ? 0 : 400;
++            if (t >= outAt - margin)
++                liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
++        } else if (hasOut && t >= outAt) {
+             signalCueEnded();
+             return;
+         }
++        // Không lặp + chạy hết file: KHÔNG cắt sớm, để endReached tự báo hết.
+     }
+     emit positionChanged(t, len);
+ }
+diff --git a/src/video_stage.h b/src/video_stage.h
+index d3e513a..3d1746e 100644
+--- a/src/video_stage.h
++++ b/src/video_stage.h
+@@ -19,7 +19,8 @@ class VideoStage : public QWidget
+ public:
+     explicit VideoStage(libvlc_instance_t *sharedVlc, QWidget *parent = nullptr);
+ 
+-    void playCue(const Cue &cue, double xfadeSec);
++    // startMs >= 0: bắt đầu ở vị trí này (mở màn 2 giữa chừng); -1 = theo in-point của cue.
++    void playCue(const Cue &cue, double xfadeSec, qint64 startMs = -1);
+     int dbgPlayCueCount() const { return m_dbgPlayCueCount; } // TẠM: đếm số lần mở cue thật
+     void dbgForceCueEnd() { signalCueEnded(); }               // TẠM: ép phát cueEnded để test endBehavior
+     void stopStage();
+@@ -65,6 +66,7 @@ private:
+     MediaEngine *m_fadingOut = nullptr; // player đang fade ra — PHẢI được stop() dù fade bị cắt ngang
+     StageCompositor *m_comp = nullptr;
+     QPropertyAnimation *m_xfade = nullptr;
++    QMetaObject::Connection m_xfadeConn; // lambda 'finished' của lần fade hiện tại (ngắt khi fade bị cắt)
+ 
+     bool m_activeIsA = true;
+     bool m_liveValid = false;
+diff --git a/src/youtube_panel.cpp b/src/youtube_panel.cpp
+index 0309626..a3f013a 100644
+--- a/src/youtube_panel.cpp
++++ b/src/youtube_panel.cpp
+@@ -2,7 +2,9 @@
+ 
+ #include "yt_server.h"
+ 
++#include <QDesktopServices>
+ #include <QTimer>
++#include <QUrl>
+ #include <QVBoxLayout>
+ #include <QWebChannel>
+ #include <QWebEnginePage>
+@@ -10,6 +12,42 @@
+ #include <QWebEngineProfile>
+ #include <QWebEngineView>
+ 
++namespace {
++// Trang YouTube chỉ được đi tới YouTube/Google (đăng nhập, đồng ý cookie) và trang bọc nội bộ.
++// Link ra ngoài -> mở bằng trình duyệt hệ thống, KHÔNG mở trong app (cầu nối C++ có trên mọi trang).
++class YtPage : public QWebEnginePage
++{
++public:
++    using QWebEnginePage::QWebEnginePage;
++
++protected:
++    bool acceptNavigationRequest(const QUrl &url, NavigationType type, bool isMainFrame) override
++    {
++        if (!isMainFrame)
++            return true;
++        const QString scheme = url.scheme();
++        if (scheme == QLatin1String("about") || scheme == QLatin1String("data")
++            || scheme == QLatin1String("blob") || scheme == QLatin1String("qrc"))
++            return true;
++        const QString host = url.host().toLower();
++        if (host == QLatin1String("127.0.0.1") || host == QLatin1String("localhost"))
++            return true;
++        static const char *const allowed[] = {"youtube.com", "youtu.be", "youtube-nocookie.com",
++                                              "google.com", "google.com.vn", "googleusercontent.com",
++                                              "gstatic.com", "ytimg.com"};
++        for (const char *d : allowed) {
++            const QString dom = QString::fromLatin1(d);
++            if (host == dom || host.endsWith(QLatin1Char('.') + dom))
++                return true;
++        }
++        if (type == NavigationTypeLinkClicked
++            && (scheme == QLatin1String("http") || scheme == QLatin1String("https")))
++            QDesktopServices::openUrl(url);
++        return false;
++    }
++};
++} // namespace
++
+ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget *parent)
+     : QWidget(parent), m_server(server), m_profile(profile)
+ {
+@@ -20,7 +58,8 @@ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget
+     // Trang chạy trên PROFILE RIÊNG của YouTube (persist:hte-youtube tương đương).
+     // new QWebEngineView() mặc định tạo page trên defaultProfile -> phải tự tạo
+     // page trên m_profile.
+-    auto *page = new QWebEnginePage(m_profile, m_view);
++    auto *page = new YtPage(m_profile, m_view);
++    page->setBackgroundColor(Qt::black); // mặc định trắng -> chớp trắng trên LED lúc nạp trang
+     m_view->setPage(page);
+     lay->addWidget(m_view);
+ 
+@@ -29,18 +68,8 @@ YoutubePanel::YoutubePanel(YtServer *server, QWebEngineProfile *profile, QWidget
+     // của app — đúng như bản Electron chỉ gắn handler cho ytSession.
+     connect(page, &QWebEnginePage::permissionRequested, page,
+             [](QWebEnginePermission perm) {
+-                using T = QWebEnginePermission::PermissionType;
+-                switch (perm.permissionType()) {
+-                case T::MediaAudioCapture:
+-                case T::MediaVideoCapture:
+-                case T::MediaAudioVideoCapture:
+-                case T::Notifications:
+-                    perm.grant();
+-                    break;
+-                default:
+-                    perm.deny();
+-                    break;
+-                }
++                // Phát YouTube không cần mic/camera/thông báo -> từ chối hết.
++                perm.deny();
+             });
+ 
+     m_bridge = new YtBridge(this);
+@@ -481,11 +510,15 @@ void YoutubePanel::armFullscreenFitRetry()
+     m_fsRetry->disconnect();
+     connect(m_fsRetry, &QTimer::timeout, this, [this, tries]() mutable {
+         m_view->page()->runJavaScript(fullscreenFitJs(), [this](const QVariant &done) {
+-            if (done.toBool())
++            if (done.toBool() && m_fsRetry->isActive()) {
+                 m_fsRetry->stop();
++                emit fullscreenFitDone();
++            }
+         });
+-        if (++tries > 15)
++        if (++tries > 15) {
+             m_fsRetry->stop();
++            emit fullscreenFitDone(); // hết lượt: vẫn mở lớp che, không giữ đen mãi
++        }
+     });
+     m_fsRetry->start();
+ }
+diff --git a/src/youtube_panel.h b/src/youtube_panel.h
+index 4bff7ba..c9f86f5 100644
+--- a/src/youtube_panel.h
++++ b/src/youtube_panel.h
+@@ -95,6 +95,7 @@ signals:
+     void playingChanged(bool playing);
+     void seekedByUser(double seconds);       // người dùng tua ngay trong trang youtube.com
+     void fellBackToWatchPage();
++    void fullscreenFitDone(); // trang watch đã ép toàn màn hình xong (hoặc hết lượt thử)
+     void addFromPageRequested(const QString &videoId, const QString &title);
+     void pickFromPageRequested(const QString &videoId, const QString &title);
+ 

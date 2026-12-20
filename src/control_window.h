@@ -43,6 +43,7 @@ public:
     void showAudioPage(const QStringList &files);  // tiện test hướng Âm thanh
     void testSaveProject(const QString &path);     // tiện test
     void testOpenProject(const QString &path);     // tiện test
+    void openProjectFile(const QString &path);     // macOS: bấm đúp file trong Finder (QFileOpenEvent)
     void showYoutube(const QString &idOrUrl);      // tiện test hướng YouTube
     void runMuteSelfTest();                        // TẠM: tự kiểm tra bug mute/unmute xem trước
     void runAudioDevSelfTest();                    // TẠM: tự kiểm tra chọn card âm thanh Program
@@ -124,7 +125,11 @@ private:
     void cancelAssignKey();
     bool handleAssignKey(class QKeyEvent *e);
     void setStatus(const QString &text, bool isError = false);
+    bool confirmAction(const QString &title, const QString &text); // hỏi Có/Không (test: luôn Có)
+    bool isAnythingLive() const; // video, màn 2 hoặc nhạc đang chạy
     void autoSaveProject();
+    void loadAppSettings(); // QSettings: màn chiếu, card âm thanh, crossfade, âm lượng, fit, khi hết video
+    void saveAppSettings();
     void recoverAutoSave();
     void updateMute();
     void setCueDuration(const QString &id, qint64 ms);

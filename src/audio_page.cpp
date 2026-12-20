@@ -15,6 +15,7 @@
 #include "waveform_widget.h"
 
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -27,9 +28,12 @@
 #include <QKeyEvent>
 #include <QKeySequence>
 #include <QLabel>
+#include <QPointer>
 #include <QPushButton>
+#include <QSettings>
 #include <QSlider>
 #include <QSplitter>
+#include <QThreadPool>
 #include <QTime>
 #include <QUuid>
 #include <QVBoxLayout>
@@ -44,19 +48,7 @@ static QString fmtT(qint64 ms)
     return t.hour() > 0 ? t.toString("h:mm:ss") : t.toString("m:ss");
 }
 
-static qint64 probeDuration(const QString &path)
-{
-    libvlc_instance_t *vlc = MediaEngine::sharedInstance();
-    if (!vlc)
-        return -1;
-    libvlc_media_t *m = libvlc_media_new_path(vlc, QDir::toNativeSeparators(path).toUtf8().constData());
-    if (!m)
-        return -1;
-    libvlc_media_parse(m);
-    const libvlc_time_t d = libvlc_media_get_duration(m);
-    libvlc_media_release(m);
-    return d > 0 ? qint64(d) : -1;
-}
+// (probeDuration đồng bộ cũ đã bỏ — xem AudioPage::probeTrackDurationAsync)
 
 // Tên phím để gán/so khớp hotkey. Cho phép GẦN NHƯ cả bàn phím — chỉ chừa phím
 // Cách (phát/tạm dừng) và vài phím điều khiển; bỏ qua tổ hợp có Ctrl/Alt/Meta
@@ -434,7 +426,7 @@ AudioPage::AudioPage(AppState *state, QWidget *parent) : QWidget(parent), m_stat
         if (m_totalDur && m_lenMs > 0)
             m_totalDur->setText(fmtT(m_lenMs));
         if (m_live >= 0) {
-            Playlist *pl = activePlaylist();
+            Playlist *pl = livePlaylist(); // out-point theo bài ĐANG PHÁT
             if (pl && m_live < pl->tracks.size()) {
                 const Track &tr = pl->tracks[m_live];
                 const qint64 outAt = tr.outPointMs >= 0 ? tr.outPointMs : len;
@@ -547,6 +539,16 @@ Playlist *AudioPage::activePlaylist()
     return m_state->playlists.isEmpty() ? nullptr : &m_state->playlists.first();
 }
 
+Playlist *AudioPage::livePlaylist()
+{
+    if (m_live < 0)
+        return nullptr;
+    for (Playlist &pl : m_state->playlists)
+        if (pl.id == m_livePlaylistId)
+            return &pl;
+    return nullptr;
+}
+
 void AudioPage::refreshAll()
 {
     m_playlists->refresh(m_state->playlists, m_activePlaylistId);
@@ -573,8 +575,9 @@ void AudioPage::addFiles(const QStringList &paths)
         t.id = QUuid::createUuid().toString(QUuid::Id128);
         t.filePath = p;
         t.name = QFileInfo(p).fileName();
-        t.durationMs = probeDuration(p);
+        t.durationMs = -1; // đo ở thread nền, điền vào sau (không treo UI)
         pl->tracks.push_back(t);
+        probeTrackDurationAsync(t.id, p);
         ++added;
     }
     if (added && m_armed < 0)
@@ -582,6 +585,28 @@ void AudioPage::addFiles(const QStringList &paths)
     refreshAll();
     if (added)
         emit status(QString("Đã thêm %1 bài.").arg(added), false);
+}
+
+void AudioPage::probeTrackDurationAsync(const QString &trackId, const QString &path)
+{
+    QPointer<AudioPage> self(this);
+    QThreadPool::globalInstance()->start([self, trackId, path]() {
+        const qint64 d = MediaEngine::probeDurationMs(path);
+        if (d <= 0)
+            return;
+        QMetaObject::invokeMethod(
+            QCoreApplication::instance(),
+            [self, trackId, d]() {
+                if (!self)
+                    return;
+                for (Playlist &pl : self->m_state->playlists)
+                    for (Track &tr : pl.tracks)
+                        if (tr.id == trackId)
+                            tr.durationMs = d;
+                self->refreshAll();
+            },
+            Qt::QueuedConnection);
+    });
 }
 
 void AudioPage::reloadFromState()
@@ -633,9 +658,10 @@ void AudioPage::seekAudio(qint64 ms)
     }
 }
 
-void AudioPage::playTrack(int i)
+void AudioPage::playTrack(int i, Playlist *pl)
 {
-    Playlist *pl = activePlaylist();
+    if (!pl)
+        pl = activePlaylist();
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
     const Track &t = pl->tracks[i];
@@ -651,7 +677,8 @@ void AudioPage::playTrack(int i)
     m_engine->open(eff, eff.inPointMs > 0 ? eff.inPointMs : 0);
     m_live = i;
     m_livePlaylistId = pl->id;
-    m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
+    if (pl == activePlaylist()) // m_armed là chỉ số trong playlist đang XEM
+        m_armed = qMin(i + 1, int(pl->tracks.size()) - 1);
     m_lenMs = t.durationMs > 0 ? t.durationMs : 0;
     m_wave->load(t.filePath);
     m_wave->setPlayhead(0, m_lenMs);
@@ -696,7 +723,8 @@ void AudioPage::stopPlayback()
 
 void AudioPage::nextTrack()
 {
-    Playlist *pl = activePlaylist();
+    // Đang phát -> NEXT đi theo playlist ĐANG PHÁT, không theo playlist đang xem.
+    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
     if (!pl || pl->tracks.isEmpty()) {
         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
@@ -704,27 +732,29 @@ void AudioPage::nextTrack()
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMin(base + 1, int(pl->tracks.size()) - 1);
     if (n >= 0 && n != m_live) {
-        armTrack(n);
-        playTrack(n);
+        if (pl == activePlaylist())
+            armTrack(n);
+        playTrack(n, pl);
     }
 }
 
 void AudioPage::prevTrack()
 {
-    Playlist *pl = activePlaylist();
+    Playlist *pl = (m_live >= 0 && livePlaylist()) ? livePlaylist() : activePlaylist();
     if (!pl || pl->tracks.isEmpty()) {
         emit status("Playlist đang trống — hãy thêm nhạc trước.", false);
         return;
     }
     const int base = m_live < 0 ? m_armed : m_live;
     const int n = qMax(0, base - 1);
-    armTrack(n);
-    playTrack(n);
+    if (pl == activePlaylist())
+        armTrack(n);
+    playTrack(n, pl);
 }
 
 void AudioPage::handleTrackEnd()
 {
-    Playlist *pl = activePlaylist();
+    Playlist *pl = livePlaylist();
     if (!pl || m_live < 0 || m_live >= pl->tracks.size()) {
         stopPlayback();
         return;
@@ -738,7 +768,7 @@ void AudioPage::handleTrackEnd()
         stopPlayback();
     } else {
         if (m_live + 1 < pl->tracks.size())
-            nextTrack();
+            playTrack(m_live + 1, pl);
         else
             stopPlayback();
     }
@@ -780,9 +810,14 @@ void AudioPage::deleteTrack(int i)
     Playlist *pl = activePlaylist();
     if (!pl || i < 0 || i >= pl->tracks.size())
         return;
-    if (i == m_live && pl->id == m_livePlaylistId)
+    const bool inLive = pl->id == m_livePlaylistId;
+    if (i == m_live && inLive)
         stopPlayback();
     pl->tracks.remove(i);
+    if (inLive && m_live > i)
+        --m_live; // bài đang phát nằm dưới bài bị xoá -> lùi 1
+    if (m_armed > i)
+        --m_armed;
     if (m_armed >= pl->tracks.size())
         m_armed = pl->tracks.size() - 1;
     refreshAll();
@@ -799,8 +834,47 @@ void AudioPage::moveTrack(int i, int d)
     pl->tracks.swapItemsAt(i, j);
     auto fix = [&](int &v) { if (v == i) v = j; else if (v == j) v = i; };
     fix(m_armed);
-    fix(m_live);
+    if (pl->id == m_livePlaylistId)
+        fix(m_live); // chỉ đổi chỉ số live khi đổi chỗ TRONG playlist đang phát
+    fix(m_listeningKey);
     refreshAll();
+}
+
+void AudioPage::loadAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("audio"));
+    const QString ge = s.value("globalEnd").toString();
+    if (ge == "next" || ge == "loop" || ge == "stop")
+        setGlobalEnd(ge);
+    if (m_vol && s.contains("volume"))
+        m_vol->setValue(s.value("volume").toInt());
+    if (m_defFadeIn && s.contains("defFadeIn"))
+        m_defFadeIn->setValue(s.value("defFadeIn").toInt());
+    if (m_defFadeOut && s.contains("defFadeOut"))
+        m_defFadeOut->setValue(s.value("defFadeOut").toInt());
+    if (m_deviceBox && s.contains("device")) {
+        const int i = m_deviceBox->findData(s.value("device").toByteArray());
+        if (i >= 0)
+            m_deviceBox->setCurrentIndex(i);
+    }
+    s.endGroup();
+}
+
+void AudioPage::saveAppSettings()
+{
+    QSettings s;
+    s.beginGroup(QStringLiteral("audio"));
+    s.setValue("globalEnd", m_globalEnd);
+    if (m_vol)
+        s.setValue("volume", m_vol->value());
+    if (m_defFadeIn)
+        s.setValue("defFadeIn", m_defFadeIn->value());
+    if (m_defFadeOut)
+        s.setValue("defFadeOut", m_defFadeOut->value());
+    if (m_deviceBox)
+        s.setValue("device", m_deviceBox->currentData().toByteArray());
+    s.endGroup();
 }
 
 void AudioPage::setGlobalEnd(const QString &v)

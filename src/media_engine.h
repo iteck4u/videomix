@@ -26,6 +26,8 @@ public:
     ~MediaEngine() override;
 
     static libvlc_instance_t *sharedInstance(QString *errorOut = nullptr);
+    // Đo độ dài file (ms), -1 nếu không đo được. CHẶN tới timeoutMs -> chỉ gọi ở thread nền.
+    static qint64 probeDurationMs(const QString &filePath, int timeoutMs = 4000);
 
     bool isValid() const { return m_vlc != nullptr; }
     QString lastError() const { return m_lastError; }
@@ -50,6 +52,8 @@ public:
     // Chỉ phát tiếng (thêm :no-video khi mở): dùng cho chế độ ÂM THANH để file
     // video bỏ vào playlist không giải mã hình / không bật cửa sổ VLC riêng.
     void setAudioOnly(bool on) { m_audioOnly = on; }
+    // Không giải mã/phát tiếng (thêm :no-audio khi mở): dùng cho thumbnailer.
+    void setNoAudio(bool on) { m_noAudio = on; }
     void seek(qint64 ms);
 
     // --- Chọn card âm thanh (audio output device) qua libVLC ---
@@ -109,6 +113,7 @@ private:
     int m_volPct = 100;
     bool m_volReapplied = false;
     bool m_audioOnly = false;
+    bool m_noAudio = false;
     bool m_isCapture = false;   // nguồn dshow -> stop() phải nhả media hẳn
     int m_capNoFrameTicks = 0;  // đếm nhịp poll không có hình (bắt lỗi "màn đen im lặng")
     QString m_currentPath;

@@ -19,7 +19,8 @@ class VideoStage : public QWidget
 public:
     explicit VideoStage(libvlc_instance_t *sharedVlc, QWidget *parent = nullptr);
 
-    void playCue(const Cue &cue, double xfadeSec);
+    // startMs >= 0: bắt đầu ở vị trí này (mở màn 2 giữa chừng); -1 = theo in-point của cue.
+    void playCue(const Cue &cue, double xfadeSec, qint64 startMs = -1);
     int dbgPlayCueCount() const { return m_dbgPlayCueCount; } // TẠM: đếm số lần mở cue thật
     void dbgForceCueEnd() { signalCueEnded(); }               // TẠM: ép phát cueEnded để test endBehavior
     void stopStage();
@@ -65,6 +66,7 @@ private:
     MediaEngine *m_fadingOut = nullptr; // player đang fade ra — PHẢI được stop() dù fade bị cắt ngang
     StageCompositor *m_comp = nullptr;
     QPropertyAnimation *m_xfade = nullptr;
+    QMetaObject::Connection m_xfadeConn; // lambda 'finished' của lần fade hiện tại (ngắt khi fade bị cắt)
 
     bool m_activeIsA = true;
     bool m_liveValid = false;

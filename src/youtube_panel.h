@@ -95,6 +95,7 @@ signals:
     void playingChanged(bool playing);
     void seekedByUser(double seconds);       // người dùng tua ngay trong trang youtube.com
     void fellBackToWatchPage();
+    void fullscreenFitDone(); // trang watch đã ép toàn màn hình xong (hoặc hết lượt thử)
     void addFromPageRequested(const QString &videoId, const QString &title);
     void pickFromPageRequested(const QString &videoId, const QString &title);
 

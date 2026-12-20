@@ -71,13 +71,14 @@ VideoStage::VideoStage(libvlc_instance_t *sharedVlc, QWidget *parent)
 MediaEngine *VideoStage::idleEngine() const { return m_activeIsA ? m_engB : m_engA; }
 MediaEngine *VideoStage::liveEngine() const { return m_activeIsA ? m_engA : m_engB; }
 
-void VideoStage::playCue(const Cue &cue, double xfadeSec)
+void VideoStage::playCue(const Cue &cue, double xfadeSec, qint64 startMs)
 {
     ++m_dbgPlayCueCount;
     MediaEngine *outgoing = m_liveValid ? liveEngine() : nullptr;
     MediaEngine *incoming = idleEngine();
 
     m_xfade->stop();
+    QObject::disconnect(m_xfadeConn); // stop() KHÔNG phát finished -> lambda cũ còn nối, phải ngắt tay
     m_livePaused = false;
     m_cueEndSignalled = false; // cue mới -> cho phép phát cueEnded lại
 
@@ -98,7 +99,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
     if (cue.isCapture())
         incoming->openCapture(cue.captureVideoDev, cue.captureAudioDev);
     else
-        incoming->open(cue.filePath, cue.inPointMs > 0 ? cue.inPointMs : -1);
+        incoming->open(cue.filePath, startMs >= 0 ? startMs : (cue.inPointMs > 0 ? cue.inPointMs : -1));
     // Card âm thanh đã chọn phải theo cue mới (libVLC reset aout khi nạp media).
     if (!m_audioDevId.isEmpty())
         incoming->setOutputDevice(m_audioDevId);
@@ -116,7 +117,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
         m_xfade->setDuration(int(xfadeSec * 1000));
         m_xfade->setStartValue(0.0);
         m_xfade->setEndValue(1.0);
-        connect(
+        m_xfadeConn = connect(
             m_xfade, &QPropertyAnimation::finished, this,
             [this, outgoing, incoming, cue]() {
                 outgoing->stop();
@@ -149,6 +150,7 @@ void VideoStage::playCue(const Cue &cue, double xfadeSec)
 void VideoStage::stopStage()
 {
     m_xfade->stop();
+    QObject::disconnect(m_xfadeConn);
     m_fadingOut = nullptr;
     m_livePaused = false;
     m_cueEndSignalled = true; // đã dừng -> chặn cueEnded phát thêm
@@ -259,14 +261,20 @@ void VideoStage::onLivePosition(qint64 t, qint64 len)
     // Tăng biên lên 400ms (thoải mái hơn cả bước nhảy vị trí quan sát được)
     // để lần cập nhật vị trí GẦN CUỐI CÙNG luôn rơi vào cửa sổ này, đảm bảo
     // seek() luôn thắng cuộc đua trước khi libVLC tự báo Ended.
-    const qint64 outAt = m_liveCue.outPointMs >= 0 ? m_liveCue.outPointMs : len;
-    if (outAt > 0 && t >= outAt - 400) {
+    const bool hasOut = m_liveCue.outPointMs >= 0;
+    const qint64 outAt = hasOut ? m_liveCue.outPointMs : len;
+    if (outAt > 0) {
         if (m_liveCue.loop) {
-            liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
-        } else {
+            // Biên 400ms chỉ cần khi lặp tới HẾT FILE (đua với Ended). Có out-point giữa
+            // file thì không có Ended để đua -> seek đúng lúc tới out-point.
+            const qint64 margin = hasOut ? 0 : 400;
+            if (t >= outAt - margin)
+                liveEngine()->seek(m_liveCue.inPointMs > 0 ? m_liveCue.inPointMs : 0);
+        } else if (hasOut && t >= outAt) {
             signalCueEnded();
             return;
         }
+        // Không lặp + chạy hết file: KHÔNG cắt sớm, để endReached tự báo hết.
     }
     emit positionChanged(t, len);
 }
