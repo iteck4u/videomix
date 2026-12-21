@@ -1,4 +1,4 @@
-// Kiểm tra bản cập nhật HTE ProPlayer trên server LedChase (cổng app 8793):
+// Kiểm tra bản cập nhật HTE ProPlayer trên server cập nhật (https://dl.haituevent.com):
 //   GET <server>/update/hte/latest?platform=win | mac-arm64 | mac-x64
 // Có bản mới hơn HTE_APP_VERSION -> hộp thông báo (không chặn cửa sổ chính) với
 // nút "Tải về" mở trình duyệt tải đúng bản cho máy này. KHÔNG tự tải / tự cài.

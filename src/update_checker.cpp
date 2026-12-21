@@ -26,7 +26,7 @@
 
 namespace {
 // Server LedChase trên router (cùng địa chỉ trong donate.json của LedChase).
-const char *kDefaultServer = "http://heh08wh5gge.sn.mynetname.net:8793";
+const char *kDefaultServer = "https://dl.haituevent.com";
 const char *kSkipKey = "update/skipVersion";
 } // namespace
 

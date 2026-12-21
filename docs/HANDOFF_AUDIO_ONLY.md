@@ -319,7 +319,7 @@ Bản Mac App Store: để sau (cần tài khoản Apple Developer 99 USD/năm, 
 
 ## 10. Server cập nhật cho bản âm thanh (bản cài .exe)
 
-App hỏi cùng server với HTE đầy đủ (mặc định server LedChase cổng 8793, đổi bằng biến môi trường `HTE_UPDATE_SERVER`), nhưng ở **đường riêng**:
+App hỏi cùng server với HTE đầy đủ (mặc định https://dl.haituevent.com, đổi bằng biến môi trường `HTE_UPDATE_SERVER`), nhưng ở **đường riêng**:
 
 ```
 GET <server>/update/hte-audio/latest?platform=win
